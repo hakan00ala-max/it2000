@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
+use App\Http\Middleware\EnsureStaff;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('staff.dashboard');
+
+    // generic CRUD screens: index / create / store / edit / update / destroy
+    $crud = [
+        'products' => ProductController::class, 'categories' => CategoryController::class, 'attributes' => AttributeController::class, 'brands' => BrandController::class,
+        'used' => UsedItemController::class, 'banners' => BannerController::class, 'articles' => ArticleController::class, 'licenses' => LicenseController::class,
+        'gateways' => GatewayController::class, 'shipping' => ShippingMethodController::class, 'menu' => MenuItemController::class, 'templates' => MessageTemplateController::class,
+        'staff' => StaffController::class,
+    ];
+    foreach ($crud as $name => $ctrl) {
+        Route::get("/$name", [$ctrl, 'index'])->name("admin.$name.index");
+        Route::get("/$name/create", [$ctrl, 'create'])->name("admin.$name.create");
+        Route::post("/$name", [$ctrl, 'store'])->name("admin.$name.store");
+        Route::get("/$name/{id}/edit", [$ctrl, 'edit'])->whereNumber('id')->name("admin.$name.edit");
+        Route::post("/$name/{id}", [$ctrl, 'update'])->whereNumber('id')->name("admin.$name.update");
+        Route::post("/$name/{id}/delete", [$ctrl, 'destroy'])->whereNumber('id')->name("admin.$name.destroy");
+    }
+    Route::post('/banners/{id}/toggle', [BannerController::class, 'toggle'])->name('admin.banners.toggle');
+    Route::post('/staff/{id}/reset-2fa', [StaffController::class, 'reset2fa'])->name('admin.staff.reset2fa');
+
+    Route::get('/orders', [OrderController::class, 'index'])->name('admin.orders.index');
+    Route::get('/orders/{id}', [OrderController::class, 'show'])->whereNumber('id')->name('admin.orders.show');
+    Route::post('/orders/{id}/status', [OrderController::class, 'status'])->name('admin.orders.status');
+    Route::post('/orders/{id}/note', [OrderController::class, 'note'])->name('admin.orders.note');
+    Route::post('/orders/{id}/shipment', [OrderController::class, 'shipment'])->name('admin.orders.shipment');
+    Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel'])->name('admin.orders.cancel');
+    Route::post('/orders/{id}/refund', [OrderController::class, 'refund'])->name('admin.orders.refund');
+
+    Route::get('/carts', [CartAdminController::class, 'index'])->name('admin.carts.index');
+    Route::post('/carts/{id}/followup', [CartAdminController::class, 'followup'])->name('admin.carts.followup');
+    Route::get('/comments', [CommentAdminController::class, 'index'])->name('admin.comments.index');
+    Route::post('/comments/{id}', [CommentAdminController::class, 'update'])->name('admin.comments.update');
+    Route::get('/customers', [CustomerAdminController::class, 'index'])->name('admin.customers.index');
+    Route::get('/customers/{id}', [CustomerAdminController::class, 'show'])->name('admin.customers.show');
+    Route::post('/customers/{id}/toggle', [CustomerAdminController::class, 'toggle'])->name('admin.customers.toggle');
+    Route::get('/contacts', [ContactAdminController::class, 'index'])->name('admin.contacts.index');
+    Route::post('/contacts/{id}/read', [ContactAdminController::class, 'read'])->name('admin.contacts.read');
+    Route::get('/reports', [ReportController::class, 'index'])->name('admin.reports');
+    Route::get('/audit', [AuditController::class, 'index'])->name('admin.audit');
+
+    Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
+    Route::post('/settings/test-sms', [SettingsController::class, 'testSms'])->name('admin.settings.test_sms');
+    Route::post('/settings/test-telegram', [SettingsController::class, 'testTelegram'])->name('admin.settings.test_telegram');
+    Route::post('/settings/{section}', [SettingsController::class, 'save'])->name('admin.settings.save');
+});

@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+/** Admin area gate: signed in, active, password changed, 2FA enabled (when required). */
+class EnsureStaff
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $user = Auth::guard('staff')->user();
+
+        if (! $user) {
+            return redirect()->guest(route('staff.login'));
+        }
+        if (! $user->isActive()) {
+            Auth::guard('staff')->logout();
+
+            return redirect()->route('staff.login')->withErrors(['identifier' => 'حساب شما غیرفعال است.']);
+        }
+
+        $route = $request->route()?->getName();
+        $free = ['staff.password', 'staff.password.update', 'staff.2fa.setup', 'staff.2fa.setup.confirm', 'staff.logout'];
+
+        if ($user->must_change_password && ! in_array($route, $free, true)) {
+            return redirect()->route('staff.password');
+        }
+        if (config('it2000.staff.two_factor_required') && ! $user->two_factor_confirmed_at && ! in_array($route, $free, true)) {
+            return redirect()->route('staff.2fa.setup');
+        }
+
+        return $next($request);
+    }
+}

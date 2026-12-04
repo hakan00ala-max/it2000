@@ -1,0 +1,13 @@
+@extends('admin.layout')
+@section('title', 'گزارش‌ها')
+@section('content')
+<h1>گزارش‌های ۳۰ روز اخیر</h1>
+<div class="stats"><div class="stat"><b>{{ toman($total) }}</b><span>جمع فروش</span></div><div class="stat"><b>{{ fa($orders) }}</b><span>تعداد سفارش پرداخت‌شده</span></div><div class="stat"><b>{{ fa($abandoned) }}</b><span>سبد رهاشده</span></div></div>
+<div class="card"><h2>فروش روزانه</h2><div class="tw"><table>@foreach ($days as $d)<tr><td style="width:70px">{{ $d['label'] }}</td><td style="width:60%"><div class="bar"><i style="width:{{ round($d['sum'] / $max * 100) }}%"></i></div></td><td>{{ toman($d['sum']) }}</td><td>{{ fa($d['count']) }} سفارش</td></tr>@endforeach</table></div></div>
+<div class="grid2">
+<div class="card"><h2>پرفروش‌ترین محصولات</h2>@forelse ($top as $t)<div style="display:flex;justify-content:space-between"><span>{{ $t->n }}</span><b>{{ fa($t->q) }} عدد · {{ toman($t->s) }}</b></div>@empty—@endforelse</div>
+<div class="card"><h2>وضعیت سفارش‌ها (کل)</h2>@foreach ($statuses as $s => $c)<div style="display:flex;justify-content:space-between"><span>{{ \App\Models\Order::STATUSES[$s][0] ?? $s }}</span><b>{{ fa($c) }}</b></div>@endforeach</div>
+<div class="card"><h2>بازدید سایت</h2>@forelse ($views->take(-10) as $v)<div style="display:flex;justify-content:space-between"><span>{{ jd($v->d, 'm/d') }}</span><b>{{ fa($v->v) }} بازدید · {{ fa($v->u) }} بازدیدکننده</b></div>@empty—@endforelse</div>
+<div class="card"><h2>منابع ورود و کلیک‌ها</h2>@foreach ($sources as $s)<div style="display:flex;justify-content:space-between"><span class="ltr">{{ $s->r }}</span><b>{{ fa($s->c) }}</b></div>@endforeach<hr>@foreach ($clicks as $c)<div style="display:flex;justify-content:space-between"><span>{{ ['call_click' => 'کلیک روی تلفن', 'map_google' => 'گوگل‌مپ', 'map_neshan' => 'نشان', 'map_balad' => 'بلد', 'share_click' => 'اشتراک‌گذاری', 'share_copy' => 'کپی لینک'][$c->event] ?? $c->event }}</span><b>{{ fa($c->c) }}</b></div>@endforeach</div>
+</div>
+@endsection

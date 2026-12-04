@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Models\Order;
+use App\Models\OrderNote;
+use App\Models\Product;
+use App\Models\Refund;
+use App\Models\Shipment;
+use App\Models\StockMovement;
+use App\Services\Notifier;
+use App\Services\OrderService;
+use App\Support\Audit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class OrderController extends AdminBase
+{
+    protected string $perm = 'orders.view';
+
+    public function callAction($method, $parameters)
+    {
+        $need = ['status' => 'orders.update', 'note' => 'orders.view', 'shipment' => 'orders.update', 'cancel' => 'orders.cancel', 'refund' => 'orders.refund'][$method] ?? null;
+        if ($need) {
+            abort_unless(staff_can($need), 403, 'شما به این عملیات دسترسی ندارید.');
+        }
+
+        return parent::callAction($method, $parameters);
+    }
+
+    public function index(Request $r)
+    {
+        $q = Order::with('customer')->latest('id');
+        if ($r->filled('status')) {
+            $q->where('status', $r->query('status'));
+        }
+        if ($term = trim((string) $r->query('q'))) {
+            $q->where(fn ($w) => $w->where('order_number', 'like', "%$term%")->orWhere('ship_receiver_name', 'like', "%$term%")->orWhere('ship_receiver_mobile', 'like', "%$term%")
+                ->orWhereHas('customer', fn ($c) => $c->where('mobile', 'like', "%$term%")));
+        }
+
+        return view('admin.orders.index', ['orders' => $q->paginate(25)->withQueryString(), 'q' => $term]);
+    }
+
+    public function show(int $id)
+    {
+        $o = Order::with(['items', 'customer', 'payments.gateway', 'histories', 'notes', 'shipment', 'refunds', 'shippingMethod'])->findOrFail($id);
+
+        return view('admin.orders.show', ['o' => $o]);
+    }
+
+    public function status(Request $r, int $id, OrderService $svc)
+    {
+        $o = Order::findOrFail($id);
+        $d = $r->validate(['status' => 'required|in:'.implode(',', Order::MANUAL_STATUSES), 'note' => 'nullable|string|max:250']);
+        abort_unless($o->payment_status === 'paid', 422, 'سفارش پرداخت‌نشده را نمی‌توان پیش برد.');
+        abort_if(in_array($o->status, ['canceled', 'refunded'], true), 422);
+        $svc->changeStatus($o, $d['status'], $this->staffId(), $d['note'] ?? null);
+        Audit::log('order.status', $this->staffId(), Order::class, $o->id, null, ['status' => $d['status']]);
+
+        return back()->with('status', 'وضعیت سفارش تغییر کرد.');
+    }
+
+    public function note(Request $r, int $id)
+    {
+        $d = $r->validate(['note' => 'required|string|max:1000']);
+        OrderNote::create(['order_id' => Order::findOrFail($id)->id, 'staff_id' => $this->staffId(), 'note' => strip_tags($d['note']), 'created_at' => now()]);
+
+        return back()->with('status', 'یادداشت ثبت شد.');
+    }
+
+    public function shipment(Request $r, int $id, OrderService $svc)
+    {
+        $o = Order::findOrFail($id);
+        $d = $r->validate([
+            'tracking_code' => 'nullable|string|max:100', 'courier_name' => 'nullable|string|max:100', 'courier_mobile' => 'nullable|string|max:20',
+            'shipping_note' => 'nullable|string|max:500', 'mark' => 'nullable|in:shipped,ready_for_pickup,delivered',
+        ]);
+        $s = Shipment::firstOrNew(['order_id' => $o->id]);
+        $s->fill(['method_id' => $o->shipping_method_id, 'tracking_code' => $d['tracking_code'] ?? null, 'courier_name' => $d['courier_name'] ?? null,
+            'courier_mobile' => $d['courier_mobile'] ?? null, 'shipping_note' => $d['shipping_note'] ?? null]);
+        if (! $s->exists) {
+            $s->status = 'preparing';
+        }
+        if (($d['mark'] ?? null)) {
+            $s->status = $d['mark'];
+            if ($d['mark'] === 'shipped') {
+                $s->shipped_at = now();
+            }
+            if ($d['mark'] === 'delivered') {
+                $s->delivered_at = now();
+            }
+        }
+        $s->save();
+        if (! empty($d['mark']) && $o->payment_status === 'paid') {
+            $svc->changeStatus($o, $d['mark'], $this->staffId());
+            if ($d['mark'] === 'shipped') {
+                try {
+                    app(Notifier::class)->orderShipped($o, $s->tracking_code);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+        }
+
+        return back()->with('status', 'اطلاعات ارسال ذخیره شد.');
+    }
+
+    public function cancel(Request $r, int $id, OrderService $svc)
+    {
+        $o = Order::with('items')->findOrFail($id);
+        abort_if(in_array($o->status, ['canceled', 'refunded', 'delivered'], true), 422, 'این سفارش قابل لغو نیست.');
+        $r->validate(['note' => 'required|string|max:250']);
+        DB::transaction(function () use ($o, $svc, $r) {
+            if ($o->payment_status === 'paid') { // stock was decremented after payment, put it back
+                foreach ($o->items as $it) {
+                    if ($it->product_id && ($p = Product::lockForUpdate()->find($it->product_id))) {
+                        $p->update(['stock_quantity' => $p->stock_quantity + $it->quantity]);
+                        StockMovement::create(['product_id' => $p->id, 'change' => $it->quantity, 'quantity_after' => $p->stock_quantity, 'reason' => 'return', 'order_id' => $o->id, 'staff_id' => $this->staffId(), 'created_at' => now()]);
+                    }
+                }
+            }
+            $svc->changeStatus($o, 'canceled', $this->staffId(), strip_tags((string) $r->input('note')));
+        });
+        Audit::log('order.cancel', $this->staffId(), Order::class, $o->id);
+
+        return back()->with('status', 'سفارش لغو شد'.($o->payment_status === 'paid' ? ' و موجودی به انبار برگشت. بازپرداخت وجه را جداگانه ثبت کنید.' : '.'));
+    }
+
+    public function refund(Request $r, int $id, OrderService $svc)
+    {
+        $o = Order::findOrFail($id);
+        abort_unless($o->payment_status === 'paid', 422, 'سفارش پرداخت نشده است.');
+        $d = $r->validate(['amount' => 'required|integer|min:1|max:'.$o->grand_total, 'reason' => 'required|string|max:250', 'done' => 'nullable|boolean']);
+        Refund::create(['order_id' => $o->id, 'payment_id' => $o->payments()->where('status', 'success')->value('id'), 'amount' => $d['amount'], 'reason' => strip_tags($d['reason']),
+            'status' => $r->boolean('done') ? 'done' : 'requested', 'staff_id' => $this->staffId(), 'created_at' => now()]);
+        if ($r->boolean('done') && (int) $d['amount'] === (int) $o->grand_total) {
+            $o->update(['payment_status' => 'refunded']);
+            $svc->changeStatus($o, 'refunded', $this->staffId(), 'بازپرداخت کامل');
+        }
+        Audit::log('order.refund', $this->staffId(), Order::class, $o->id, null, ['amount' => $d['amount']]);
+
+        return back()->with('status', 'بازپرداخت ثبت شد. (واریز وجه باید از طریق پنل بانک/درگاه انجام شود.)');
+    }
+}

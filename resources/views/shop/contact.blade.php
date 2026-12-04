@@ -1,0 +1,24 @@
+@extends('shop.layout')
+@section('title', 'تماس با ما')
+@section('content')
+<main class="wrap"><h1 class="h1">تماس با ما</h1>
+<div class="row">
+<section class="card" style="flex:1 1 380px;min-width:0;line-height:2.2">
+<h2 class="h2">{{ setting('company', 'تامین اندیشه میهن') }}</h2>
+<div>📍 {{ setting('address') }}</div>
+<div>☎ <a href="tel:{{ preg_replace('/\D/', '', digits_en(setting('phone', '02141603'))) }}" data-track="call_click"><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></div>
+@if (setting('working_hours'))<div>🕘 {{ setting('working_hours') }}</div>@endif
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+@if (setting('map_google'))<a class="btn sm out" data-track="map_google" target="_blank" rel="noopener" href="{{ setting('map_google') }}">گوگل‌مپ</a>@endif
+@if (setting('map_neshan'))<a class="btn sm out" data-track="map_neshan" target="_blank" rel="noopener" href="{{ setting('map_neshan') }}">نشان</a>@endif
+@if (setting('map_balad'))<a class="btn sm out" data-track="map_balad" target="_blank" rel="noopener" href="{{ setting('map_balad') }}">بلد</a>@endif
+</div></section>
+<form method="POST" action="{{ route('contact.send') }}" class="card" style="flex:1 1 380px;min-width:0">@csrf
+<h2 class="h2" style="margin-bottom:10px">ارسال پیام</h2>
+<input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<div class="f"><label for="n">نام</label><input id="n" name="name" value="{{ old('name') }}" required></div>
+<div class="f"><label for="m">موبایل</label><input id="m" name="mobile" value="{{ old('mobile') }}" required style="direction:ltr;text-align:right"></div>
+<div class="f"><label for="t">پیام</label><textarea id="t" name="message" rows="4" required>{{ old('message') }}</textarea></div>
+<button class="btn" type="submit">ارسال</button></form>
+</div></main>
+@endsection
