@@ -16,24 +16,6 @@ class Discount extends Model
         'is_active' => 'boolean', 'starts_at' => 'datetime', 'ends_at' => 'datetime',
     ];
 
-    /** Validation rules for the admin form (see docs/database.md). */
-    public static function rules(?int $id = null): array
-    {
-        return [
-            'code' => 'nullable|string|max:50|alpha_dash|unique:discounts,code'.($id ? ','.$id : ''),
-            'title' => 'required|string|max:255',
-            'type' => 'required|in:percent,fixed',
-            'value' => 'required|integer|min:1'.(request('type') === 'percent' ? '|max:100' : ''),
-            'max_discount_amount' => 'nullable|integer|min:1',
-            'min_order_amount' => 'nullable|integer|min:0',
-            'starts_at' => 'nullable|date',
-            'ends_at' => 'nullable|date|after:starts_at',
-            'usage_limit' => 'nullable|integer|min:1',
-            'usage_limit_per_customer' => 'nullable|integer|min:1',
-            'is_active' => 'boolean',
-        ];
-    }
-
     public function targets() { return $this->hasMany(DiscountTarget::class); }
     public function usages() { return $this->hasMany(DiscountUsage::class); }
     public function creator() { return $this->belongsTo(StaffUser::class, 'created_by'); }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\ShippingMethod;
 use App\Services\CartService;
+use App\Services\DiscountService;
 use App\Services\OrderService;
 use App\Services\Payment\PaymentService;
 use App\Support\Mobile;
@@ -13,7 +14,7 @@ use Illuminate\Http\Request;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private CartService $cart, private OrderService $orders, private PaymentService $payments)
+    public function __construct(private CartService $cart, private OrderService $orders, private PaymentService $payments, private DiscountService $discounts)
     {
     }
 
@@ -55,13 +56,14 @@ class CheckoutController extends Controller
                 return back()->withErrors(['receiver_mobile' => 'موبایل گیرنده معتبر نیست.'])->withInput();
             }
             $d['receiver_mobile'] = $mobile;
-            $d['postal_code'] = $d['postal_code'] ? Mobile::digits($d['postal_code']) : null;
+            $d['postal_code'] = ! empty($d['postal_code']) ? Mobile::digits($d['postal_code']) : null;
             $address = $customer->addresses()->create($d + ['is_default' => $customer->addresses()->count() === 0]);
         }
 
         try {
             $order = $this->orders->place($customer, $address->only(['receiver_name', 'receiver_mobile', 'province', 'city', 'address', 'postal_code']),
-                ShippingMethod::findOrFail($r->input('shipping_method_id')), $r->input('customer_note'));
+                ShippingMethod::findOrFail($r->input('shipping_method_id')), $r->input('customer_note'), $this->discounts->sessionCode());
+            $this->discounts->forget();
         } catch (\RuntimeException $e) {
             return redirect()->route('cart')->with('error', $e->getMessage());
         }

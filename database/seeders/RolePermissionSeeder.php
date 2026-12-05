@@ -18,6 +18,7 @@ class RolePermissionSeeder extends Seeder
             'products.view_cost' => 'مشاهده قیمت خرید',
             'categories.manage' => 'مدیریت دسته‌ها و ویژگی‌ها',
             'banners.manage' => 'مدیریت بنرهای تبلیغاتی',
+            'discounts.manage' => 'مدیریت کدهای تخفیف',
             'used_items.manage' => 'مدیریت کالای دست دوم',
             'comments.moderate' => 'تایید و رد نظرات',
             'orders.view' => 'مشاهده سفارش‌ها',
@@ -43,7 +44,7 @@ class RolePermissionSeeder extends Seeder
             'admin' => ['ادمین', array_keys($permissions)],
             'manager' => ['مدیریت', [
                 'dashboard.view', 'products.view', 'products.edit', 'products.edit_price', 'products.view_cost',
-                'categories.manage', 'banners.manage', 'used_items.manage', 'comments.moderate',
+                'categories.manage', 'banners.manage', 'discounts.manage', 'used_items.manage', 'comments.moderate',
                 'orders.view', 'orders.update', 'orders.cancel', 'orders.refund', 'carts.view',
                 'customers.view', 'customers.edit', 'reports.sales', 'content.manage', 'staff.activity',
             ]],

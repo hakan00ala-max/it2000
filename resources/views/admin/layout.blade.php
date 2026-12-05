@@ -11,6 +11,7 @@ $menu = [
  ['سفارش‌های ناتمام', 'admin.carts.index', 'carts.view', 'فروش'],
  ['مشتریان', 'admin.customers.index', 'customers.view', 'فروش'],
  ['گزارش‌ها', 'admin.reports', 'reports.sales', 'فروش'],
+ ['کدهای تخفیف', 'admin.discounts.index', 'discounts.manage', 'فروش'],
  ['محصولات', 'admin.products.index', 'products.view', 'کاتالوگ'],
  ['دسته‌ها', 'admin.categories.index', 'categories.manage', 'کاتالوگ'],
  ['ویژگی‌ها', 'admin.attributes.index', 'categories.manage', 'کاتالوگ'],

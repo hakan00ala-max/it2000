@@ -30,10 +30,12 @@
 <aside class="card summary" aria-labelledby="sum-title">
 <h2 id="sum-title">خلاصه سفارش</h2>
 <div class="sum"><span>جمع قیمت کالاها</span><b>{{ toman($s['subtotal']) }}</b></div>
-@if ($s['discount'])<div class="sum"><span>تخفیف</span><b class="neg">−{{ toman($s['discount']) }}</b></div>@endif
+@if ($s['discount'])<div class="sum"><span>تخفیف کالاها</span><b class="neg">−{{ toman($s['discount']) }}</b></div>@endif
+@if ($s['coupon']['amount'] ?? 0)<div class="sum"><span>کد تخفیف <span class="ltr">{{ $s['coupon']['code'] }}</span></span><b class="neg">−{{ toman($s['coupon']['amount']) }}</b></div>@endif
 @if ($s['tax_enabled'])<div class="sum"><span>مالیات بر ارزش افزوده</span><b>{{ toman($s['tax']) }}</b></div>@endif
 <div class="sum"><span>هزینه ارسال</span><b>پس‌کرایه</b></div>
 <div class="sum total"><span>مبلغ قابل پرداخت</span><span>{{ toman($s['grand']) }}</span></div>
+@unless ($s['empty'])@include('shop._coupon', ['s' => $s])@endunless
 <div class="note-box" style="margin:12px 0;font-size:13px">هزینه ارسال هنگام تحویل، طبق تعرفه شرکت حمل‌کننده پرداخت می‌شود. تحویل حضوری رایگان است.</div>
 @if ($s['empty'])<span class="btn gray block" aria-disabled="true">کالای قابل خرید در سبد نیست</span>@else<a class="btn lg block" href="{{ route('checkout') }}">ادامه و ثبت سفارش</a>@endif
 </aside>

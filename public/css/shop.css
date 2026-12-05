@@ -420,3 +420,13 @@ table.t td{padding:12px 11px;border-bottom:1px solid var(--c-gray-100);vertical-
   .topbar,.hdr,.nav,.ftr,.promo,.btn{display:none!important}
   body{background:#fff}
 }
+
+/* ---- discount code box (cart + checkout) ---- */
+.coupon{border-top:1px solid var(--color-border);margin-top:var(--space-2);padding-top:var(--space-4)}
+.coupon-title{font-size:var(--fs-md);font-weight:var(--fw-bold);margin:0 0 var(--space-2)}
+.coupon-row{flex-direction:row;align-items:stretch;gap:8px;margin-bottom:var(--space-2)}
+.coupon-row input{flex:1;min-width:0;text-align:right}
+.coupon-row .btn{min-height:48px;flex-shrink:0}
+.coupon-on{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--c-primary-50);border-radius:var(--radius-md);padding:6px 12px;font-size:var(--fs-sm)}
+.coupon-err{color:var(--c-danger-600);font-size:var(--fs-sm);margin:0 0 var(--space-2)}
+.link{background:none;border:0;padding:0;color:var(--c-primary-600);text-decoration:underline;cursor:pointer;font:inherit}

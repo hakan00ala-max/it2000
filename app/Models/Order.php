@@ -24,7 +24,7 @@ class Order extends Model
     public const MANUAL_STATUSES = ['reviewing', 'preparing', 'ready_to_ship', 'shipped', 'ready_for_pickup', 'delivered'];
 
     protected $guarded = ['id'];
-    protected $casts = ['subtotal' => 'integer', 'discount_total' => 'integer', 'tax_total' => 'integer', 'grand_total' => 'integer', 'paid_at' => 'datetime'];
+    protected $casts = ['subtotal' => 'integer', 'discount_total' => 'integer', 'tax_total' => 'integer', 'grand_total' => 'integer', 'coupon_amount' => 'integer', 'paid_at' => 'datetime'];
 
     public function items() { return $this->hasMany(OrderItem::class); }
     public function customer() { return $this->belongsTo(Customer::class)->withTrashed(); }
