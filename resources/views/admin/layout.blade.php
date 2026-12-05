@@ -1,54 +1,80 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="csrf-token" content="{{ csrf_token() }}"><meta name="robots" content="noindex,nofollow">
+<meta name="csrf-token" content="{{ csrf_token() }}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1636">
 <title>@yield('title', 'پنل مدیریت') | IT2000</title>
 @if ($fav = upload_url(setting('favicon')))<link rel="icon" href="{{ $fav }}">@endif
-<link rel="stylesheet" href="{{ asset('css/tokens.css') }}"><link rel="stylesheet" href="{{ asset('css/admin.css') }}"></head><body>
+<link rel="stylesheet" href="{{ asset('css/tokens.css') }}"><link rel="stylesheet" href="{{ asset('css/admin.css') }}"></head><body class="admin">
 @php
 $menu = [
- ['داشبورد', 'staff.dashboard', 'dashboard.view', null],
- ['سفارش‌ها', 'admin.orders.index', 'orders.view', 'فروش'],
- ['سفارش‌های ناتمام', 'admin.carts.index', 'carts.view', 'فروش'],
- ['مشتریان', 'admin.customers.index', 'customers.view', 'فروش'],
- ['گزارش‌ها', 'admin.reports', 'reports.sales', 'فروش'],
- ['کدهای تخفیف', 'admin.discounts.index', 'discounts.manage', 'فروش'],
- ['محصولات', 'admin.products.index', 'products.view', 'کاتالوگ'],
- ['دسته‌ها', 'admin.categories.index', 'categories.manage', 'کاتالوگ'],
- ['ویژگی‌ها', 'admin.attributes.index', 'categories.manage', 'کاتالوگ'],
- ['برندها', 'admin.brands.index', 'categories.manage', 'کاتالوگ'],
- ['کالای دست دوم', 'admin.used.index', 'used_items.manage', 'کاتالوگ'],
- ['نظرات', 'admin.comments.index', 'comments.moderate', 'کاتالوگ'],
- ['بنرها', 'admin.banners.index', 'banners.manage', 'محتوا'],
- ['مجله', 'admin.articles.index', 'content.manage', 'محتوا'],
- ['مجوزها', 'admin.licenses.index', 'content.manage', 'محتوا'],
- ['پیام‌های تماس', 'admin.contacts.index', 'content.manage', 'محتوا'],
- ['درگاه‌های پرداخت', 'admin.gateways.index', 'gateways.manage', 'تنظیمات'],
- ['روش‌های ارسال', 'admin.shipping.index', 'settings.manage', 'تنظیمات'],
- ['منوهای سایت', 'admin.menu.index', 'settings.manage', 'تنظیمات'],
- ['متن پیامک‌ها', 'admin.templates.index', 'settings.manage', 'تنظیمات'],
- ['تنظیمات فروشگاه', 'admin.settings', 'settings.manage', 'تنظیمات'],
- ['کارمندان', 'admin.staff.index', 'staff.manage', 'مدیریت'],
- ['گزارش فعالیت‌ها', 'admin.audit', 'staff.activity', 'مدیریت'],
+ ['داشبورد', 'staff.dashboard', 'dashboard.view', null, 'home'],
+ ['سفارش‌ها', 'admin.orders.index', 'orders.view', 'فروش', 'receipt'],
+ ['سفارش‌های ناتمام', 'admin.carts.index', 'carts.view', 'فروش', 'cart'],
+ ['مشتریان', 'admin.customers.index', 'customers.view', 'فروش', 'users'],
+ ['گزارش‌ها', 'admin.reports', 'reports.sales', 'فروش', 'chart'],
+ ['کدهای تخفیف', 'admin.discounts.index', 'discounts.manage', 'فروش', 'tag'],
+ ['محصولات', 'admin.products.index', 'products.view', 'کاتالوگ', 'box'],
+ ['دسته‌ها', 'admin.categories.index', 'categories.manage', 'کاتالوگ', 'folder'],
+ ['ویژگی‌ها', 'admin.attributes.index', 'categories.manage', 'کاتالوگ', 'sliders'],
+ ['برندها', 'admin.brands.index', 'categories.manage', 'کاتالوگ', 'award'],
+ ['کالای دست دوم', 'admin.used.index', 'used_items.manage', 'کاتالوگ', 'recycle'],
+ ['نظرات', 'admin.comments.index', 'comments.moderate', 'کاتالوگ', 'chat'],
+ ['بنرها', 'admin.banners.index', 'banners.manage', 'محتوا', 'image'],
+ ['مجله', 'admin.articles.index', 'content.manage', 'محتوا', 'book'],
+ ['مجوزها', 'admin.licenses.index', 'content.manage', 'محتوا', 'shield'],
+ ['پیام‌های تماس', 'admin.contacts.index', 'content.manage', 'محتوا', 'mail'],
+ ['درگاه‌های پرداخت', 'admin.gateways.index', 'gateways.manage', 'تنظیمات', 'card'],
+ ['روش‌های ارسال', 'admin.shipping.index', 'settings.manage', 'تنظیمات', 'truck'],
+ ['منوهای سایت', 'admin.menu.index', 'settings.manage', 'تنظیمات', 'menu'],
+ ['متن پیامک‌ها', 'admin.templates.index', 'settings.manage', 'تنظیمات', 'sms'],
+ ['تنظیمات فروشگاه', 'admin.settings', 'settings.manage', 'تنظیمات', 'gear'],
+ ['کارمندان', 'admin.staff.index', 'staff.manage', 'مدیریت', 'badge'],
+ ['گزارش فعالیت‌ها', 'admin.audit', 'staff.activity', 'مدیریت', 'activity'],
 ];
 $last = null;
+$me = auth('staff')->user();
 @endphp
+<a class="skip" href="#main">رفتن به محتوای اصلی</a>
 <div class="shell">
-<nav class="side" id="side"><div class="brand">it2000.ir</div>
-@foreach ($menu as [$t, $route, $perm, $grp])
+<aside class="side" id="side" aria-label="منوی پنل مدیریت">
+<div class="side-head"><a class="brand" href="{{ route('staff.dashboard') }}" aria-label="داشبورد it2000">it<i>2000</i><u>.ir</u></a><span class="brand-sub">پنل مدیریت</span>
+<button class="side-close" type="button" data-side-close aria-label="بستن منو">@include('admin._icon', ['i' => 'close'])</button></div>
+<nav class="side-nav">
+@foreach ($menu as [$t, $route, $perm, $grp, $ico])
 @if (staff_can($perm))
 @if ($grp !== $last)<div class="grp">{{ $grp }}</div>@php($last = $grp)@endif
-<a href="{{ route($route) }}" class="{{ request()->routeIs(preg_replace('/\.index$/', '.*', $route)) ? 'on' : '' }}">{{ $t }}</a>
+@php($on = request()->routeIs(preg_replace('/\.index$/', '.*', $route)))
+<a href="{{ route($route) }}" @class(['on' => $on]) @if ($on) aria-current="page" @endif>@include('admin._icon', ['i' => $ico])<span>{{ $t }}</span></a>
 @endif
 @endforeach
-<a href="{{ route('home') }}" target="_blank" style="margin-top:14px">مشاهده سایت ↗</a>
 </nav>
+<a class="side-site" href="{{ route('home') }}" target="_blank" rel="noopener">@include('admin._icon', ['i' => 'external'])<span>مشاهده سایت</span></a>
+</aside>
+<div class="backdrop" data-side-close></div>
 <div class="main">
-<div class="top"><button class="burger" onclick="document.getElementById('side').classList.toggle('open')" aria-label="منو">☰</button>
-<span>{{ auth('staff')->user()->name }} · {{ auth('staff')->user()->role->title }}</span>
-<span style="display:flex;gap:8px"><a class="btn sm out" href="{{ route('staff.password') }}">تغییر رمز</a><form method="POST" action="{{ route('staff.logout') }}">@csrf<button class="btn sm gray" type="submit">خروج</button></form></span></div>
-<div class="content">
-@if (session('status'))<div class="flash ok">{{ session('status') }}</div>@endif
-@if (session('error'))<div class="flash err">{{ session('error') }}</div>@endif
-@if ($errors->any())<div class="flash err">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
+<header class="top">
+<button class="burger" type="button" data-side-open aria-label="باز کردن منو" aria-controls="side" aria-expanded="false">@include('admin._icon', ['i' => 'menu', 'px' => 22])</button>
+<div class="top-title">@yield('title', 'پنل مدیریت')</div>
+<div class="top-user">
+<span class="avatar" aria-hidden="true">{{ mb_substr($me->name, 0, 1) }}</span>
+<span class="who"><b>{{ $me->name }}</b><small>{{ $me->role->title }}</small></span>
+<a class="btn sm ghost icon-only-m" href="{{ route('staff.password') }}" title="تغییر رمز">@include('admin._icon', ['i' => 'key', 'px' => 18])<span>تغییر رمز</span></a>
+<form method="POST" action="{{ route('staff.logout') }}">@csrf<button class="btn sm ghost danger icon-only-m" type="submit" title="خروج">@include('admin._icon', ['i' => 'logout', 'px' => 18])<span>خروج</span></button></form>
+</div>
+</header>
+<main class="content" id="main" tabindex="-1">
+@if (session('status'))<div class="flash ok" role="status">@include('admin._icon', ['i' => 'check'])<div>{{ session('status') }}</div></div>@endif
+@if (session('error'))<div class="flash err" role="alert">@include('admin._icon', ['i' => 'alert'])<div>{{ session('error') }}</div></div>@endif
+@if ($errors->any())<div class="flash err" role="alert">@include('admin._icon', ['i' => 'alert'])<div>@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div></div>@endif
 @yield('content')
-</div></div></div></body></html>
+</main></div></div>
+<script>
+(function () {
+  var side = document.getElementById('side'), btn = document.querySelector('[data-side-open]');
+  function set(open) { document.body.classList.toggle('side-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { var a = side.querySelector('a'); a && a.focus(); } }
+  btn.addEventListener('click', function () { set(true); });
+  document.querySelectorAll('[data-side-close]').forEach(function (el) { el.addEventListener('click', function () { set(false); btn.focus(); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('side-open')) { set(false); btn.focus(); } });
+  var on = side.querySelector('a.on'); if (on && on.scrollIntoView) { on.scrollIntoView({ block: 'nearest' }); }
+})();
+</script>
+</body></html>

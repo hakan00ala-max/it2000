@@ -1,7 +1,8 @@
-@extends('layouts.simple')
+@extends('admin.auth-layout')
 @section('title', 'ورود به پنل مدیریت')
 @section('content')
-<h1>ورود به پنل مدیریت IT2000</h1>
+<h1>ورود به پنل مدیریت</h1>
+<p class="note">با شماره موبایل یا ایمیل و رمز عبور خود وارد شوید.</p>
 <form method="POST" action="{{ route('staff.login.post') }}" style="display:flex;flex-direction:column;gap:12px">
 @csrf
 <label for="identifier">شماره موبایل یا ایمیل</label>
