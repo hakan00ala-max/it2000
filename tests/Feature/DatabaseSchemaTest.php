@@ -80,10 +80,12 @@ class DatabaseSchemaTest extends TestCase
 
     public function test_migration_rolls_back_and_reapplies(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 1])->assertExitCode(0);
+        $this->artisan('migrate:rollback', ['--step' => 2])->assertExitCode(0);
         $this->assertFalse(Schema::hasTable('discounts'));
+        $this->assertFalse(Schema::hasColumn('orders', 'coupon_amount'));
         $this->assertFalse(Schema::hasColumn('orders', 'discount_id'));
         $this->artisan('migrate')->assertExitCode(0);
         $this->assertTrue(Schema::hasTable('discounts'));
+        $this->assertTrue(Schema::hasColumn('orders', 'coupon_amount'));
     }
 }

@@ -15,6 +15,8 @@
 </div></div>
 <div class="card"><h2>اقلام</h2><div class="tw"><table><tr><th>کالا</th><th>قیمت واحد</th><th>تعداد</th><th>جمع</th></tr>
 @foreach ($o->items as $i)<tr><td>{{ $i->product_name }}</td><td>{{ toman($i->unit_sale_price ?? $i->unit_price) }}</td><td>{{ fa($i->quantity) }}</td><td>{{ toman($i->line_total) }}</td></tr>@endforeach
+@if ($o->coupon_amount)<tr><td colspan="3">کد تخفیف <span class="ltr">{{ $o->discount_code }}</span></td><td>−{{ toman($o->coupon_amount) }}</td></tr>@endif
+@if ($o->tax_total)<tr><td colspan="3">مالیات بر ارزش افزوده</td><td>{{ toman($o->tax_total) }}</td></tr>@endif
 <tr><th colspan="3">مبلغ کل پرداختی (بدون هزینه ارسال)</th><th>{{ toman($o->grand_total) }}</th></tr></table></div></div>
 
 @if (staff_can('orders.update') && $o->payment_status === 'paid' && ! in_array($o->status, ['canceled', 'refunded']))

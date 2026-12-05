@@ -120,6 +120,7 @@ class OrderController extends AdminBase
                     }
                 }
             }
+            app(\App\Services\DiscountService::class)->releaseUse($o); // the code can be used again
             $svc->changeStatus($o, 'canceled', $this->staffId(), strip_tags((string) $r->input('note')));
         });
         Audit::log('order.cancel', $this->staffId(), Order::class, $o->id);

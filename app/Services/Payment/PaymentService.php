@@ -142,6 +142,7 @@ class PaymentService
             }
 
             $order->update(['status' => 'paid', 'payment_status' => 'paid', 'paid_at' => now()]);
+            app(\App\Services\DiscountService::class)->recordUse($order);
             OrderStatusHistory::create(['order_id' => $order->id, 'from_status' => 'pending_payment', 'to_status' => 'paid', 'note' => 'پرداخت تایید شد، مرجع '.$r->refId, 'created_at' => now()]);
 
             if ($short) {

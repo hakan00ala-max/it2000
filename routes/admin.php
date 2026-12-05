@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
+use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
@@ -12,7 +12,7 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
         'products' => ProductController::class, 'categories' => CategoryController::class, 'attributes' => AttributeController::class, 'brands' => BrandController::class,
         'used' => UsedItemController::class, 'banners' => BannerController::class, 'articles' => ArticleController::class, 'licenses' => LicenseController::class,
         'gateways' => GatewayController::class, 'shipping' => ShippingMethodController::class, 'menu' => MenuItemController::class, 'templates' => MessageTemplateController::class,
-        'staff' => StaffController::class,
+        'staff' => StaffController::class, 'discounts' => DiscountController::class,
     ];
     foreach ($crud as $name => $ctrl) {
         Route::get("/$name", [$ctrl, 'index'])->name("admin.$name.index");
@@ -22,6 +22,7 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
         Route::post("/$name/{id}", [$ctrl, 'update'])->whereNumber('id')->name("admin.$name.update");
         Route::post("/$name/{id}/delete", [$ctrl, 'destroy'])->whereNumber('id')->name("admin.$name.destroy");
     }
+    Route::post('/discounts/{id}/toggle', [DiscountController::class, 'toggle'])->name('admin.discounts.toggle');
     Route::post('/banners/{id}/toggle', [BannerController::class, 'toggle'])->name('admin.banners.toggle');
     Route::post('/staff/{id}/reset-2fa', [StaffController::class, 'reset2fa'])->name('admin.staff.reset2fa');
 

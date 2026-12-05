@@ -147,15 +147,35 @@ class CartService
         $ok = $lines->where('available', true);
         $subtotal = (int) $ok->sum(fn ($l) => $l['list'] * $l['qty']);
         $total = (int) $ok->sum('total');
+        $coupon = $this->coupon($ok);
+        $afterCoupon = $total - $coupon['amount'];
         $taxOn = Setting::get('tax_enabled') === '1';
-        $tax = $taxOn ? (int) round($total * ((float) Setting::get('tax_percent', 9)) / 100) : 0;
+        $tax = $taxOn ? (int) round($afterCoupon * ((float) Setting::get('tax_percent', 9)) / 100) : 0;
 
         return [
             'lines' => $lines, 'subtotal' => $subtotal, 'discount' => $subtotal - $total, 'tax' => $tax,
-            'tax_enabled' => $taxOn, 'grand' => $total + $tax,
+            'coupon' => $coupon,
+            'tax_enabled' => $taxOn, 'grand' => $afterCoupon + $tax,
             'has_unavailable' => $lines->contains(fn ($l) => ! $l['available']),
             'empty' => $ok->isEmpty(),
         ];
+    }
+
+    /** The discount code saved in the session, re-checked against the current cart. */
+    private function coupon(Collection $lines): array
+    {
+        $svc = app(DiscountService::class);
+        $code = $svc->sessionCode();
+        if (! $code || $lines->isEmpty()) {
+            return ['code' => $code, 'amount' => 0, 'error' => null, 'discount' => null];
+        }
+        try {
+            [$d, $amount] = $svc->evaluate($code, $lines, auth('web')->user());
+
+            return ['code' => $code, 'amount' => $amount, 'error' => null, 'discount' => $d];
+        } catch (\RuntimeException $e) {
+            return ['code' => $code, 'amount' => 0, 'error' => $e->getMessage(), 'discount' => null];
+        }
     }
 
     /** After login: move the guest cart into the customer's cart. */

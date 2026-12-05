@@ -24,13 +24,17 @@
 <h2 id="sum-title">خلاصه سفارش</h2>
 @foreach ($s['lines']->where('available', true) as $l)<div class="sum"><span>{{ $l['product']->name }} × {{ fa($l['qty']) }}</span><b>{{ toman($l['total']) }}</b></div>@endforeach
 <hr style="border:none;border-top:1px solid var(--color-border)">
-@if ($s['discount'])<div class="sum"><span>تخفیف</span><b class="neg">−{{ toman($s['discount']) }}</b></div>@endif
+@if ($s['discount'])<div class="sum"><span>تخفیف کالاها</span><b class="neg">−{{ toman($s['discount']) }}</b></div>@endif
+@if ($s['coupon']['amount'] ?? 0)<div class="sum"><span>کد تخفیف <span class="ltr">{{ $s['coupon']['code'] }}</span></span><b class="neg">−{{ toman($s['coupon']['amount']) }}</b></div>@endif
 @if ($s['tax_enabled'])<div class="sum"><span>مالیات بر ارزش افزوده</span><b>{{ toman($s['tax']) }}</b></div>@endif
 <div class="sum"><span>هزینه ارسال</span><b>پس‌کرایه</b></div>
 <div class="sum total"><span>مبلغ قابل پرداخت</span><span>{{ toman($s['grand']) }}</span></div>
+@include('shop._coupon', ['s' => $s, 'outside' => true])
 <button class="btn lg block" style="margin-top:14px" type="submit">پرداخت آنلاین</button>
 <small class="muted" style="display:block;margin-top:8px">با ثبت سفارش، به درگاه امن بانکی منتقل می‌شوید.</small>
 </aside>
 </form>
+<form id="coupon-apply" method="POST" action="{{ route('cart.coupon') }}">@csrf</form>
+<form id="coupon-remove" method="POST" action="{{ route('cart.coupon.remove') }}">@csrf</form>
 </main>
 @endsection

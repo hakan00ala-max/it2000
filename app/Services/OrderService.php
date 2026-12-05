@@ -20,7 +20,7 @@ class OrderService
      * Creates a pending order from the current cart. Prices are re-read from the database inside the transaction.
      * Shipping is post-paid and never part of the totals. Stock is reduced only after verified payment.
      */
-    public function place(Customer $customer, array $addr, ShippingMethod $ship, ?string $note = null): Order
+    public function place(Customer $customer, array $addr, ShippingMethod $ship, ?string $note = null, ?string $couponCode = null): Order
     {
         $cart = $this->cart->current();
         if (! $cart || $cart->items()->count() === 0) {
@@ -30,13 +30,14 @@ class OrderService
             throw new \RuntimeException('روش دریافت انتخاب‌شده فعال نیست.');
         }
 
-        return DB::transaction(function () use ($cart, $customer, $addr, $ship, $note) {
+        return DB::transaction(function () use ($cart, $customer, $addr, $ship, $note, $couponCode) {
             $items = $cart->items()->get();
             $products = Product::whereIn('id', $items->pluck('product_id'))->lockForUpdate()->get()->keyBy('id');
 
             $subtotal = 0;
             $total = 0;
             $rows = [];
+            $lines = collect();
             foreach ($items as $it) {
                 $p = $products->get($it->product_id);
                 if (! $p || $p->status !== 'active' || ! $p->is_sellable) {
@@ -53,7 +54,16 @@ class OrderService
                     'unit_sale_price' => $p->hasActiveSale() ? $p->sale_price : null,
                     'quantity' => $it->quantity, 'line_total' => $unit * $it->quantity,
                 ];
+                $lines->push(['product' => $p, 'qty' => $it->quantity, 'total' => $unit * $it->quantity]);
             }
+
+            // discount code: checked again here with the discount row locked
+            $discount = null;
+            $coupon = 0;
+            if ($couponCode) {
+                [$discount, $coupon] = app(DiscountService::class)->evaluate($couponCode, $lines, $customer, true);
+            }
+            $total -= $coupon;
 
             $tax = \App\Models\Setting::get('tax_enabled') === '1' ? (int) round($total * ((float) \App\Models\Setting::get('tax_percent', 9)) / 100) : 0;
 
@@ -62,6 +72,7 @@ class OrderService
                 'customer_id' => $customer->id,
                 'status' => 'pending_payment', 'payment_status' => 'unpaid',
                 'subtotal' => $subtotal, 'discount_total' => $subtotal - $total, 'tax_total' => $tax, 'grand_total' => $total + $tax,
+                'discount_id' => $discount?->id, 'discount_code' => $discount?->code, 'coupon_amount' => $coupon,
                 'shipping_method_id' => $ship->id,
                 'ship_receiver_name' => $addr['receiver_name'], 'ship_receiver_mobile' => $addr['receiver_mobile'],
                 'ship_province' => $addr['province'], 'ship_city' => $addr['city'], 'ship_address' => $addr['address'],

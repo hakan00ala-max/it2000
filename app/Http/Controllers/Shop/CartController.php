@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Shop;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Services\CartService;
+use App\Services\DiscountService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
@@ -38,6 +39,30 @@ class CartController extends Controller
         }
 
         return back();
+    }
+
+    public function applyCoupon(Request $r, DiscountService $discounts)
+    {
+        $r->validate(['code' => 'required|string|max:50'], [], ['code' => 'کد تخفیف']);
+        $s = $this->cart->summary();
+        if ($s['empty']) {
+            return back()->with('error', 'سبد خرید خالی است.');
+        }
+        try {
+            [, $amount] = $discounts->evaluate($r->input('code'), $s['lines']->where('available', true), auth('web')->user());
+        } catch (\RuntimeException $e) {
+            return back()->withErrors(['code' => $e->getMessage()])->withInput();
+        }
+        $discounts->remember($r->input('code'));
+
+        return back()->with('status', 'کد تخفیف اعمال شد: '.toman($amount).' تخفیف.');
+    }
+
+    public function removeCoupon(DiscountService $discounts)
+    {
+        $discounts->forget();
+
+        return back()->with('status', 'کد تخفیف حذف شد.');
     }
 
     public function remove(Product $product)

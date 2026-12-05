@@ -3,6 +3,8 @@
 <div class="card"><h1 class="h1">سفارش {{ $o->order_number }}</h1>
 <p><span class="tag">{{ $o->statusTitle() }}</span> · {{ jd($o->created_at, 'Y/m/d H:i') }}</p>
 @foreach ($o->items as $i)<div class="sum"><span>{{ $i->product_name }} × {{ fa($i->quantity) }}</span><b>{{ toman($i->line_total) }}</b></div>@endforeach
+@if ($o->coupon_amount)<div class="sum"><span>کد تخفیف <span class="ltr">{{ $o->discount_code }}</span></span><b class="neg">−{{ toman($o->coupon_amount) }}</b></div>@endif
+@if ($o->tax_total)<div class="sum"><span>مالیات بر ارزش افزوده</span><b>{{ toman($o->tax_total) }}</b></div>@endif
 <div class="sum total"><span>مبلغ کل</span><span>{{ toman($o->grand_total) }}</span></div>
 <p style="color:#4a5568">تحویل به: {{ $o->ship_receiver_name }}، {{ $o->ship_city }}، {{ $o->ship_address }}</p>
 @if ($o->shipment)<p>کد رهگیری: <b class="ltr">{{ $o->shipment->tracking_code }}</b></p>@endif
