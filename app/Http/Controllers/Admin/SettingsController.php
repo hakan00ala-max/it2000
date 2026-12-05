@@ -40,7 +40,7 @@ class SettingsController extends AdminBase
     public function save(Request $r, string $section)
     {
         $s = self::SECTIONS[$section] ?? abort(404);
-        $r->validate(['logo' => 'nullable|image|max:2048', 'logo_light' => 'nullable|image|max:2048', 'favicon' => 'nullable|file|mimes:png,ico,jpg,jpeg,svg|max:512',
+        $r->validate(['logo' => 'nullable|image|max:2048', 'logo_light' => 'nullable|image|max:2048', 'favicon' => 'nullable|file|mimes:png,ico,jpg,jpeg|max:512',
             'telegram_proxy_url' => 'nullable|url|max:250', 'tax_percent' => 'nullable|numeric|between:0,100', 'map_google' => 'nullable|url|max:500', 'map_neshan' => 'nullable|url|max:500', 'map_balad' => 'nullable|url|max:500']);
 
         foreach ($s['text'] as $k) {

@@ -12,7 +12,7 @@ Route::get('/robots.txt', [SeoController::class, 'robots']);
 Route::post('/track/click', [TrackController::class, 'click'])->middleware('throttle:60,1');
 
 // payment bank return (CSRF-exempt in bootstrap/app.php)
-Route::match(['get', 'post'], '/payment/callback/{code}', [PaymentController::class, 'callback'])->name('payment.callback');
+Route::match(['get', 'post'], '/payment/callback/{code}', [PaymentController::class, 'callback'])->middleware('throttle:30,1')->name('payment.callback');
 Route::get('/payment/test/{authority}', [PaymentController::class, 'testPage'])->name('payment.test');
 
 Route::middleware(TrackPageView::class)->group(function () {

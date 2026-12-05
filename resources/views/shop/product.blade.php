@@ -6,7 +6,7 @@
 <meta property="og:type" content="product">
 <meta property="og:url" content="{{ route('product.show', $p->slug) }}">
 @if ($p->mainImage())<meta property="og:image" content="{{ upload_url($p->mainImage()) }}">@endif
-<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p->name, 'sku' => $p->sku, 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'IRT', 'price' => $p->currentPrice(), 'availability' => $p->inStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p->name, 'sku' => $p->sku, 'offers' => ['@type' => 'Offer', 'priceCurrency' => 'IRT', 'price' => $p->currentPrice(), 'availability' => $p->inStock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endsection
 @section('content')
 @php($url = route('product.show', $p->slug))
