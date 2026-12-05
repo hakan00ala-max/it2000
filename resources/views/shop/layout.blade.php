@@ -48,7 +48,7 @@
 @else<b>it<i>2000</i><u>.ir</u></b><small>{{ setting('company', 'تامین اندیشه میهن') }}</small>@endif
 </a>
 <form class="search" action="{{ route('search') }}" method="GET">
-<input type="search" name="q" value="{{ request('q') }}" placeholder="جستجو در محصولات..." aria-label="جستجو">
+<input type="search" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="جستجو در محصولات..." aria-label="جستجو">
 <button type="submit" aria-label="جستجو"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 </form>
 <div class="hdr-end">
