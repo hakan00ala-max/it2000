@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# قبل از هر commit اجرا می‌شود و جلوی ورود رمزها و فایل‌های محرمانه را می‌گیرد.
+exec "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh"

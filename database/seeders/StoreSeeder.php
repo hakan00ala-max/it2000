@@ -55,7 +55,7 @@ class StoreSeeder extends Seeder
             ['logo_in_header', '1', 'branding'], ['logo_in_footer', '1', 'branding'], ['logo_in_invoice', '1', 'branding'],
             ['tax_enabled', '0', 'tax'], ['tax_percent', '9', 'tax'],
             ['low_stock_default', '3', 'alerts'], ['unpaid_order_alert_minutes', '60', 'alerts'],
-            ['sms_enabled', '0', 'sms'], ['sms_dev_mode', '1', 'sms'], ['sms_sender', '', 'sms'],
+            ['sms_enabled', '0', 'sms'], ['sms_dev_mode', app()->isProduction() ? '0' : '1', 'sms'], ['sms_sender', '', 'sms'],
             ['telegram_enabled', '0', 'telegram'], ['telegram_chat_id', '', 'telegram'], ['telegram_proxy_url', '', 'telegram'],
             ['telegram_on_paid_order', '1', 'telegram'], ['telegram_on_new_comment', '1', 'telegram'], ['telegram_on_low_stock', '0', 'telegram'],
         ];

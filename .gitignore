@@ -1,27 +1,70 @@
-*.log
-.DS_Store
+# ─────────────────────────────────────────────
+#  فایل‌هایی که هرگز نباید وارد Git شوند
+#  (Files that must never be committed)
+# ─────────────────────────────────────────────
+
+# ── اطلاعات محرمانه و تنظیمات محیط (Secrets / environment) ──
 .env
-.env.backup
-.env.production
-.phpactor.json
+.env.*
+!.env.example
+*.env
+auth.json
+/storage/*.key
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+id_rsa*
+id_ed25519*
+*.keystore
+credentials*.json
+secrets*.json
+service-account*.json
+
+# ── پایگاه داده و نسخه پشتیبان (Databases / backups / dumps) ──
+/database/*.sqlite
+/database/*.sqlite-journal
+/database/*.sqlite-wal
+/database/*.sqlite-shm
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+/backups/
+/backup/
+
+# ── وابستگی‌ها و خروجی ساخت (Dependencies / build output) ──
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/public/fonts-manifest.dev.json
+
+# ── فایل‌های آپلودی کاربران و لاگ‌ها (User uploads / logs / cache) ──
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/pail
+*.log
 .phpunit.result.cache
+/.phpunit.cache
+
+# ── ابزارهای ویرایشگر و سیستم‌عامل (Editors / OS) ──
 /.codex
 /.cursor/
 /.idea
 /.nova
-/.phpunit.cache
 /.vscode
 /.zed
-/auth.json
-/node_modules
-/public/build
-/public/fonts-manifest.dev.json
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
+.phpactor.json
 _ide_helper.php
 Homestead.json
 Homestead.yaml
+.DS_Store
 Thumbs.db
+desktop.ini
+*.swp
+*~
