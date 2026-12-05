@@ -4,25 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'IT2000')</title>
+<link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
 <style>
-body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:#eaf0fa;color:#14213d;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
-.card{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(13,33,82,.12);padding:28px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
-h1{margin:0;font-size:22px;color:#0d2152}
-label{font-size:13px;font-weight:700;color:#4a5568}
-input{height:48px;border:2px solid #d6deec;border-radius:12px;padding:0 14px;font-size:16px;width:100%;box-sizing:border-box;font-family:inherit}
-button{height:50px;border:none;border-radius:12px;background:linear-gradient(135deg,#2f7df6,#1b4fd8);color:#fff;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
-.err{background:#ffe9ec;color:#be123c;border-radius:12px;padding:10px 14px;font-size:14px}
-.ok{background:#e3f6ea;color:#166534;border-radius:12px;padding:10px 14px;font-size:14px}
-.note{font-size:13px;color:#4a5568;line-height:1.9}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-sans);background:radial-gradient(circle at 80% 0,var(--c-primary-100),transparent 420px),var(--color-bg);color:var(--color-text);display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;padding:16px;gap:18px;line-height:1.8}
+.brand{font-size:28px;font-weight:900;direction:ltr;color:var(--c-primary-900);text-decoration:none}.brand i{font-style:normal;color:var(--c-primary-600)}.brand u{text-decoration:none;color:var(--c-gray-500);font-size:18px}
+.card{background:#fff;border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-md);padding:32px 28px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:var(--fs-2xl);color:var(--color-heading);line-height:1.4}
+label{font-size:var(--fs-sm);font-weight:700;color:var(--c-gray-700)}
+input{height:50px;border:1px solid var(--color-border-strong);border-radius:var(--radius-md);padding:0 14px;font-size:16px;width:100%;font-family:inherit;background:#fff;transition:border-color var(--dur),box-shadow var(--dur)}
+input:focus{outline:none;border-color:var(--c-primary-500);box-shadow:var(--ring)}
+button{min-height:50px;border:none;border-radius:var(--radius-md);background:var(--c-primary-600);color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;transition:background var(--dur)}
+button:hover{background:var(--c-primary-700)}
+:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+a{color:var(--color-link)}
+.err{background:var(--c-danger-50);color:var(--c-danger-600);border:1px solid #f7c4cf;border-radius:var(--radius-md);padding:10px 14px;font-size:14px}
+.ok{background:var(--c-success-50);color:var(--c-success-700);border:1px solid #bfe5cb;border-radius:var(--radius-md);padding:10px 14px;font-size:14px}
+.note{font-size:var(--fs-sm);color:var(--color-text-muted);line-height:1.9;margin:0}
 .ltr{direction:ltr;text-align:right}
-code{direction:ltr;unicode-bidi:isolate;background:#f1f5fc;padding:2px 8px;border-radius:8px;word-break:break-all}
+code{direction:ltr;unicode-bidi:isolate;background:var(--c-gray-50);padding:2px 8px;border-radius:8px;word-break:break-all}
+.back{font-size:var(--fs-sm);color:var(--color-text-muted);text-decoration:none}
 </style>
 </head>
 <body>
+<a class="brand" href="{{ url('/') }}" aria-label="بازگشت به فروشگاه">it<i>2000</i><u>.ir</u></a>
 <main class="card">
-@if (session('status'))<div class="ok">{{ session('status') }}</div>@endif
-@if ($errors->any())<div class="err">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
+@if (session('status'))<div class="ok" role="status">{{ session('status') }}</div>@endif
+@if ($errors->any())<div class="err" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
 @yield('content')
 </main>
+<a class="back" href="{{ url('/') }}">← بازگشت به فروشگاه</a>
 </body>
 </html>

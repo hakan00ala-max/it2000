@@ -3,11 +3,11 @@
 @section('content')
 <main class="wrap"><div class="card" style="max-width:640px;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:12px">
 @if ($order->payment_status === 'paid')
-<div style="font-size:56px">✅</div><h1 style="margin:0;color:#166534">پرداخت با موفقیت انجام شد</h1>
+<div class="result-ic ok" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1 style="margin:0;color:var(--c-success-700)">پرداخت با موفقیت انجام شد</h1>
 <p>سفارش شما با شماره <b>{{ $order->order_number }}</b> ثبت شد. مبلغ پرداختی: <b>{{ toman($order->grand_total) }}</b></p>
-<p style="color:#4a5568">هزینه ارسال هنگام تحویل کالا (پس‌کرایه) پرداخت می‌شود.</p>
+<p class="muted">هزینه ارسال هنگام تحویل کالا (پس‌کرایه) پرداخت می‌شود.</p>
 @else
-<div style="font-size:56px">⚠️</div><h1 style="margin:0;color:#be123c">پرداخت انجام نشد</h1>
+<div class="result-ic bad" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg></div><h1 style="margin:0;color:var(--c-danger-600)">پرداخت انجام نشد</h1>
 <p>سفارش <b>{{ $order->order_number }}</b> هنوز پرداخت نشده است. اگر مبلغی از حساب شما کم شده، تا ۷۲ ساعت به حساب برمی‌گردد یا با پشتیبانی تماس بگیرید.</p>
 <form method="POST" action="{{ route('account.orders.pay', $order->order_number) }}">@csrf<button class="btn" type="submit">تلاش دوباره برای پرداخت</button></form>
 @endif

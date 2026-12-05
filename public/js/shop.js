@@ -41,6 +41,62 @@
   });
   // image thumbnails -> main image
   document.querySelectorAll('[data-thumb]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); var big = document.getElementById('bigimg'); if (big) big.src = a.dataset.thumb; });
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var big = document.getElementById('bigimg'); if (big) big.src = a.dataset.thumb;
+      document.querySelectorAll('[data-thumb]').forEach(function (t) { t.setAttribute('aria-current', t === a ? 'true' : 'false'); });
+    });
+  });
+
+  // ---- slide-in panels (mobile menu + mobile filter sheet) ----
+  // Opens a panel, traps nothing but moves focus in, closes on Escape / backdrop / close button,
+  // and returns focus to the button that opened it.
+  function panel(el, openers, closers, backdrop) {
+    if (!el) return;
+    var last = null;
+    function open(btn) {
+      last = btn || null;
+      el.hidden = false; if (backdrop) backdrop.hidden = false;
+      requestAnimationFrame(function () { el.classList.add('open'); if (backdrop) backdrop.classList.add('show'); });
+      openers.forEach(function (o) { o.setAttribute('aria-expanded', 'true'); });
+      document.body.classList.add('no-scroll');
+      var f = el.querySelector('button, a, input, summary'); if (f) f.focus();
+    }
+    function close() {
+      el.classList.remove('open'); if (backdrop) backdrop.classList.remove('show');
+      openers.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
+      document.body.classList.remove('no-scroll');
+      if (el.dataset.hideWhenClosed) setTimeout(function () { if (!el.classList.contains('open')) { el.hidden = true; if (backdrop) backdrop.hidden = true; } }, 260);
+      else if (backdrop) setTimeout(function () { if (!el.classList.contains('open')) backdrop.hidden = true; }, 260);
+      if (last) last.focus();
+    }
+    openers.forEach(function (o) { o.addEventListener('click', function () { open(o); }); });
+    closers.forEach(function (c) { c.addEventListener('click', close); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && el.classList.contains('open')) close(); });
+    window.addEventListener('resize', function () { if (el.classList.contains('open') && window.matchMedia('(min-width: 981px)').matches) close(); });
+  }
+  var drawer = document.getElementById('drawer');
+  if (drawer) {
+    drawer.dataset.hideWhenClosed = '1';
+    panel(drawer, [].slice.call(document.querySelectorAll('[data-drawer-open]')), [].slice.call(document.querySelectorAll('[data-drawer-close]')), document.querySelector('.drawer-bg'));
+  }
+  var filters = document.getElementById('filters');
+  if (filters) {
+    var fbg = document.querySelector('[data-filter-bg]');
+    panel(filters, [].slice.call(document.querySelectorAll('[data-filter-open]')), [].slice.call(document.querySelectorAll('[data-filter-close]')), fbg);
+  }
+
+  // price filter inputs: accept Persian/Arabic digits and thousands separators, send plain numbers
+  document.querySelectorAll('[data-price]').forEach(function (inp) {
+    var en = function (s) { return String(s).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); };
+    var fmt = function () { var raw = en(inp.value).replace(/[^0-9]/g, ''); inp.value = raw ? Number(raw).toLocaleString('en-US') : ''; };
+    fmt();
+    inp.addEventListener('input', fmt);
+    if (inp.form && !inp.form.dataset.priceHooked) {
+      inp.form.dataset.priceHooked = '1';
+      inp.form.addEventListener('submit', function () {
+        inp.form.querySelectorAll('[data-price]').forEach(function (i) { i.value = en(i.value).replace(/[^0-9]/g, ''); });
+      });
+    }
   });
 })();

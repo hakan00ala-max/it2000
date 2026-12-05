@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap');
 :root{--navy:#0d2152;--blue:#1b4fd8;--bg:#eef2f8;--line:#d6deec;--muted:#4a5568;--ok:#166534;--bad:#be123c;--warn:#9a3412}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg);color:#14213d;line-height:1.8;font-size:15px}
