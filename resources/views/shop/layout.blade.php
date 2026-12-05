@@ -17,6 +17,10 @@
 <body>
 <a class="skip" href="#main">پرش به محتوای اصلی</a>
 <div class="page">
+@php
+    // Safety net: shared layout data normally comes from the view composer in AppServiceProvider.
+    $navCategories ??= collect(); $menuItems ??= collect(); $promoBanner ??= null; $cartCount ??= 0; $footerLicenses ??= collect();
+@endphp
 @php($accountUrl = auth('web')->check() ? route('account') : route('login'))
 @php($accountLabel = auth('web')->check() ? 'حساب من' : 'ورود / ثبت نام')
 @php($tel = preg_replace('/\D/', '', digits_en(setting('phone', '02141603'))))
