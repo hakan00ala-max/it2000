@@ -8,26 +8,26 @@
     $base = url()->current();
     $without = function (array $q) use ($base) { unset($q['page']); $q = array_filter($q, fn ($v) => $v !== null && $v !== '' && $v !== []); return $base.($q ? '?'.http_build_query($q) : ''); };
     $chips = [];
-    foreach ((array) ($query['brand'] ?? []) as $bid) {
-        if ($b = $brands->firstWhere('id', (int) $bid)) {
-            $q = $query; $q['brand'] = array_values(array_diff((array) $query['brand'], [$bid]));
-            $chips[] = [$b->name, $without($q)];
+    foreach ($selectedBrands as $bid) {
+        if ($b = $brands->firstWhere('id', $bid)) {
+            $nq = $query; $nq['brand'] = array_values(array_diff($selectedBrands, [$bid]));
+            $chips[] = [$b->name, $without($nq)];
         }
     }
-    if (request('min') || request('max')) {
-        $q = $query; unset($q['min'], $q['max']);
-        $num = fn ($v) => fa(number_format((int) \App\Support\Mobile::digits(str_replace(',', '', (string) $v))));
-        $label = trim((request('min') ? 'از '.$num(request('min')).' ' : '').(request('max') ? 'تا '.$num(request('max')) : '')).' تومان';
-        $chips[] = [$label, $without($q)];
+    if ($min || $max) {
+        $nq = $query; unset($nq['min'], $nq['max']);
+        $label = trim(($min ? 'از '.fa(number_format($min)).' ' : '').($max ? 'تا '.fa(number_format($max)) : '')).' تومان';
+        $chips[] = [$label, $without($nq)];
     }
-    foreach ((array) ($query['attr'] ?? []) as $aid => $vals) {
-        foreach ((array) $vals as $v) {
-            $q = $query; $q['attr'][$aid] = array_values(array_diff((array) $vals, [$v]));
-            $chips[] = [$v, $without($q)];
+    foreach (is_array($query['attr'] ?? null) ? $query['attr'] : [] as $aid => $vals) {
+        $vals = array_filter((array) $vals, fn ($x) => is_string($x) && $x !== '');
+        foreach ($vals as $v) {
+            $nq = $query; $nq['attr'][$aid] = array_values(array_diff($vals, [$v]));
+            $chips[] = [$v, $without($nq)];
         }
     }
-    if (request('stock')) { $q = $query; unset($q['stock']); $chips[] = ['فقط موجود', $without($q)]; }
-    $clearUrl = $base.(request('q') ? '?q='.urlencode(request('q')) : '');
+    if (request()->boolean('stock')) { $nq = $query; unset($nq['stock']); $chips[] = ['فقط موجود', $without($nq)]; }
+    $clearUrl = $base.($q !== '' ? '?q='.urlencode($q) : '');
 @endphp
 <main class="wrap">
 <nav class="crumbs" aria-label="مسیر صفحه"><a href="{{ route('home') }}">خانه</a><span aria-hidden="true">/</span><span aria-current="page">{{ $title }}</span></nav>
@@ -36,23 +36,23 @@
 <aside class="card side" id="filters" aria-labelledby="filters-title">
 <div class="side-head"><h2 id="filters-title">فیلتر محصولات</h2><button type="button" class="btn ghost icon side-close" data-filter-close aria-label="بستن فیلترها">✕</button></div>
 <form method="GET" action="{{ url()->current() }}">
-@if (request('q'))<input type="hidden" name="q" value="{{ request('q') }}">@endif
+@if ($q !== '')<input type="hidden" name="q" value="{{ $q }}">@endif
 <input type="hidden" name="sort" value="{{ $sort }}">
 @if ($brands->count())
-<fieldset class="fset"><legend>برند</legend>@foreach ($brands as $b)<label class="chk"><input type="checkbox" name="brand[]" value="{{ $b->id }}" @checked(in_array($b->id, (array) request('brand', [])))> {{ $b->name }}</label>@endforeach</fieldset>
+<fieldset class="fset"><legend>برند <small class="muted" style="font-weight:500">(چند انتخاب مجاز است)</small></legend>@foreach ($brands as $b)<label class="chk"><input type="checkbox" name="brand[]" value="{{ $b->id }}" @checked(in_array($b->id, $selectedBrands, true))> {{ $b->name }}</label>@endforeach</fieldset>
 @endif
 <fieldset class="fset"><legend>محدوده قیمت (تومان)</legend>
 <div class="price-range">
-<label class="pr" for="f-min"><span>حداقل</span><input id="f-min" class="f-in" name="min" value="{{ request('min') }}" placeholder="از" inputmode="numeric" autocomplete="off" data-price></label>
-<label class="pr" for="f-max"><span>حداکثر</span><input id="f-max" name="max" value="{{ request('max') }}" placeholder="تا" inputmode="numeric" autocomplete="off" data-price></label>
+<label class="pr" for="f-min"><span>حداقل</span><input id="f-min" class="f-in" name="min" value="{{ $min ? number_format($min) : '' }}" placeholder="از" inputmode="numeric" autocomplete="off" aria-label="حداقل قیمت به تومان" data-price></label>
+<label class="pr" for="f-max"><span>حداکثر</span><input id="f-max" class="f-in" name="max" value="{{ $max ? number_format($max) : '' }}" placeholder="تا" inputmode="numeric" autocomplete="off" aria-label="حداکثر قیمت به تومان" data-price></label>
 </div></fieldset>
 @foreach ($attributes as $a)
 <fieldset class="fset"><legend>{{ $a->name }}</legend>@foreach ($a->options as $o)<label class="chk"><input type="checkbox" name="attr[{{ $a->id }}][]" value="{{ $o->value }}" @checked(in_array($o->value, (array) data_get(request('attr', []), $a->id, [])))> {{ $o->value }}</label>@endforeach</fieldset>
 @endforeach
-<label class="chk switch"><span>فقط کالاهای موجود</span><input type="checkbox" name="stock" value="1" @checked(request('stock'))></label>
+<label class="chk switch"><span>فقط کالاهای موجود</span><input type="checkbox" name="stock" value="1" @checked(request()->boolean('stock'))></label>
 <div class="side-actions">
 <button class="btn block" type="submit">اعمال فیلترها</button>
-@if (request()->hasAny(['brand', 'min', 'max', 'attr', 'stock']))<a class="btn out block" href="{{ $clearUrl }}">حذف فیلترها</a>@endif
+@if (count($chips))<a class="btn out block" href="{{ $clearUrl }}">حذف فیلترها</a>@endif
 </div>
 </form>
 </aside>

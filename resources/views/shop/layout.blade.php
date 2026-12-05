@@ -58,7 +58,7 @@
 </a>
 <form class="search" action="{{ route('search') }}" method="GET" role="search">
 <label for="q" class="sr-only">جستجو در محصولات</label>
-<input id="q" type="search" name="q" value="{{ request('q') }}" placeholder="جستجو در محصولات..." autocomplete="off">
+<input id="q" type="search" name="q" value="{{ is_string(request('q')) ? request('q') : '' }}" placeholder="جستجو در محصولات..." autocomplete="off">
 <button type="submit" aria-label="جستجو"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 </form>
 <div class="hdr-end">
