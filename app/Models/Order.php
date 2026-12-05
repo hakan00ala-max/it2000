@@ -35,6 +35,8 @@ class Order extends Model
     public function shipment() { return $this->hasOne(Shipment::class); }
     public function refunds() { return $this->hasMany(Refund::class); }
     public function assignedStaff() { return $this->belongsTo(StaffUser::class, 'assigned_staff_id'); }
+    public function discount() { return $this->belongsTo(Discount::class)->withTrashed(); }
+    public function discountUsages() { return $this->hasMany(DiscountUsage::class); }
 
     public function statusTitle(): string { return self::STATUSES[$this->status][0] ?? $this->status; }
     public function statusBadge(): string { return self::STATUSES[$this->status][1] ?? 'b-gray'; }
