@@ -89,21 +89,21 @@
 @yield('content')
 
 <footer class="ftr">
-<div class="wrap ftr-grid">
-<div class="ftr-about">
-@if (setting('logo_light') && setting('logo_in_footer', '1') === '1')<img src="{{ upload_url(setting('logo_light')) }}" alt="{{ setting('store_name', 'IT2000') }}" style="max-height:48px;width:auto;margin-bottom:8px">@else<span class="brand"><span class="logo-mark" aria-hidden="true">IT</span> it2000.ir</span>@endif
-<p>{{ setting('company', 'تامین اندیشه میهن') }}؛ فروشگاه تخصصی تجهیزات IT، قطعات کامپیوتر و لوازم جانبی.</p>
+<div class="wrap ftr-main">
+<div class="ftr-brand">
+@if (setting('logo_light') && setting('logo_in_footer', '1') === '1')<img src="{{ upload_url(setting('logo_light')) }}" alt="{{ setting('store_name', 'IT2000') }}" class="ftr-logo">@else<span class="brand"><span class="logo-mark" aria-hidden="true">IT</span> it2000.ir</span>@endif
+<p class="ftr-company">{{ setting('company', 'تامین اندیشه میهن') }}</p>
 <ul class="ftr-contact">
-@if (setting('address'))<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><span class="sr-only">آدرس: </span>{{ setting('address') }}</span></li>@endif
-<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><a href="tel:{{ $tel }}" data-track="call_click"><span class="sr-only">تلفن: </span><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></li>
-@if (setting('working_hours'))<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{{ setting('working_hours') }}</span></li>@endif
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><a href="tel:{{ $tel }}" data-track="call_click"><span class="sr-only">تلفن: </span><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></li>
+@if (setting('address'))<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><span class="sr-only">آدرس: </span>{{ setting('address') }}</span></li>@endif
+@if (setting('working_hours'))<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{{ setting('working_hours') }}</span></li>@endif
 </ul>
 </div>
-@if ($navCategories->count())<nav aria-labelledby="ftr-cats"><h2 id="ftr-cats">دسته‌بندی‌ها</h2><ul>@foreach ($navCategories->take(6) as $c)<li><a href="{{ route('category.show', $c->slug) }}">{{ $c->name }}</a></li>@endforeach</ul></nav>@endif
-@if ($footerLinks->count())<nav aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul>@foreach ($footerLinks as $m)<li><a href="{{ url($m->url) }}">{{ $m->title }}</a></li>@endforeach</ul></nav>@endif
-@if ($footerLicenses->count())<div><h2>مجوزها</h2><div class="lic">@foreach ($footerLicenses as $l)<a href="{{ route('licenses') }}">{{ $l->title }}</a>@endforeach</div></div>@endif
+@if ($navCategories->count())<nav class="ftr-col" aria-labelledby="ftr-cats"><h2 id="ftr-cats">دسته‌بندی‌ها</h2><ul class="two">@foreach ($navCategories->take(8) as $c)<li><a href="{{ route('category.show', $c->slug) }}">{{ $c->name }}</a></li>@endforeach</ul></nav>@endif
+@if ($footerLinks->count())<nav class="ftr-col" aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul class="{{ $footerLinks->count() > 4 ? 'two' : '' }}">@foreach ($footerLinks as $m)<li><a href="{{ url($m->url) }}">{{ $m->title }}</a></li>@endforeach</ul></nav>@endif
+@if ($footerLicenses->count())<div class="ftr-col"><h2>مجوزها</h2><div class="lic">@foreach ($footerLicenses as $l)<a href="{{ route('licenses') }}">{{ $l->title }}</a>@endforeach</div></div>@endif
 </div>
-<div class="ftr-bottom"><div class="wrap"><span dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener" dir="ltr">Meisam.A</a></span></div></div>
+<div class="ftr-bottom"><div class="wrap"><span dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener">Meisam.A</a></span></div></div>
 </footer>
 </div>
 <script src="{{ asset('js/shop.js') }}"></script>
