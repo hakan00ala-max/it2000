@@ -8,7 +8,7 @@ use App\Models\License;
 use App\Models\MenuItem;
 use App\Services\CartService;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,20 +25,34 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('vendor.pagination.it2000');
         Paginator::defaultSimpleView('vendor.pagination.it2000');
 
-        // data every storefront page needs (menus, promo banner, cart badge)
+        // Data every storefront page needs (menus, promo banner, cart badge).
+        // Every variable always gets a safe default first, so the layout can never hit
+        // "Undefined variable" (that used to happen when the early return below skipped
+        // everything). Each part is loaded on its own; if one fails (missing table, old
+        // database, ...) the page still renders and the reason is written to the log.
         View::composer('shop.layout', function ($view) {
-            if (! Schema::hasTable('settings')) {
-                return;
-            }
-            $view->with([
-                'navCategories' => Category::where('is_active', true)->where('show_in_menu', true)->whereNull('parent_id')->orderBy('sort_order')->get(),
-                'menuItems' => MenuItem::visible()->get(),
-                'promoBanner' => Banner::activePromo(),
-                'cartCount' => app(CartService::class)->count(),
-                'footerLicenses' => License::where('is_active', true)
-                    ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', now()->toDateString()))
-                    ->orderBy('sort_order')->limit(4)->get(),
-            ]);
+            $data = [
+                'navCategories' => collect(),
+                'menuItems' => collect(),
+                'promoBanner' => null,
+                'cartCount' => 0,
+                'footerLicenses' => collect(),
+            ];
+            $load = function (string $key, callable $fn) use (&$data) {
+                try {
+                    $data[$key] = $fn();
+                } catch (\Throwable $e) {
+                    Log::warning("Storefront layout: could not load {$key}: ".$e->getMessage());
+                }
+            };
+            $load('navCategories', fn () => Category::where('is_active', true)->where('show_in_menu', true)->whereNull('parent_id')->orderBy('sort_order')->get());
+            $load('menuItems', fn () => MenuItem::visible()->get());
+            $load('promoBanner', fn () => Banner::activePromo());
+            $load('cartCount', fn () => (int) app(CartService::class)->count());
+            $load('footerLicenses', fn () => License::where('is_active', true)
+                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', now()->toDateString()))
+                ->orderBy('sort_order')->limit(4)->get());
+            $view->with($data);
         });
     }
 }

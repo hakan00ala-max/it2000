@@ -40,7 +40,14 @@ if (! function_exists('jinput')) {
 if (! function_exists('setting')) {
     function setting(string $key, $default = null)
     {
-        $v = Setting::get($key, $default);
+        try {
+            $v = Setting::get($key, $default);
+        } catch (\Throwable $e) {
+            // settings table missing or unreadable (e.g. migrations not run yet): fall back to the default
+            report($e);
+
+            return $default;
+        }
 
         return ($v === null || $v === '') ? $default : $v;
     }
