@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderNote;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ShippingMethod;
@@ -57,15 +58,42 @@ class OrderService
                 $lines->push(['product' => $p, 'qty' => $it->quantity, 'total' => $unit * $it->quantity]);
             }
 
-            // discount code: checked again here with the discount row locked
+            // An unpaid order with exactly the same items (e.g. the bank payment failed and the customer
+            // pressed "pay" again from the cart) is reused instead of creating a duplicate order.
+            $pending = $this->reusableOrder($customer, $rows);
+
+            // discount code: checked again here with the discount row locked.
+            // The code is removed from the session once an order is placed, so a reused order keeps its own code.
             $discount = null;
             $coupon = 0;
-            if ($couponCode) {
-                [$discount, $coupon] = app(DiscountService::class)->evaluate($couponCode, $lines, $customer, true);
+            $code = $couponCode ?: $pending?->discount_code;
+            if ($code) {
+                try {
+                    [$discount, $coupon] = app(DiscountService::class)->evaluate($code, $lines, $customer, true);
+                } catch (\RuntimeException $e) {
+                    if ($couponCode) {
+                        throw $e;
+                    }
+                    // the old order's code is no longer valid: place a fresh order without it
+                    $pending = null;
+                }
             }
             $total -= $coupon;
 
             $tax = \App\Models\Setting::get('tax_enabled') === '1' ? (int) round($total * ((float) \App\Models\Setting::get('tax_percent', 9)) / 100) : 0;
+
+            if ($pending && $pending->grand_total === $total + $tax && $pending->subtotal === $subtotal
+                && (int) $pending->discount_id === (int) $discount?->id && (int) $pending->coupon_amount === $coupon) {
+                $pending->update([
+                    'shipping_method_id' => $ship->id,
+                    'ship_receiver_name' => $addr['receiver_name'], 'ship_receiver_mobile' => $addr['receiver_mobile'],
+                    'ship_province' => $addr['province'], 'ship_city' => $addr['city'], 'ship_address' => $addr['address'],
+                    'ship_postal_code' => $addr['postal_code'] ?? null, 'customer_note' => $note,
+                ]);
+                OrderNote::create(['order_id' => $pending->id, 'note' => 'مشتری بعد از پرداخت ناموفق دوباره از سبد خرید اقدام کرد؛ همین سفارش دوباره استفاده شد.', 'created_at' => now()]);
+
+                return $pending;
+            }
 
             $order = Order::create([
                 'order_number' => 'TMP'.Str::random(12),
@@ -84,6 +112,27 @@ class OrderService
 
             return $order;
         });
+    }
+
+    /**
+     * The customer's latest unpaid order whose items, quantities and prices match $rows exactly, or null.
+     * Must run inside the place() transaction (the order row is locked).
+     */
+    private function reusableOrder(Customer $customer, array $rows): ?Order
+    {
+        $order = Order::with('items')->where('customer_id', $customer->id)
+            ->where('status', 'pending_payment')->where('payment_status', '!=', 'paid')
+            ->whereDoesntHave('payments', fn ($q) => $q->where('status', 'success'))
+            ->latest('id')->lockForUpdate()->first();
+        if (! $order) {
+            return null;
+        }
+
+        $key = fn ($r) => $r['product_id'].':'.$r['quantity'].':'.$r['unit_price'].':'.($r['unit_sale_price'] ?? '-');
+        $want = collect($rows)->map($key)->sort()->values()->all();
+        $have = $order->items->map(fn ($i) => $key($i->only(['product_id', 'quantity', 'unit_price', 'unit_sale_price'])))->sort()->values()->all();
+
+        return $want === $have ? $order : null;
     }
 
     /** Staff status change with history. */

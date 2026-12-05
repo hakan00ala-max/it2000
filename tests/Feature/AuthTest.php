@@ -71,7 +71,9 @@ class AuthTest extends TestCase
 
     private function makeStaff(array $over = []): StaffUser
     {
-        $role = Role::firstOrCreate(['code' => 'admin'], ['title' => 'ادمین']);
+        // real roles + permissions, so the admin can open the dashboard like on the live site
+        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $role = Role::where('code', 'admin')->firstOrFail();
 
         return StaffUser::create(array_merge([
             'name' => 'تست', 'mobile' => '09120000000', 'password' => 'Str0ng-Passw0rd-x',

@@ -8,7 +8,7 @@ use App\Services\Payment\GatewayDriver;
 use App\Services\Payment\VerifyResult;
 use Illuminate\Support\Str;
 
-/** Fake bank for local development only: shows a page with "success" and "fail" buttons. */
+/** Fake bank for local development only: shows a page with "success", "fail" and "cancel" buttons. */
 class TestGateway implements GatewayDriver
 {
     public function amount(int $toman): int
@@ -38,8 +38,10 @@ class TestGateway implements GatewayDriver
             return new VerifyResult(false, null, null, 'env', 'درگاه آزمایشی در این محیط مجاز نیست.');
         }
 
-        return ($input['status'] ?? '') === 'OK'
-            ? new VerifyResult(true, (string) random_int(100000000, 999999999), '6037********1234')
-            : new VerifyResult(false, null, null, 'canceled', 'پرداخت آزمایشی ناموفق شد.');
+        return match ($input['status'] ?? '') {
+            'OK' => new VerifyResult(true, (string) random_int(100000000, 999999999), '6037********1234'),
+            'CANCEL' => new VerifyResult(false, null, null, 'canceled', 'پرداخت توسط شما لغو شد.'),
+            default => new VerifyResult(false, null, null, 'failed', 'پرداخت آزمایشی ناموفق شد.'),
+        };
     }
 }
