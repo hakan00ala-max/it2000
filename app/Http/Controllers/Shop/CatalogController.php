@@ -23,7 +23,7 @@ class CatalogController extends Controller
 
     public function search(Request $r)
     {
-        $q = trim((string) $r->input('q'));
+        $q = self::text($r->input('q'));
         $base = Product::query();
         if ($q !== '') {
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
@@ -47,20 +47,31 @@ class CatalogController extends Controller
     {
         $eff = '(CASE WHEN '.Product::saleSql().' THEN products.sale_price ELSE products.price END)';
         $now = [now(), now()];
-        $q = $base->active()->withEffective()->with('images');
 
-        if ($b = array_filter((array) $r->input('brand'))) {
-            $q->whereIn('brand_id', $b);
+        // Brands on offer are taken from the page context (category / search text) BEFORE any filter
+        // is applied, so picking one brand does not hide the others and several can be combined.
+        $brandIds = (clone $base)->active()->whereNotNull('brand_id')->distinct()->pluck('brand_id');
+
+        $q = (clone $base)->active()->withEffective()->with('images');
+
+        $selectedBrands = self::ids($r->input('brand'));
+        if ($selectedBrands) {
+            $q->whereIn('products.brand_id', $selectedBrands);
         }
-        if ($min = (int) Mobile::digits(str_replace(',', '', (string) $r->input('min')))) {
+
+        [$min, $max] = [self::price($r->input('min')), self::price($r->input('max'))];
+        if ($min && $max && $min > $max) {
+            [$min, $max] = [$max, $min]; // customer typed the range backwards
+        }
+        if ($min) {
             $q->whereRaw("$eff >= ?", [...$now, $min]);
         }
-        if ($max = (int) Mobile::digits(str_replace(',', '', (string) $r->input('max')))) {
+        if ($max) {
             $q->whereRaw("$eff <= ?", [...$now, $max]);
         }
         foreach ((array) $r->input('attr', []) as $attrId => $vals) {
-            $vals = array_filter((array) $vals);
-            if ($vals) {
+            $vals = array_values(array_filter(array_map('strval', array_filter((array) $vals, 'is_scalar')), 'strlen'));
+            if ($vals && (int) $attrId > 0) {
                 $q->whereIn('products.id', DB::table('product_attribute_values')->select('product_id')->where('attribute_id', (int) $attrId)->whereIn('value', $vals));
             }
         }
@@ -79,14 +90,51 @@ class CatalogController extends Controller
                 ->orderByDesc('products.id'),
         };
 
-        $brandIds = (clone $base)->active()->whereNotNull('brand_id')->distinct()->pluck('brand_id');
         $attrs = ProductAttribute::with('options')->where('is_filterable', true)
             ->when($cat, fn ($w) => $w->where(fn ($x) => $x->whereNull('category_id')->orWhere('category_id', $cat->id)), fn ($w) => $w->whereNull('category_id'))
             ->orderBy('sort_order')->get()->filter(fn ($a) => $a->options->count());
 
+        $brands = Brand::whereIn('id', $brandIds->merge($selectedBrands)->unique())->where('is_active', true)->orderBy('name')->get();
+        if (! $cat && self::text($r->input('q')) === '' && $selectedBrands && $title === 'همه کالاها') {
+            $names = $brands->whereIn('id', $selectedBrands)->pluck('name');
+            if ($names->isNotEmpty()) {
+                $title = 'کالاهای برند '.$names->implode('، ');
+            }
+        }
+
         return view('shop.listing', [
             'title' => $title, 'sort' => $sort, 'products' => $q->paginate(24)->withQueryString(),
-            'brands' => Brand::whereIn('id', $brandIds)->where('is_active', true)->orderBy('name')->get(), 'attributes' => $attrs,
+            'brands' => $brands, 'attributes' => $attrs,
+            'selectedBrands' => $selectedBrands, 'min' => $min, 'max' => $max, 'q' => self::text($r->input('q')),
         ]);
+    }
+
+    /** A query value as trimmed text; arrays and other junk (e.g. ?q[]=x) become ''. */
+    private static function text($v): string
+    {
+        return is_string($v) ? trim($v) : '';
+    }
+
+    /** Positive integer ids from a query value that may be a scalar or an array. */
+    private static function ids($v): array
+    {
+        return array_values(array_unique(array_filter(array_map(
+            fn ($x) => is_scalar($x) ? (int) Mobile::digits((string) $x) : 0,
+            (array) $v
+        ), fn ($x) => $x > 0)));
+    }
+
+    /** Price in toman from user input: accepts Persian/Arabic digits and any thousands separator (, ٬ ، space). */
+    private static function price($v): ?int
+    {
+        if (! is_scalar($v)) {
+            return null;
+        }
+        $digits = preg_replace('/\D+/', '', Mobile::digits((string) $v));
+        if ($digits === '' || strlen($digits) > 15) {
+            return null;
+        }
+
+        return (int) $digits ?: null;
     }
 }
