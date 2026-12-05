@@ -123,4 +123,66 @@ class CheckoutFlowTest extends TestCase
         $this->assertSame('paid', $order->fresh()->status);
         $this->assertSame(3, $this->monitor->fresh()->stock_quantity);
     }
+
+    // ---------------- no duplicate order after a failed payment ----------------
+
+    public function test_paying_again_from_the_cart_reuses_the_unpaid_order(): void
+    {
+        \App\Models\Discount::create(['code' => 'YALDA', 'title' => 'یلدا', 'type' => 'percent', 'value' => 10, 'is_active' => true, 'usage_limit_per_customer' => 1]);
+        $this->post(route('cart.add', $this->monitor->id), ['qty' => 2]);
+        $this->post(route('cart.coupon'), ['code' => 'YALDA']);
+        $this->post(route('checkout.store'), $this->newAddressForm())->assertRedirectContains('/payment/test/');
+        $order = Order::latest('id')->firstOrFail();
+        $this->assertSame('YALDA', $order->discount_code);
+        $this->bank($order, 'NOK');
+
+        // the cart still has the same items; the customer checks out again (the code is no longer in the session)
+        $this->post(route('checkout.store'), $this->newAddressForm(['address' => 'آدرس تازه']))->assertRedirectContains('/payment/test/');
+
+        $this->assertSame(1, Order::count());
+        $order->refresh();
+        $this->assertSame('آدرس تازه', $order->ship_address);
+        $this->assertSame('YALDA', $order->discount_code);      // discount kept
+        $this->assertSame(18_000_000, $order->grand_total);
+
+        $this->bank($order, 'OK');
+        $order->refresh();
+        $this->assertSame('paid', $order->status);
+        $this->assertSame(3, $this->monitor->fresh()->stock_quantity);
+        $this->assertSame(1, \App\Models\Discount::first()->used_count);
+    }
+
+    public function test_a_changed_cart_creates_a_new_order(): void
+    {
+        $first = $this->placeOrder($this->newAddressForm());
+        $this->bank($first, 'NOK');
+
+        $this->post(route('cart.update', $this->monitor->id), ['qty' => 1]);
+        $this->post(route('checkout.store'), $this->newAddressForm())->assertRedirectContains('/payment/test/');
+
+        $this->assertSame(2, Order::count());
+        $this->assertSame(1, Order::latest('id')->first()->items()->value('quantity'));
+        $this->assertSame(2, $first->items()->value('quantity'));
+    }
+
+    public function test_a_price_change_creates_a_new_order(): void
+    {
+        $first = $this->placeOrder($this->newAddressForm());
+        $this->bank($first, 'NOK');
+
+        $this->monitor->update(['price' => 9_000_000]);
+        $this->post(route('checkout.store'), $this->newAddressForm())->assertRedirectContains('/payment/test/');
+
+        $this->assertSame(2, Order::count());
+        $this->assertSame(18_000_000, Order::latest('id')->first()->grand_total);
+    }
+
+    public function test_a_paid_order_is_never_reused(): void
+    {
+        $first = $this->placeOrder($this->newAddressForm());
+        $this->bank($first, 'OK');
+
+        $this->placeOrder($this->newAddressForm());
+        $this->assertSame(2, Order::count());
+    }
 }
