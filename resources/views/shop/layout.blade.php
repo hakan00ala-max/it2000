@@ -19,7 +19,7 @@
 <div class="page">
 @php
     // Safety net: shared layout data normally comes from the view composer in AppServiceProvider.
-    $navCategories ??= collect(); $menuItems ??= collect(); $promoBanner ??= null; $cartCount ??= 0; $footerLicenses ??= collect();
+    $navCategories ??= collect(); $menuItems ??= collect(); $promoBanner ??= null; $cartCount ??= 0; $footerLicenses ??= collect(); $footerLinks ??= collect();
 @endphp
 @php($accountUrl = auth('web')->check() ? route('account') : route('login'))
 @php($accountLabel = auth('web')->check() ? 'حساب من' : 'ورود / ثبت نام')
@@ -58,7 +58,7 @@
 <button type="button" class="hb" aria-label="باز کردن منو" aria-controls="drawer" aria-expanded="false" data-drawer-open><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <a href="{{ route('home') }}" class="logo" aria-label="{{ setting('store_name', 'IT2000') }} - صفحه اصلی">
 @if (setting('logo') && setting('logo_in_header', '1') === '1')<img src="{{ upload_url(setting('logo')) }}" alt="{{ setting('store_name', 'IT2000') }}">
-@else<b>it<i>2000</i><u>.ir</u></b><small>{{ setting('company', 'تامین اندیشه میهن') }}</small>@endif
+@else<span class="logo-mark" aria-hidden="true">IT</span><span class="logo-text"><b>it<i>2000</i><u>.ir</u></b><small>{{ setting('company', 'تامین اندیشه میهن') }}</small></span>@endif
 </a>
 <form class="search" action="{{ route('search') }}" method="GET" role="search">
 <label for="q" class="sr-only">جستجو در محصولات</label>
@@ -90,16 +90,20 @@
 
 <footer class="ftr">
 <div class="wrap ftr-grid">
-<div>
-@if (setting('logo_light') && setting('logo_in_footer', '1') === '1')<img src="{{ upload_url(setting('logo_light')) }}" alt="{{ setting('store_name', 'IT2000') }}" style="max-height:48px;width:auto;margin-bottom:8px">@else<span class="brand">it2000.ir</span>@endif
-<p>{{ setting('company', 'تامین اندیشه میهن') }}</p>
-@if (setting('address'))<p>{{ setting('address') }}</p>@endif
-<p>تلفن: <a href="tel:{{ $tel }}" data-track="call_click"><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></p>
+<div class="ftr-about">
+@if (setting('logo_light') && setting('logo_in_footer', '1') === '1')<img src="{{ upload_url(setting('logo_light')) }}" alt="{{ setting('store_name', 'IT2000') }}" style="max-height:48px;width:auto;margin-bottom:8px">@else<span class="brand"><span class="logo-mark" aria-hidden="true">IT</span> it2000.ir</span>@endif
+<p>{{ setting('company', 'تامین اندیشه میهن') }}؛ فروشگاه تخصصی تجهیزات IT، قطعات کامپیوتر و لوازم جانبی.</p>
+<ul class="ftr-contact">
+@if (setting('address'))<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><span class="sr-only">آدرس: </span>{{ setting('address') }}</span></li>@endif
+<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><a href="tel:{{ $tel }}" data-track="call_click"><span class="sr-only">تلفن: </span><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></li>
+@if (setting('working_hours'))<li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{{ setting('working_hours') }}</span></li>@endif
+</ul>
 </div>
-<nav aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul><li><a href="{{ route('contact') }}">تماس با ما</a></li><li><a href="{{ route('used.index') }}">کالای دست دوم</a></li><li><a href="{{ route('blog.index') }}">مجله</a></li><li><a href="{{ route('licenses') }}">مجوزها و گواهینامه‌ها</a></li></ul></nav>
-@if ($footerLicenses->count())<div><h2>مجوزها</h2><div class="lic">@foreach ($footerLicenses as $l)<span>{{ $l->title }}</span>@endforeach</div></div>@endif
+@if ($navCategories->count())<nav aria-labelledby="ftr-cats"><h2 id="ftr-cats">دسته‌بندی‌ها</h2><ul>@foreach ($navCategories->take(6) as $c)<li><a href="{{ route('category.show', $c->slug) }}">{{ $c->name }}</a></li>@endforeach</ul></nav>@endif
+@if ($footerLinks->count())<nav aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul>@foreach ($footerLinks as $m)<li><a href="{{ url($m->url) }}">{{ $m->title }}</a></li>@endforeach</ul></nav>@endif
+@if ($footerLicenses->count())<div><h2>مجوزها</h2><div class="lic">@foreach ($footerLicenses as $l)<a href="{{ route('licenses') }}">{{ $l->title }}</a>@endforeach</div></div>@endif
 </div>
-<div class="ftr-bottom"><div class="wrap">© {{ fa(jd(now(), 'Y')) }} {{ setting('company', 'تامین اندیشه میهن') }}. همه حقوق محفوظ است.</div></div>
+<div class="ftr-bottom"><div class="wrap"><span dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener" dir="ltr">Meisam.A</a></span></div></div>
 </footer>
 </div>
 <script src="{{ asset('js/shop.js') }}"></script>

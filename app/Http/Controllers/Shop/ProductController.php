@@ -19,7 +19,7 @@ class ProductController extends Controller
         $specs = $product->attributeValues()->with('attribute')->get()
             ->map(fn ($v) => ['k' => $v->attribute?->name, 'v' => $v->value])->filter(fn ($s) => $s['k'])->values();
 
-        $similar = Product::active()->withEffective()->with('images')
+        $similar = Product::active()->withEffective()->with(['images', 'brand', 'category'])
             ->where('category_id', $product->category_id)->where('id', '!=', $product->id)->inRandomOrder()->limit(4)->get();
 
         return view('shop.product', [

@@ -80,7 +80,9 @@ class DatabaseSchemaTest extends TestCase
 
     public function test_migration_rolls_back_and_reapplies(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 2])->assertExitCode(0);
+        // roll back everything from the discounts migration onwards (later migrations are added over time)
+        $steps = collect(glob(database_path('migrations/*.php')))->filter(fn ($f) => basename($f) >= '2026_12_05_000008')->count();
+        $this->artisan('migrate:rollback', ['--step' => $steps])->assertExitCode(0);
         $this->assertFalse(Schema::hasTable('discounts'));
         $this->assertFalse(Schema::hasColumn('orders', 'coupon_amount'));
         $this->assertFalse(Schema::hasColumn('orders', 'discount_id'));

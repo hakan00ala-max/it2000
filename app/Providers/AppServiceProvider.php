@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
             $data = [
                 'navCategories' => collect(),
                 'menuItems' => collect(),
+                'footerLinks' => collect(),
                 'promoBanner' => null,
                 'cartCount' => 0,
                 'footerLicenses' => collect(),
@@ -46,7 +47,8 @@ class AppServiceProvider extends ServiceProvider
                 }
             };
             $load('navCategories', fn () => Category::where('is_active', true)->where('show_in_menu', true)->whereNull('parent_id')->orderBy('sort_order')->get());
-            $load('menuItems', fn () => MenuItem::visible()->get());
+            $load('menuItems', fn () => MenuItem::visible()->in('header')->get());
+            $load('footerLinks', fn () => MenuItem::visible()->in('footer')->get());
             $load('promoBanner', fn () => Banner::activePromo());
             $load('cartCount', fn () => (int) app(CartService::class)->count());
             $load('footerLicenses', fn () => License::where('is_active', true)
