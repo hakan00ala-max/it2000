@@ -52,7 +52,7 @@ class CatalogController extends Controller
         // is applied, so picking one brand does not hide the others and several can be combined.
         $brandIds = (clone $base)->active()->whereNotNull('brand_id')->distinct()->pluck('brand_id');
 
-        $q = (clone $base)->active()->withEffective()->with('images');
+        $q = (clone $base)->active()->withEffective()->with(['images', 'brand', 'category']);
 
         $selectedBrands = self::ids($r->input('brand'));
         if ($selectedBrands) {

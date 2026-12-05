@@ -43,7 +43,12 @@ class StoreSeeder extends Seeder
         // storefront menu (each item can be hidden from the admin panel)
         $menu = [['خانه', '/'], ['کالای دست دوم', '/used'], ['برندها', '/brands'], ['مجله', '/blog'], ['تماس با ما', '/contact']];
         foreach ($menu as $n => [$title, $url]) {
-            MenuItem::updateOrCreate(['url' => $url], ['title' => $title, 'sort_order' => $n + 1, 'is_visible' => true]);
+            MenuItem::updateOrCreate(['url' => $url, 'location' => 'header'], ['title' => $title, 'sort_order' => $n + 1, 'is_visible' => true]);
+        }
+        // footer "quick links" (managed in admin: منوهای سایت → محل نمایش: فوتر)
+        $footer = [['تماس با ما', '/contact'], ['مجله', '/blog'], ['برندها', '/brands'], ['مجوزها و گواهینامه‌ها', '/licenses']];
+        foreach ($footer as $n => [$title, $url]) {
+            MenuItem::firstOrCreate(['url' => $url, 'location' => 'footer'], ['title' => $title, 'sort_order' => $n + 1, 'is_visible' => true]);
         }
 
         // settings
