@@ -39,7 +39,7 @@ class CheckoutController extends Controller
         $customer = auth('web')->user();
         $r->validate([
             'shipping_method_id' => 'required|exists:shipping_methods,id',
-            'address_id' => 'nullable|integer',
+            'address_id' => ['nullable', 'regex:/^(new|\d+)$/'], // "new" = the new-address form
             'customer_note' => 'nullable|string|max:500',
         ], [], ['shipping_method_id' => 'روش دریافت']);
 
