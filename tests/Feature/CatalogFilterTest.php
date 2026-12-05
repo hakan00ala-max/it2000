@@ -181,7 +181,8 @@ class CatalogFilterTest extends TestCase
     public function test_filter_form_is_usable_on_mobile_and_accessible(): void
     {
         $this->get('/search?brand[]='.$this->asus->id)->assertOk()
-            ->assertSee('<details class="flt"', false)
+            ->assertSee('id="filters"', false)
+            ->assertSee('data-filter-open', false)
             ->assertSee('حداقل قیمت به تومان')
             ->assertSee('حداکثر قیمت به تومان')
             ->assertSee('inputmode="numeric"', false)

@@ -1,0 +1,133 @@
+/*
+ * IT2000 design tokens (سیستم طراحی)
+ * Shared by the storefront, the login pages and the admin panel.
+ * Full guide: docs/design-system.md
+ */
+
+/* Vazirmatn variable font, self-hosted (SIL OFL 1.1, see /fonts/vazirmatn/OFL.txt).
+   Hosting it ourselves avoids Google Fonts, which is slow or blocked for many visitors in Iran. */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/vazirmatn/Vazirmatn-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---- Brand colours ---- */
+  --c-primary-50: #eef4ff;
+  --c-primary-100: #dce7ff;
+  --c-primary-200: #bcd0fd;
+  --c-primary-300: #8fb0fa;
+  --c-primary-500: #3a6cf0;
+  --c-primary-600: #1b4fd8;   /* main brand blue: buttons, links */
+  --c-primary-700: #1740b0;   /* hover */
+  --c-primary-800: #13348a;
+  --c-primary-900: #0d2152;   /* navy: headings, footer */
+
+  --c-accent-500: #f97316;    /* orange: sale / urgency */
+  --c-accent-600: #e11d48;    /* rose: discount badge, cart count */
+
+  /* ---- Neutrals ---- */
+  --c-white: #ffffff;
+  --c-gray-25: #fafbfd;
+  --c-gray-50: #f4f6fa;       /* page background */
+  --c-gray-100: #edf0f6;      /* subtle fills */
+  --c-gray-200: #dfe4ee;      /* borders */
+  --c-gray-300: #c7cfdd;      /* strong borders */
+  --c-gray-400: #9aa5b8;
+  --c-gray-500: #667085;      /* secondary text (4.9:1 on white) */
+  --c-gray-600: #4a5568;      /* body secondary text */
+  --c-gray-700: #344054;
+  --c-gray-900: #14213d;      /* main text */
+
+  /* ---- Status ---- */
+  --c-success-50: #e8f6ee;  --c-success-600: #15803d;  --c-success-700: #166534;
+  --c-danger-50: #ffecef;   --c-danger-600: #be123c;   --c-danger-700: #9f1239;
+  --c-warning-50: #fff4e5;  --c-warning-700: #9a3412;
+  --c-info-50: #eef4ff;     --c-info-700: #1740b0;
+
+  /* ---- Semantic aliases (use these in components) ---- */
+  --color-bg: var(--c-gray-50);
+  --color-surface: var(--c-white);
+  --color-surface-muted: var(--c-gray-25);
+  --color-border: var(--c-gray-200);
+  --color-border-strong: var(--c-gray-300);
+  --color-text: var(--c-gray-900);
+  --color-text-muted: var(--c-gray-600);
+  --color-text-subtle: var(--c-gray-500);
+  --color-heading: var(--c-primary-900);
+  --color-link: var(--c-primary-600);
+  --color-link-hover: var(--c-primary-700);
+  --color-focus: var(--c-primary-500);
+
+  /* ---- Typography ---- */
+  --font-sans: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 30px;
+  --fs-4xl: 38px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+  --lh-tight: 1.4;
+  --lh-base: 1.8;
+  --lh-loose: 2.1;
+
+  /* ---- Spacing (4px grid) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---- Radius ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, .06);
+  --shadow-sm: 0 2px 6px rgba(13, 33, 82, .06), 0 1px 2px rgba(13, 33, 82, .04);
+  --shadow-md: 0 8px 24px rgba(13, 33, 82, .08);
+  --shadow-lg: 0 18px 40px rgba(13, 33, 82, .16);
+  --ring: 0 0 0 3px rgba(58, 108, 240, .35);
+
+  /* ---- Layout ---- */
+  --container: 1280px;
+  --gutter: 24px;
+  --header-h: 72px;
+  --tap: 44px;               /* minimum touch target */
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: .18s;
+
+  /* ---- Layers ---- */
+  --z-sticky: 50;
+  --z-overlay: 1000;
+  --z-drawer: 1001;
+}
+
+@media (max-width: 820px) {
+  :root { --gutter: 14px; --header-h: 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
