@@ -9,6 +9,7 @@ use App\Models\MenuItem;
 use App\Services\CartService;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -47,8 +48,15 @@ class AppServiceProvider extends ServiceProvider
                 }
             };
             $load('navCategories', fn () => Category::where('is_active', true)->where('show_in_menu', true)->whereNull('parent_id')->orderBy('sort_order')->get());
-            $load('menuItems', fn () => MenuItem::visible()->in('header')->get());
-            $load('footerLinks', fn () => MenuItem::visible()->in('footer')->get());
+            // "location" column arrives with a 2026-12-05 migration; until it runs, fall back to the old single menu
+            $hasLocation = rescue(fn () => Schema::hasColumn('menu_items', 'location'), false, false);
+            $load('menuItems', fn () => $hasLocation ? MenuItem::visible()->in('header')->get() : MenuItem::visible()->get());
+            $load('footerLinks', fn () => $hasLocation ? MenuItem::visible()->in('footer')->get() : collect());
+            if (! $hasLocation) {
+                // database not migrated yet (no "location" column): show the default quick links
+                $data['footerLinks'] = collect([['تماس با ما', '/contact'], ['مجله', '/blog'], ['برندها', '/brands'], ['مجوزها و گواهینامه‌ها', '/licenses']])
+                    ->map(fn ($l) => (object) ['title' => $l[0], 'url' => $l[1]]);
+            }
             $load('promoBanner', fn () => Banner::activePromo());
             $load('cartCount', fn () => (int) app(CartService::class)->count());
             $load('footerLicenses', fn () => License::where('is_active', true)

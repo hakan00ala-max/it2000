@@ -393,8 +393,14 @@ table.t td{padding:12px 11px;border-bottom:1px solid var(--c-gray-100);vertical-
 .hero-art .hero-photo{border-radius:var(--radius-2xl);aspect-ratio:4/3;object-fit:cover;animation:none}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 main.home{padding-top:var(--space-10);gap:var(--space-12)}
-.home .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:1100px){.home .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* home product rows: 4 per row (3 on small desktops); an incomplete last row is centred, not pushed to one side */
+@media (min-width:821px){
+  .home .grid{display:flex;flex-wrap:wrap;justify-content:center}
+  .home .grid>*{width:calc((100% - 3 * var(--space-5)) / 4)}
+}
+@media (min-width:821px) and (max-width:1100px){
+  .home .grid>*{width:calc((100% - 2 * var(--space-5)) / 3)}
+}
 
 /* ---- section heads ---- */
 .sec-head{align-items:flex-end;margin-bottom:var(--space-5)}
@@ -458,7 +464,8 @@ main.home{padding-top:var(--space-10);gap:var(--space-12)}
 .cta-band .btn.glow:hover{background:var(--c-primary-50);color:var(--c-primary-900)}
 
 /* ---- brand strip ---- */
-.brand-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--space-3)}
+.brand-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3)}
+.brand-strip>a{flex:0 1 160px}
 .brand-strip a{display:flex;align-items:center;justify-content:center;height:76px;border-radius:var(--radius-lg);background:#fff;border:1px solid var(--color-border);font-weight:var(--fw-heavy);color:var(--c-gray-600);font-size:var(--fs-lg);transition:all var(--dur)}
 .brand-strip a:hover{color:var(--c-primary-700);border-color:var(--c-primary-200);box-shadow:var(--shadow-md)}
 .brand-strip img{max-height:40px;width:auto;filter:grayscale(1);opacity:.75;transition:filter var(--dur),opacity var(--dur)}
@@ -490,30 +497,29 @@ a.pname:hover{color:var(--c-primary-700)}
 .cart-btn:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 12px 22px -6px rgba(79,70,229,.7)}
 .cart-btn:active{transform:none}
 
-/* ---- footer ---- */
-.ftr{background:var(--grad-dark);color:#b9c5e2;margin-top:var(--space-16);font-size:var(--fs-md)}
-.ftr-grid{padding-block:var(--space-12);display:grid;grid-template-columns:1.8fr 1fr 1fr 1.2fr;gap:var(--space-8)}
-.ftr a{color:#dbe3f7}.ftr a:hover{color:#fff}
-.ftr h2{color:#fff;font-size:var(--fs-base);font-weight:var(--fw-heavy);margin:0 0 var(--space-4)}
-.ftr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.ftr nav a{display:inline-block;transition:transform var(--dur),color var(--dur)}
-.ftr nav a:hover{transform:translateX(-4px)}
-.ftr .brand{display:inline-flex;align-items:center;gap:10px;font-size:var(--fs-xl);font-weight:900;direction:ltr;color:#fff;margin-bottom:var(--space-3)}
-.ftr .brand .logo-mark{width:38px;height:38px;font-size:15px}
-.ftr-about p{margin:0 0 var(--space-4);line-height:2;max-width:380px}
-.ftr-contact li{display:flex;gap:10px;align-items:flex-start;line-height:1.9}
+/* ---- footer (compact) ---- */
+.ftr{background:var(--grad-dark);color:#b9c5e2;margin-top:var(--space-6);font-size:var(--fs-sm)}
+.ftr-main{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--space-6) var(--space-10);padding-block:var(--space-8) var(--space-6)}
+.ftr a{color:#dbe3f7}.ftr a:hover{color:#fff;text-decoration:underline}
+.ftr h2{color:#fff;font-size:var(--fs-md);font-weight:var(--fw-heavy);margin:0 0 var(--space-2)}
+.ftr ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ftr ul.two{display:grid;grid-template-columns:repeat(2,auto);gap:4px var(--space-6)}
+.ftr-brand{flex:1 1 300px;max-width:420px;display:flex;flex-direction:column;gap:6px}
+.ftr .brand{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-lg);font-weight:900;direction:ltr;color:#fff;align-self:flex-start}
+.ftr .brand .logo-mark{width:32px;height:32px;font-size:13px;border-radius:9px}
+.ftr-logo{max-height:40px;width:auto}
+.ftr-company{margin:0;color:#dbe3f7;font-weight:var(--fw-semibold)}
+.ftr-contact li{display:flex;gap:8px;align-items:flex-start;line-height:1.8}
 .ftr-contact svg{margin-top:4px;color:#8fb0fa}
-.ftr .lic{display:flex;gap:8px;flex-wrap:wrap}
-.ftr .lic a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-md);padding:6px 12px;font-size:var(--fs-sm)}
-.ftr-bottom{border-top:1px solid rgba(255,255,255,.08);padding-block:var(--space-5);font-size:var(--fs-sm);color:#93a3c8;text-align:center}
+.ftr-col{flex:0 1 auto;min-width:140px}
+.ftr .lic{display:flex;gap:6px;flex-wrap:wrap;max-width:280px}
+.ftr .lic a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-sm);padding:3px 10px;font-size:var(--fs-xs)}
+.ftr-bottom{border-top:1px solid rgba(255,255,255,.08);padding-block:var(--space-3);font-size:var(--fs-xs);color:#93a3c8;text-align:center}
 .ftr-bottom a{color:#fff;font-weight:var(--fw-bold)}
-.ftr-bottom a:hover{text-decoration:underline}
 
 /* ---- responsive (v2) ---- */
 @media (max-width:1100px){
   .trust{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ftr-grid{grid-template-columns:1fr 1fr}
-  .ftr-grid>:first-child{grid-column:1/-1}
 }
 @media (max-width:980px){
   .hero-grid{grid-template-columns:1fr;padding-block:var(--space-10) var(--space-12);text-align:right}
@@ -559,10 +565,13 @@ a.pname:hover{color:var(--c-primary-700)}
   .cta-actions{width:100%}.cta-actions .btn{flex:1 1 auto}
   .promo-tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory}
   .promo-tile{scroll-snap-align:start}
-  .brand-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .brand-strip>a{flex:1 1 30%}
   .brand-strip a{height:60px;font-size:var(--fs-base)}
-  .ftr{margin-top:var(--space-12)}
-  .ftr-grid{grid-template-columns:1fr 1fr;gap:var(--space-6);padding-block:var(--space-10)}
+  .ftr{margin-top:var(--space-4)}
+  .ftr-main{gap:var(--space-5) var(--space-6);padding-block:var(--space-6) var(--space-4)}
+  .ftr-brand{flex-basis:100%;max-width:none}
+  .ftr-col{flex:1 1 40%;min-width:0}
+  .ftr ul.two{grid-template-columns:1fr}
 }
 @media (max-width:360px){
   .grid.rail{grid-auto-columns:70%}

@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\MenuItem;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /** Footer "quick links" are managed from the admin menu manager (location = footer). */
@@ -43,5 +45,18 @@ class FooterLinksTest extends TestCase
         $header = substr($html, 0, strpos($html, '<footer'));
 
         $this->assertStringNotContainsString('فقط-فوتر', $header);
+    }
+
+    public function test_footer_shows_default_links_before_the_new_migration_is_run(): void
+    {
+        Schema::table('menu_items', function (Blueprint $t) {
+            $t->dropIndex(['location']);
+            $t->dropColumn('location');
+        });
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $footer = substr($html, strpos($html, '<footer'));
+        $this->assertStringContainsString('href="'.url('/contact').'"', $footer);
+        $this->assertStringNotContainsString('کالای دست دوم', $footer);
     }
 }
