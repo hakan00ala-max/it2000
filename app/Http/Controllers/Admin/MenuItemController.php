@@ -15,7 +15,7 @@ class MenuItemController extends CrudController
             'columns' => [['label' => 'عنوان', 'key' => 'title'], ['label' => 'لینک', 'key' => 'url'], ['label' => 'محل نمایش', 'key' => 'location', 'type' => 'map', 'map' => MenuItem::LOCATIONS], ['label' => 'نمایش', 'key' => 'is_visible', 'type' => 'bool']],
             'fields' => [
                 ['name' => 'title', 'label' => 'عنوان', 'rules' => 'required|max:60'],
-                ['name' => 'url', 'label' => 'لینک (مثلاً /discounts)', 'dir' => 'ltr', 'rules' => 'required|max:250'],
+                ['name' => 'url', 'label' => 'لینک (مثلاً /discounts)', 'dir' => 'ltr', 'rules' => 'required|max:250|safe_link'],
                 ['name' => 'location', 'label' => 'محل نمایش', 'type' => 'select', 'options' => MenuItem::LOCATIONS, 'default' => 'header', 'rules' => 'required|in:header,footer'],
                 ['name' => 'sort_order', 'label' => 'ترتیب', 'type' => 'number', 'default' => 0],
                 ['name' => 'is_visible', 'label' => 'نمایش داده شود', 'type' => 'checkbox', 'default' => true],

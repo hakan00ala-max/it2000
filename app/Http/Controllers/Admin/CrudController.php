@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Storage;
  */
 abstract class CrudController extends AdminBase
 {
+    /** Raster images only: SVG/HTML can carry JavaScript that runs on our domain when the file is opened. */
+    public const IMAGE_RULE = 'image|mimes:jpg,jpeg,png,webp,gif|max:3072';
+
     abstract protected function cfg(): array;
 
     // ---- hooks (override as needed) ----
@@ -107,7 +110,7 @@ abstract class CrudController extends AdminBase
                 $rule = 'nullable|min:12';
             }
             if ($type === 'image') {
-                $rule = 'nullable|image|max:3072';
+                $rule = 'nullable|'.self::IMAGE_RULE;
             }
             if ($type === 'checkbox') {
                 $rule = 'nullable|boolean';
@@ -121,6 +124,10 @@ abstract class CrudController extends AdminBase
             $rules[$f['name']] = str_replace('{id}', (string) ($m->id ?? 'NULL'), $rule);
             $names[$f['name']] = $f['label'];
         }
+        // product / used-item galleries (images[]) are handled in saved() hooks but validated here
+        $rules['images'] = 'nullable|array|max:20';
+        $rules['images.*'] = self::IMAGE_RULE;
+        $names['images.*'] = 'تصویر';
         $in = $r->validate($rules, [], $names);
 
         $data = [];

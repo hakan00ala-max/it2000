@@ -7,9 +7,12 @@ use App\Models\Category;
 use App\Models\License;
 use App\Models\MenuItem;
 use App\Services\CartService;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +26,20 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $proxies = trim((string) config('app.trusted_proxies'));
+        if ($proxies !== '') {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
+        // on the live site every generated link (redirects, payment callback, images) uses https
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
+        // staff-entered links: only site paths, http(s), tel: and mailto: (see App\Support\SafeUrl)
+        Validator::extend('safe_link', fn ($attr, $value) => \App\Support\SafeUrl::isSafe(is_string($value) ? $value : null),
+            'لینک باید با / شروع شود (مثلاً /discounts) یا یک آدرس کامل http/https باشد.');
+
         Paginator::defaultView('vendor.pagination.it2000');
         Paginator::defaultSimpleView('vendor.pagination.it2000');
 

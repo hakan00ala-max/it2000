@@ -30,7 +30,7 @@ class ProductController extends Controller
 
     public function comment(Request $r, Product $product)
     {
-        abort_unless($product->allow_comments, 403);
+        abort_unless($product->status === 'active' && $product->allow_comments, 403);
         $data = $r->validate([
             'rating' => 'required|integer|between:1,5',
             'body' => 'required|string|min:5|max:1000',

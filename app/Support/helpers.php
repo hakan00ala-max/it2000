@@ -70,3 +70,10 @@ if (! function_exists('digits_en')) {
         return Mobile::digits((string) $s);
     }
 }
+if (! function_exists('safe_url')) {
+    /** href value for a staff-entered link; unsafe schemes (javascript:, data:, ...) become "#". */
+    function safe_url(?string $url, string $fallback = '#'): string
+    {
+        return \App\Support\SafeUrl::or($url, $fallback);
+    }
+}

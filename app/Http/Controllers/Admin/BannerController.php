@@ -21,7 +21,7 @@ class BannerController extends CrudController
                 ['name' => 'type', 'label' => 'نوع بنر', 'type' => 'select', 'rules' => 'required|in:promo,slider,side', 'options' => ['promo' => 'نوار ویژه بالای صفحه اول', 'slider' => 'اسلایدر', 'side' => 'کناری']],
                 ['name' => 'text', 'label' => 'متن بنر', 'rules' => 'nullable|max:250'],
                 ['name' => 'button_text', 'label' => 'متن دکمه'],
-                ['name' => 'button_url', 'label' => 'لینک دکمه', 'dir' => 'ltr', 'help' => 'مثلاً /discounts'],
+                ['name' => 'button_url', 'label' => 'لینک دکمه', 'dir' => 'ltr', 'rules' => 'nullable|max:250|safe_link', 'help' => 'مثلاً /discounts'],
                 ['name' => 'color_theme', 'label' => 'رنگ', 'type' => 'select', 'rules' => 'required|in:dark,blue,red,green,purple', 'options' => ['dark' => 'تیره', 'blue' => 'آبی', 'red' => 'قرمز', 'green' => 'سبز', 'purple' => 'بنفش']],
                 ['name' => 'image', 'label' => 'تصویر (برای اسلایدر/کناری)', 'type' => 'image', 'dir' => 'banners'],
                 ['name' => 'starts_at', 'label' => 'شروع (شمسی)', 'type' => 'datetime'],

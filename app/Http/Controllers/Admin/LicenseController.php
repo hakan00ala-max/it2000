@@ -17,7 +17,7 @@ class LicenseController extends CrudController
                 ['name' => 'title', 'label' => 'عنوان (مثلاً اینماد)', 'rules' => 'required|max:150'],
                 ['name' => 'description', 'label' => 'توضیحات', 'type' => 'textarea'],
                 ['name' => 'image_path', 'label' => 'تصویر مجوز/نماد', 'type' => 'image', 'dir' => 'licenses'],
-                ['name' => 'verification_url', 'label' => 'لینک استعلام', 'dir' => 'ltr', 'rules' => 'nullable|url|max:300'],
+                ['name' => 'verification_url', 'label' => 'لینک استعلام', 'dir' => 'ltr', 'rules' => 'nullable|url:http,https|max:300|safe_link'],
                 ['name' => 'sort_order', 'label' => 'ترتیب', 'type' => 'number', 'default' => 0],
                 ['name' => 'is_active', 'label' => 'فعال', 'type' => 'checkbox', 'default' => true],
             ],

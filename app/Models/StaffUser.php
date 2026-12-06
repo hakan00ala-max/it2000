@@ -27,4 +27,14 @@ class StaffUser extends Authenticatable
     }
 
     public function isActive(): bool { return $this->status === 'active'; }
+
+    /**
+     * Changes whenever the password or the 2FA secret changes. Kept in the session at sign-in;
+     * EnsureStaff signs out every other session that holds an old value (password reset by an admin,
+     * 2FA reset, password changed after a leak).
+     */
+    public function sessionFingerprint(): string
+    {
+        return hash_hmac('sha256', $this->getRawOriginal('password').'|'.$this->getRawOriginal('two_factor_secret'), (string) config('app.key'));
+    }
 }

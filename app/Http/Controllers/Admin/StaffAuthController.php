@@ -10,6 +10,7 @@ use App\Support\Mobile;
 use App\Support\Totp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -29,8 +30,10 @@ class StaffAuthController extends Controller
         $id = Mobile::normalize($data['identifier']) ?? Str::lower(trim($data['identifier']));
         $key = 'staff-login:'.$id.'|'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($key, config('it2000.staff.login_max_attempts'))) {
-            $s = RateLimiter::availableIn($key);
+        $idKey = 'staff-login-id:'.$id; // same account from many IPs (botnet / proxy rotation)
+        if (RateLimiter::tooManyAttempts($key, config('it2000.staff.login_max_attempts'))
+            || RateLimiter::tooManyAttempts($idKey, config('it2000.staff.login_max_attempts_per_account'))) {
+            $s = max(RateLimiter::availableIn($key), RateLimiter::availableIn($idKey));
 
             return back()->withErrors(['identifier' => "تلاش‌های ناموفق زیاد بود. {$s} ثانیه دیگر دوباره امتحان کنید."])->onlyInput('identifier');
         }
@@ -45,6 +48,7 @@ class StaffAuthController extends Controller
 
         if (! $ok) {
             RateLimiter::hit($key, 300);
+            RateLimiter::hit($idKey, 900);
             Audit::log('login_failed', $user?->id);
 
             return back()->withErrors(['identifier' => 'اطلاعات ورود درست نیست.'])->onlyInput('identifier');
@@ -81,13 +85,16 @@ class StaffAuthController extends Controller
             return redirect()->route('staff.login')->withErrors(['identifier' => 'زمان ورود تمام شد. دوباره وارد شوید.']);
         }
 
-        $key = 'staff-2fa:'.$uid.'|'.$request->ip();
+        // per account, not per IP: changing IP must not give an attacker who knows the password more guesses
+        $key = 'staff-2fa:'.$uid;
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors(['code' => 'تلاش‌های زیاد. چند دقیقه بعد امتحان کنید.']);
         }
 
         $user = StaffUser::findOrFail($uid);
-        if (! Totp::verify((string) $user->two_factor_secret, $request->string('code')->toString())) {
+        $code = preg_replace('/\D+/', '', $request->string('code')->toString());
+        // a code works once: a code seen over the shoulder or phished cannot be replayed in its 90 s window
+        if (! Totp::verify((string) $user->two_factor_secret, $code) || ! Cache::add('staff-totp-used:'.$user->id.':'.$code, 1, 120)) {
             RateLimiter::hit($key, 300);
             Audit::log('login_2fa_failed', $user->id);
 
@@ -104,6 +111,7 @@ class StaffAuthController extends Controller
     {
         Auth::guard('staff')->login($user);
         $request->session()->regenerate();
+        $request->session()->put('staff_fp', $user->sessionFingerprint());
         $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->save();
         Audit::log('login_success', $user->id);
 
@@ -131,6 +139,7 @@ class StaffAuthController extends Controller
         }
 
         $user->forceFill(['password' => $data['password'], 'must_change_password' => false])->save();
+        $request->session()->put('staff_fp', $user->fresh()->sessionFingerprint()); // keep this session, end the others
         Audit::log('password_changed', $user->id);
 
         return redirect()->route('staff.dashboard')->with('status', 'رمز عبور تغییر کرد.');
@@ -156,6 +165,7 @@ class StaffAuthController extends Controller
         }
 
         $request->user('staff')->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => now()])->save();
+        $request->session()->put('staff_fp', $request->user('staff')->fresh()->sessionFingerprint());
         $request->session()->forget('staff_2fa_new');
         Audit::log('two_factor_enabled', $request->user('staff')->id);
 
