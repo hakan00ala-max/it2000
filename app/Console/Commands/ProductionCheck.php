@@ -59,6 +59,14 @@ class ProductionCheck extends Command
             $this->check($driver !== 'sqlite', 'دیتابیس MySQL/MariaDB است', 'دیتابیس SQLite است؛ برای سایت واقعی MySQL پیشنهاد می‌شود', fail: false);
             $this->check(config('database.connections.'.config('database.default').'.username') !== 'root' || $driver === 'sqlite',
                 'کاربر دیتابیس root نیست', 'با کاربر root به دیتابیس وصل شده‌اید؛ یک کاربر جدا بسازید', fail: false);
+            if (in_array($driver, ['mysql', 'mariadb'], true)) {
+                // MyISAM tables have no foreign keys/transactions (orders, stock) and cause error 1071
+                $myisam = rescue(fn () => collect(DB::select(
+                    "select table_name as t from information_schema.tables where table_schema = database() and engine = 'MyISAM'"
+                ))->pluck('t'), collect(), false);
+                $this->check($myisam->isEmpty(), 'همه جدول‌ها InnoDB هستند',
+                    'این جدول‌ها MyISAM هستند و باید InnoDB شوند (راهنمای انتشار، بخش «اگر خراب شد»): '.$myisam->join(', '));
+            }
             $this->appChecks();
         }
 
