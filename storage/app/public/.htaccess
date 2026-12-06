@@ -1,0 +1,27 @@
+# Uploaded files (product photos, logos, ...) are data, never code.
+# This folder is served as /storage (php artisan storage:link).
+
+# never run PHP here, whatever the file name
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule php_module>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pht
+RemoveType .php .php3 .php4 .php5 .php7 .php8 .phtml .phar .pht
+
+# executable / scriptable types are refused (SVG and HTML can carry JavaScript)
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pht|s?html?|xhtml|svgz?|js|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes -ExecCGI
+
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

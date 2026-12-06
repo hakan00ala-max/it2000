@@ -20,7 +20,7 @@ class SmsSender
             ?? 'کد ورود شما به it2000.ir: {code}';
         $text = str_replace('{code}', $code, $template);
 
-        $dev = Setting::get('sms_dev_mode', app()->isProduction() ? '0' : '1') === '1';
+        $dev = self::devMode();
 
         if ($dev) {
             Log::info("[DEV OTP] mobile=$mobile code=$code");
@@ -53,10 +53,19 @@ class SmsSender
         }
     }
 
+    /**
+     * Dev mode writes codes to the log instead of sending them. On the live site it is ignored:
+     * a login code in a log file lets whoever can read that file sign in as any customer.
+     */
+    public static function devMode(): bool
+    {
+        return ! app()->isProduction() && Setting::get('sms_dev_mode', '1') === '1';
+    }
+
     /** Generic SMS (order confirmations, tracking codes, tests). */
     public function sendText(string $mobile, string $text, ?string $templateCode = null): void
     {
-        $dev = Setting::get('sms_dev_mode', app()->isProduction() ? '0' : '1') === '1';
+        $dev = self::devMode();
         if ($dev) {
             Log::info("[DEV SMS] to=$mobile text=$text");
             DB::table('message_logs')->insert(['template_code' => $templateCode, 'channel' => 'sms', 'to' => $mobile, 'body' => $text, 'status' => 'dev_logged', 'created_at' => now()]);

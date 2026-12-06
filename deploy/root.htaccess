@@ -17,6 +17,10 @@ Options -Indexes
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+    # عکس‌های آپلودی (/storage/...) از public/storage سرو شوند.
+    # این خط باید قبل از قانون بعدی باشد، وگرنه همه عکس‌های محصول ۴۰۳ می‌شوند.
+    RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+
     # فایل‌ها و پوشه‌های محرمانه هرگز سرو نشوند
     RewriteRule ^(\.env.*|\.git.*|composer\.(json|lock)|artisan|package\.json|phpunit\.xml)$ - [F,L]
     RewriteRule ^(app|bootstrap|config|database|deploy|docs|lang|resources|routes|scripts|storage|tests|vendor|backups)(/|$) - [F,L]

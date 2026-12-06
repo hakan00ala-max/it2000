@@ -42,6 +42,7 @@ class PaymentService
         if (! $order->isPayable()) {
             throw new \RuntimeException('این سفارش قابل پرداخت نیست.');
         }
+        $this->assertStillValid($order);
         $gateway = $gatewayId
             ? PaymentGateway::where('is_active', true)->find($gatewayId)
             : $this->activeGateways()->first();
@@ -61,6 +62,32 @@ class PaymentService
             $payment->update(['status' => 'failed']);
             DB::table('payment_errors')->insert(['payment_id' => $payment->id, 'gateway_id' => $gateway->id, 'error_code' => 'request', 'message' => mb_substr($e->getMessage(), 0, 250), 'created_at' => now()]);
             throw new \RuntimeException($e instanceof \RuntimeException ? $e->getMessage() : 'اتصال به درگاه ناموفق بود. دوباره تلاش کنید.');
+        }
+    }
+
+    /**
+     * An unpaid order can be paid later from "my orders". Its prices were fixed when it was placed,
+     * so refuse it when a price, a product or the discount code has changed since then; otherwise an
+     * old order would sell at a price (or a finished sale/discount) the shop no longer offers.
+     */
+    public function assertStillValid(Order $order): void
+    {
+        $stale = new \RuntimeException('قیمت یا شرایط کالاهای این سفارش تغییر کرده است. لطفاً از سبد خرید دوباره سفارش دهید.');
+        $order->loadMissing('items');
+        foreach ($order->items as $it) {
+            $p = $it->product_id ? Product::find($it->product_id) : null;
+            if (! $p || $p->status !== 'active' || ! $p->is_sellable) {
+                throw $stale;
+            }
+            if ((int) $p->currentPrice() !== (int) ($it->unit_sale_price ?? $it->unit_price)) {
+                throw $stale;
+            }
+        }
+        if ($order->discount_id) {
+            $d = \App\Models\Discount::find($order->discount_id);
+            if (! $d || ! $d->is_active || ($d->ends_at && $d->ends_at->isPast())) {
+                throw $stale;
+            }
         }
     }
 

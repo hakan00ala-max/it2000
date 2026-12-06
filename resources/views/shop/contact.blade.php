@@ -9,9 +9,9 @@
 <div><span aria-hidden="true">☎</span> <span class="sr-only">تلفن:</span><a href="tel:{{ preg_replace('/\D/', '', digits_en(setting('phone', '02141603'))) }}" data-track="call_click"><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></div>
 @if (setting('working_hours'))<div><span aria-hidden="true">🕘</span> <span class="sr-only">ساعت کاری:</span>{{ setting('working_hours') }}</div>@endif
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-@if (setting('map_google'))<a class="btn sm out" data-track="map_google" target="_blank" rel="noopener" href="{{ setting('map_google') }}">گوگل‌مپ</a>@endif
-@if (setting('map_neshan'))<a class="btn sm out" data-track="map_neshan" target="_blank" rel="noopener" href="{{ setting('map_neshan') }}">نشان</a>@endif
-@if (setting('map_balad'))<a class="btn sm out" data-track="map_balad" target="_blank" rel="noopener" href="{{ setting('map_balad') }}">بلد</a>@endif
+@if (setting('map_google'))<a class="btn sm out" data-track="map_google" target="_blank" rel="noopener" href="{{ safe_url(setting('map_google')) }}">گوگل‌مپ</a>@endif
+@if (setting('map_neshan'))<a class="btn sm out" data-track="map_neshan" target="_blank" rel="noopener" href="{{ safe_url(setting('map_neshan')) }}">نشان</a>@endif
+@if (setting('map_balad'))<a class="btn sm out" data-track="map_balad" target="_blank" rel="noopener" href="{{ safe_url(setting('map_balad')) }}">بلد</a>@endif
 </div></section>
 <form method="POST" action="{{ route('contact.send') }}" class="card" style="flex:1 1 380px;min-width:0">@csrf
 <h2 class="h2" style="margin-bottom:10px">ارسال پیام</h2>

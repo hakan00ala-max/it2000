@@ -16,6 +16,14 @@ class EnsureStaff
         if (! $user) {
             return redirect()->guest(route('staff.login'));
         }
+        if (! hash_equals($user->sessionFingerprint(), (string) $request->session()->get('staff_fp'))) {
+            // password or 2FA was changed/reset since this session signed in
+            Auth::guard('staff')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('staff.login')->withErrors(['identifier' => 'رمز یا ورود دومرحله‌ای حساب تغییر کرده است. دوباره وارد شوید.']);
+        }
         if (! $user->isActive()) {
             Auth::guard('staff')->logout();
 
