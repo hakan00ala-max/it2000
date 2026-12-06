@@ -1,4 +1,4 @@
-@extends('layouts.simple')
+@extends('admin.auth-layout')
 @section('title', 'کد دومرحله‌ای')
 @section('content')
 <h1>کد برنامه احراز هویت</h1>

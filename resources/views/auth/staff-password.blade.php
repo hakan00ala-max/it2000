@@ -1,4 +1,4 @@
-@extends('layouts.simple')
+@extends('admin.auth-layout')
 @section('title', 'تغییر رمز عبور')
 @section('content')
 <h1>تغییر رمز عبور</h1>
@@ -12,5 +12,6 @@
 <label for="password_confirmation">تکرار رمز جدید</label>
 <input id="password_confirmation" name="password_confirmation" type="password" class="ltr" autocomplete="new-password" required>
 <button type="submit">ذخیره رمز جدید</button>
+@unless (auth('staff')->user()->must_change_password)<a class="auth-back" style="text-align:center" href="{{ route('staff.dashboard') }}">→ بازگشت به پنل مدیریت</a>@endunless
 </form>
 @endsection

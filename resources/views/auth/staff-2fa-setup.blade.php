@@ -1,4 +1,4 @@
-@extends('layouts.simple')
+@extends('admin.auth-layout')
 @section('title', 'فعال‌سازی ورود دومرحله‌ای')
 @section('content')
 <h1>فعال‌سازی ورود دومرحله‌ای</h1>
