@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────────────────────
+#  فقط برای هاست اشتراکی (cPanel/DirectAdmin) که نمی‌شود
+#  «ریشه سایت» (Document Root) را روی پوشه public گذاشت.
+#
+#  این فایل را با نام .htaccess در ریشه پروژه (کنار پوشه app و public) بگذارید.
+#  همه درخواست‌ها را به public/ می‌فرستد و فایل‌های محرمانه را می‌بندد.
+#  اگر هاست اجازه تغییر Document Root را می‌دهد، آن راه بهتر است و این فایل لازم نیست.
+# ─────────────────────────────────────────────────────────────
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # http → https
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # فایل‌ها و پوشه‌های محرمانه هرگز سرو نشوند
+    RewriteRule ^(\.env.*|\.git.*|composer\.(json|lock)|artisan|package\.json|phpunit\.xml)$ - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|deploy|docs|lang|resources|routes|scripts|storage|tests|vendor|backups)(/|$) - [F,L]
+
+    # بقیه به پوشه public
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

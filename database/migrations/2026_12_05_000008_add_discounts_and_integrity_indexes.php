@@ -110,6 +110,7 @@ return new class extends Migration {
         foreach ($drops as $table => $names) {
             foreach ($names as $name) {
                 if ($this->hasIndex($table, $name)) {
+                    $this->keepForeignKeyIndex($table, $name);
                     Schema::table($table, fn (Blueprint $t) => $t->dropUnique($name));
                 }
             }
@@ -125,6 +126,9 @@ return new class extends Migration {
             'products' => ['products_category_status_idx', 'products_brand_status_idx', 'products_price_idx'],
         ];
         foreach ($indexes as $table => $names) {
+            foreach ($names as $n) {
+                $this->keepForeignKeyIndex($table, $n);
+            }
             Schema::table($table, function (Blueprint $t) use ($names) {
                 foreach ($names as $n) {
                     $t->dropIndex($n);
@@ -157,6 +161,24 @@ return new class extends Migration {
             return;
         }
         Schema::table($table, fn (Blueprint $t) => $t->unique($cols, $name));
+    }
+
+    /**
+     * MySQL/MariaDB reuse an index we added as the index of a foreign key on its first
+     * column and refuse to drop it. Give that column its own index first.
+     */
+    private function keepForeignKeyIndex(string $table, string $name): void
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            return;
+        }
+        $indexes = collect(Schema::getIndexes($table));
+        $first = $indexes->firstWhere('name', $name)['columns'][0] ?? null;
+        $isForeign = collect(Schema::getForeignKeys($table))->contains(fn ($fk) => $fk['columns'] === [$first]);
+        $covered = $indexes->contains(fn ($i) => $i['name'] !== $name && ($i['columns'][0] ?? null) === $first);
+        if ($first && $isForeign && ! $covered) {
+            Schema::table($table, fn (Blueprint $t) => $t->index($first));
+        }
     }
 
     private function hasIndex(string $table, string $name): bool
