@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // bank gateways POST back to us without a CSRF token
         $middleware->validateCsrfTokens(except: ['payment/callback/*']);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        // suspended / deleted customers lose their session at once
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureCustomerActive::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -32,7 +32,7 @@
 <details><summary>دسته‌بندی کالاها</summary>
 @foreach ($navCategories as $c)<a href="{{ route('category.show', $c->slug) }}">{{ $c->name }}</a>@endforeach
 </details>
-@foreach ($menuItems->where('url', '!=', '/') as $m)<a href="{{ url($m->url) }}">{{ $m->title }}</a>@endforeach
+@foreach ($menuItems->where('url', '!=', '/') as $m)<a href="{{ safe_url($m->url) }}">{{ $m->title }}</a>@endforeach
 <a href="{{ $accountUrl }}" class="drawer-cta">{{ $accountLabel }}</a>
 <div class="drawer-foot">پشتیبانی: <a href="tel:{{ $tel }}" data-track="call_click"><b class="ltr">{{ fa(setting('phone', '021-41603')) }}</b></a></div>
 </nav>
@@ -42,7 +42,7 @@
 <div class="wrap">
 <strong>{{ $promoBanner->text }}</strong>
 @if ($promoBanner->show_timer && $promoBanner->ends_at)<span class="timer" data-countdown="{{ $promoBanner->ends_at->toIso8601String() }}">--</span>@endif
-@if ($promoBanner->button_text && $promoBanner->button_url)<a class="btn-w" href="{{ url($promoBanner->button_url) }}">{{ $promoBanner->button_text }}</a>@endif
+@if ($promoBanner->button_text && $promoBanner->button_url)<a class="btn-w" href="{{ safe_url($promoBanner->button_url) }}">{{ $promoBanner->button_text }}</a>@endif
 @if ($promoBanner->is_dismissible)<button class="x" type="button" aria-label="بستن اطلاعیه">×</button>@endif
 </div>
 </div>
@@ -73,7 +73,7 @@
 <nav class="nav" aria-label="منوی اصلی"><div class="wrap">
 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'on' : '' }}" @if (request()->routeIs('home')) aria-current="page" @endif>خانه</a>
 @foreach ($navCategories as $c)<a href="{{ route('category.show', $c->slug) }}" class="{{ request()->is('category/'.$c->slug) ? 'on' : '' }}" @if (request()->is('category/'.$c->slug)) aria-current="page" @endif>{{ $c->name }}</a>@endforeach
-@foreach ($menuItems->where('url', '!=', '/') as $m)<a href="{{ url($m->url) }}" class="{{ request()->is(ltrim($m->url, '/')) ? 'on' : '' }}" @if (request()->is(ltrim($m->url, '/'))) aria-current="page" @endif>{{ $m->title }}</a>@endforeach
+@foreach ($menuItems->where('url', '!=', '/') as $m)<a href="{{ safe_url($m->url) }}" class="{{ request()->is(ltrim($m->url, '/')) ? 'on' : '' }}" @if (request()->is(ltrim($m->url, '/'))) aria-current="page" @endif>{{ $m->title }}</a>@endforeach
 </div></nav>
 </header>
 
@@ -100,7 +100,7 @@
 </ul>
 </div>
 @if ($navCategories->count())<nav class="ftr-col" aria-labelledby="ftr-cats"><h2 id="ftr-cats">دسته‌بندی‌ها</h2><ul class="two">@foreach ($navCategories->take(8) as $c)<li><a href="{{ route('category.show', $c->slug) }}">{{ $c->name }}</a></li>@endforeach</ul></nav>@endif
-@if ($footerLinks->count())<nav class="ftr-col" aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul class="{{ $footerLinks->count() > 4 ? 'two' : '' }}">@foreach ($footerLinks as $m)<li><a href="{{ url($m->url) }}">{{ $m->title }}</a></li>@endforeach</ul></nav>@endif
+@if ($footerLinks->count())<nav class="ftr-col" aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul class="{{ $footerLinks->count() > 4 ? 'two' : '' }}">@foreach ($footerLinks as $m)<li><a href="{{ safe_url($m->url) }}">{{ $m->title }}</a></li>@endforeach</ul></nav>@endif
 @if ($footerLicenses->count())<div class="ftr-col"><h2>مجوزها</h2><div class="lic">@foreach ($footerLicenses as $l)<a href="{{ route('licenses') }}">{{ $l->title }}</a>@endforeach</div></div>@endif
 </div>
 <div class="ftr-bottom"><div class="wrap"><span dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener">Meisam.A</a></span></div></div>

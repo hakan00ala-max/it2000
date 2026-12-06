@@ -60,17 +60,22 @@ class OtpService
         if (! $otp || $otp->expires_at->isPast()) {
             throw new OtpException('کد منقضی شده است. کد جدید بگیرید.');
         }
-        if ($otp->attempts >= config('it2000.otp.max_attempts')) {
+        // Count the guess with one conditional UPDATE, so many parallel requests cannot all
+        // read "attempts = 0" and get more than max_attempts guesses at the same code.
+        $counted = OtpCode::whereKey($otp->id)->whereNull('used_at')
+            ->where('attempts', '<', config('it2000.otp.max_attempts'))->increment('attempts');
+        if (! $counted) {
             throw new OtpException('تعداد تلاش‌های اشتباه زیاد بود. کد جدید بگیرید.');
         }
-
-        $otp->increment('attempts');
 
         if (! Hash::check($code, $otp->code_hash)) {
             throw new OtpException('کد واردشده درست نیست.');
         }
 
-        $otp->update(['used_at' => now()]);
+        // a code signs in once, even if two requests carry it at the same moment
+        if (! OtpCode::whereKey($otp->id)->whereNull('used_at')->update(['used_at' => now()])) {
+            throw new OtpException('این کد قبلاً استفاده شده است. کد جدید بگیرید.');
+        }
 
         $customer = Customer::withTrashed()->firstOrCreate(['mobile' => $mobile]);
         if ($customer->trashed() || $customer->status === 'suspended') {

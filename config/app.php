@@ -106,6 +106,16 @@ return [
     ],
 
     /*
+    | Proxies in front of the site (Cloudflare, load balancer, the host's proxy).
+    | Their X-Forwarded-* headers are trusted so HTTPS and the real visitor IP
+    | (used by the OTP and login limits) are seen correctly.
+    | "*" = trust whatever is directly in front of PHP; a comma-separated list of
+    | IPs/ranges; empty = trust nobody (correct when PHP faces the internet).
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
+    /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver
     |--------------------------------------------------------------------------

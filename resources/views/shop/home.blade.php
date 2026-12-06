@@ -12,7 +12,7 @@
 @if ($hero)
 <span class="eyebrow">پیشنهاد ویژه</span>
 <h1 class="hero-title">{{ $hero->text }}</h1>
-@if ($hero->button_text)<div class="hero-cta"><a class="btn lg glow" href="{{ url($hero->button_url ?: '/') }}">{{ $hero->button_text }}</a></div>@endif
+@if ($hero->button_text)<div class="hero-cta"><a class="btn lg glow" href="{{ safe_url($hero->button_url ?: '/') }}">{{ $hero->button_text }}</a></div>@endif
 @else
 <span class="eyebrow">فروشگاه تخصصی تجهیزات IT</span>
 <h1 class="hero-title">تجهیزات حرفه‌ای کامپیوتر،<br><span class="grad-text">با ضمانت اصالت و مشاوره تخصصی</span></h1>
@@ -39,7 +39,7 @@
 @if ($sides->count())
 <section class="promo-tiles" aria-label="پیشنهادها">
 @foreach ($sides as $b)
-<a class="promo-tile t{{ $loop->index % 3 }}" href="{{ url($b->button_url ?: '/') }}">@if ($b->image)<img src="{{ upload_url($b->image) }}" alt="{{ $b->text }}">@else<span>{{ $b->text }}</span><b aria-hidden="true">←</b>@endif</a>
+<a class="promo-tile t{{ $loop->index % 3 }}" href="{{ safe_url($b->button_url ?: '/') }}">@if ($b->image)<img src="{{ upload_url($b->image) }}" alt="{{ $b->text }}">@else<span>{{ $b->text }}</span><b aria-hidden="true">←</b>@endif</a>
 @endforeach
 </section>
 @endif

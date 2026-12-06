@@ -271,7 +271,7 @@ class DiscountFlowTest extends TestCase
 
     public function test_admin_can_create_discount_with_targets_and_it_is_logged(): void
     {
-        $this->actingAs($this->staff('admin'), 'staff');
+        $this->actingAsStaff($this->staff('admin'));
         $this->get(route('admin.discounts.index'))->assertOk();
         $this->get(route('admin.discounts.create'))->assertOk()->assertSee('ASUS');
         $this->post(route('admin.discounts.store'), $this->form())->assertRedirect(route('admin.discounts.index'));
@@ -289,7 +289,7 @@ class DiscountFlowTest extends TestCase
 
     public function test_admin_form_rejects_bad_values(): void
     {
-        $this->actingAs($this->staff('admin'), 'staff');
+        $this->actingAsStaff($this->staff('admin'));
         $this->from(route('admin.discounts.create'))->post(route('admin.discounts.store'), $this->form(['value' => 150]))->assertSessionHasErrors('value');
         $this->from(route('admin.discounts.create'))->post(route('admin.discounts.store'), $this->form(['code' => 'کد فارسی']))->assertSessionHasErrors('code');
         $this->from(route('admin.discounts.create'))->post(route('admin.discounts.store'), $this->form(['target_products' => '99999']))->assertSessionHasErrors('target_products');
@@ -300,7 +300,7 @@ class DiscountFlowTest extends TestCase
 
     public function test_staff_without_permission_cannot_manage_discounts(): void
     {
-        $this->actingAs($this->staff('operator'), 'staff');
+        $this->actingAsStaff($this->staff('operator'));
         $this->get(route('admin.discounts.index'))->assertForbidden();
         $this->post(route('admin.discounts.store'), $this->form())->assertForbidden();
         $this->assertSame(0, Discount::count());

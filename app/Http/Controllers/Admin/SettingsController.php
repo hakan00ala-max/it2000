@@ -40,8 +40,8 @@ class SettingsController extends AdminBase
     public function save(Request $r, string $section)
     {
         $s = self::SECTIONS[$section] ?? abort(404);
-        $r->validate(['logo' => 'nullable|image|max:2048', 'logo_light' => 'nullable|image|max:2048', 'favicon' => 'nullable|file|mimes:png,ico,jpg,jpeg|max:512',
-            'telegram_proxy_url' => 'nullable|url|max:250', 'tax_percent' => 'nullable|numeric|between:0,100', 'map_google' => 'nullable|url|max:500', 'map_neshan' => 'nullable|url|max:500', 'map_balad' => 'nullable|url|max:500']);
+        $r->validate(['logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', 'logo_light' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', 'favicon' => 'nullable|file|mimes:png,ico,jpg,jpeg|max:512',
+            'telegram_proxy_url' => 'nullable|url:http,https,socks5|max:250', 'tax_percent' => 'nullable|numeric|between:0,100', 'map_google' => 'nullable|url:http,https|max:500|safe_link', 'map_neshan' => 'nullable|url:http,https|max:500|safe_link', 'map_balad' => 'nullable|url:http,https|max:500|safe_link']);
 
         foreach ($s['text'] as $k) {
             Setting::put($k, strip_tags((string) $r->input($k)), $section);
@@ -82,7 +82,7 @@ class SettingsController extends AdminBase
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('status', Setting::get('sms_dev_mode') === '1' ? 'حالت آزمایشی روشن است؛ پیامک واقعی ارسال نشد و فقط در لاگ ثبت شد.' : 'پیامک آزمایشی ارسال شد.');
+        return back()->with('status', SmsSender::devMode() ? 'حالت آزمایشی روشن است؛ پیامک واقعی ارسال نشد و فقط در لاگ ثبت شد.' : 'پیامک آزمایشی ارسال شد.');
     }
 
     public function testTelegram()
