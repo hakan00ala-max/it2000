@@ -361,6 +361,25 @@ tar -xzf backups/uploads-2026-12-06_0300.tar.gz -C storage/app
    وقتی مشکل در GitHub درست شد: `git checkout main && bash scripts/deploy.sh`
 4. **migration مشکل داشت:** `php artisan migrate:rollback` ⚠️ ممکن است ستون یا جدول (و داده‌اش) را پاک کند. اول پشتیبانی را که `deploy.sh` قبل از migrate گرفته در `backups/` پیدا کنید، بعد تصمیم بگیرید.
 5. **سایت در حالت «در حال به‌روزرسانی» ماند:** `php artisan up`
+6. **خطای `1071 Specified key was too long; max key length is 1000 bytes` هنگام `migrate`:**
+   یعنی هاست جدول‌ها را با موتور قدیمی MyISAM می‌سازد. کد از این نسخه به بعد همیشه InnoDB می‌خواهد
+   (`DB_ENGINE=InnoDB` در `.env`، اگر نباشد هم همین پیش‌فرض است). کارها به ترتیب:
+   ```bash
+   git pull origin main
+   php artisan config:clear
+   php artisan migrate:status            # کدام migration ها ثبت شده‌اند؟
+   ```
+   اجرای ناموفق قبلی ممکن است چند جدول نیمه‌کاره (مثل `users` و `migrations`) گذاشته باشد و migrate دوباره
+   خطای «already exists» بدهد. **فقط اگر دیتابیس تازه و خالی است** (هنوز هیچ سفارش و محصول واقعی ندارد)
+   می‌توانید همه جدول‌ها را پاک کنید و از اول بسازید:
+   ```bash
+   php artisan db:wipe --force           # ⚠️ همه جدول‌های این دیتابیس پاک می‌شوند
+   php artisan migrate --force
+   php artisan db:seed --force
+   ```
+   اگر باز هم همین خطا آمد ولی عدد آن **767 bytes** بود، MySQL/MariaDB هاست خیلی قدیمی است: در `.env` بنویسید
+   `DB_DEFAULT_STRING_LENGTH=191`، دوباره `php artisan config:clear` و مراحل بالا را تکرار کنید (یا از هاست نسخه جدیدتر بخواهید).
+   برای اطمینان: `php artisan it2000:check-production --skip-http` باید «همه جدول‌ها InnoDB هستند» را نشان دهد.
 
 ---
 

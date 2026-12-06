@@ -58,7 +58,9 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
-            'engine' => null,
+            // Always InnoDB: some shared hosts default to MyISAM, whose 1000-byte key limit breaks
+            // utf8mb4 string indexes ("1071 Specified key was too long"). InnoDB is also needed for foreign keys.
+            'engine' => env('DB_ENGINE', 'InnoDB'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
@@ -78,7 +80,9 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
-            'engine' => null,
+            // Always InnoDB: some shared hosts default to MyISAM, whose 1000-byte key limit breaks
+            // utf8mb4 string indexes ("1071 Specified key was too long"). InnoDB is also needed for foreign keys.
+            'engine' => env('DB_ENGINE', 'InnoDB'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
@@ -126,6 +130,13 @@ return [
     | the migrations on disk haven't actually been run on the database.
     |
     */
+
+    /*
+    | Only for very old MySQL (< 5.7.7) / MariaDB (< 10.2.2) servers whose InnoDB still has the
+    | 767-byte index limit: set DB_DEFAULT_STRING_LENGTH=191 before the first migrate.
+    | Empty (the default) keeps Laravel's normal 255-character string columns.
+    */
+    'default_string_length' => env('DB_DEFAULT_STRING_LENGTH'),
 
     'migrations' => [
         'table' => 'migrations',

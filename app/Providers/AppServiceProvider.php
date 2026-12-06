@@ -26,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // opt-in fallback for very old MySQL/MariaDB (see config/database.php default_string_length)
+        if ($len = (int) config('database.default_string_length')) {
+            Schema::defaultStringLength($len);
+        }
+
         $proxies = trim((string) config('app.trusted_proxies'));
         if ($proxies !== '') {
             TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
