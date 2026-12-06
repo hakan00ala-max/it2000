@@ -21,6 +21,9 @@ class SecurityHeaders
         $h->set('X-Content-Type-Options', 'nosniff', false);
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin', false);
         $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()', false);
+        if (! headers_sent()) {
+            header_remove('X-Powered-By'); // don't advertise the PHP version
+        }
         if ($request->isSecure() && app()->isProduction()) {
             $h->set('Strict-Transport-Security', 'max-age=31536000', false);
         }

@@ -7,9 +7,11 @@ use App\Models\Category;
 use App\Models\License;
 use App\Models\MenuItem;
 use App\Services\CartService;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +25,16 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $proxies = trim((string) config('app.trusted_proxies'));
+        if ($proxies !== '') {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
+        // on the live site every generated link (redirects, payment callback, images) uses https
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         Paginator::defaultView('vendor.pagination.it2000');
         Paginator::defaultSimpleView('vendor.pagination.it2000');
 

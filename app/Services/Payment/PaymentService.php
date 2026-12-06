@@ -23,14 +23,17 @@ class PaymentService
     {
         return match ($g->code) {
             'zarinpal' => new ZarinpalGateway(),
-            'test' => new TestGateway(),
+            // the fake bank must never take orders on the live site, even if its row was copied over
+            'test' => app()->environment('local', 'testing') ? new TestGateway() : new UnsupportedGateway(),
             default => new UnsupportedGateway(),
         };
     }
 
     public function activeGateways()
     {
-        return PaymentGateway::where('is_active', true)->orderByDesc('is_default')->orderBy('sort_order')->get();
+        return PaymentGateway::where('is_active', true)
+            ->when(! app()->environment('local', 'testing'), fn ($q) => $q->where('code', '!=', 'test'))
+            ->orderByDesc('is_default')->orderBy('sort_order')->get();
     }
 
     /** Creates a payment row, asks the bank for a token and returns the redirect URL. */
