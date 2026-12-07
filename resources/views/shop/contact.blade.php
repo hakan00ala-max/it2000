@@ -20,5 +20,14 @@
 <div class="f"><label for="m">موبایل</label><input id="m" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" value="{{ old('mobile') }}" required style="direction:ltr;text-align:right"></div>
 <div class="f"><label for="t">پیام</label><textarea id="t" name="message" rows="4" required>{{ old('message') }}</textarea></div>
 <button class="btn" type="submit">ارسال</button></form>
-</div></main>
+</div>
+@php($mapSrc = map_embed_url(setting('map_embed'), setting('address')))
+@if ($mapSrc)
+<section class="card map-card" aria-labelledby="h-map">
+<h2 class="h2" id="h-map">موقعیت فروشگاه روی نقشه</h2>
+<div class="map-frame"><iframe src="{{ $mapSrc }}" title="نقشه محدوده فروشگاه {{ setting('store_name', 'IT2000') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+@if (setting('map_google'))<p class="map-note"><a href="{{ safe_url(setting('map_google')) }}" target="_blank" rel="noopener" data-track="map_google">مسیریابی در گوگل‌مپ <span aria-hidden="true">←</span></a></p>@endif
+</section>
+@endif
+</main>
 @endsection
