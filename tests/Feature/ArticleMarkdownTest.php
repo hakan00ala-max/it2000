@@ -23,8 +23,10 @@ class ArticleMarkdownTest extends TestCase
         Storage::fake('public');
         $this->artisan('it2000:import-article', ['file' => [base_path(self::FILE)]])
             ->expectsOutputToContain('اضافه شد')
-            ->expectsOutputToContain('monitor-panels-comparison.jpg')
+            ->expectsOutputToContain('تصویر کپی شد: monitor-panels-comparison.jpg')
+            ->doesntExpectOutputToContain('هنوز آپلود نشده')
             ->assertSuccessful();
+        Storage::disk('public')->assertExists('articles/monitor-panels-comparison.jpg');
 
         $a = Article::where('slug', 'monitor-buying-guide')->firstOrFail();
         $this->assertSame('published', $a->status);
@@ -45,7 +47,8 @@ class ArticleMarkdownTest extends TestCase
             ->assertSee('<h2>۱. انواع پنل مانیتور', false)
             ->assertSee('<div class="table-wrap"><table>', false)
             ->assertSee('<strong>مانیتور</strong>', false)
-            ->assertDontSee('images/monitor-panels-comparison.jpg', false)  // missing picture is left out, not broken
+            ->assertSee('storage/articles/monitor-panels-comparison.jpg', false)
+            ->assertSee('alt="مقایسه بصری کیفیت تصویر و دقت رنگ در سه پنل مانیتور IPS و VA و OLED"', false)
             ->assertDontSee('<h1>', false);                                   // title is shown once, as the page h1
 
         // running it again updates the same article instead of adding a second one
@@ -56,16 +59,18 @@ class ArticleMarkdownTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertSee('/blog/monitor-buying-guide', false);
     }
 
-    public function test_uploaded_image_is_shown_inside_the_article(): void
+    public function test_a_missing_image_is_left_out_instead_of_shown_broken(): void
     {
         Storage::fake('public');
-        Storage::disk('public')->put('articles/monitor-panels-comparison.jpg', 'x');
-        $this->artisan('it2000:import-article', ['file' => [base_path(self::FILE)]])
-            ->doesntExpectOutputToContain('هنوز آپلود نشده')->assertSuccessful();
+        $dir = sys_get_temp_dir().'/art-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/a.md', "---\ntitle: \"تست تصویر\"\nslug: \"img-test\"\n---\n\nمتن\n\n![عکس](images/none.jpg)\n");
+        $this->artisan('it2000:import-article', ['file' => [$dir.'/a.md']])
+            ->expectsOutputToContain('none.jpg')->assertSuccessful();
 
-        $this->get('/blog/monitor-buying-guide')->assertOk()
-            ->assertSee('storage/articles/monitor-panels-comparison.jpg', false)
-            ->assertSee('alt="مقایسه بصری کیفیت تصویر', false);
+        $this->get('/blog/img-test')->assertOk()->assertDontSee('none.jpg', false)->assertDontSee('<img', false);
+        @unlink($dir.'/a.md');
+        @rmdir($dir);
     }
 
     public function test_markdown_is_safe_and_plain_text_articles_are_unchanged(): void

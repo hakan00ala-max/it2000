@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Support\ArticleMarkdown;
 use App\Support\Slug;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Adds (or updates) blog articles from markdown files with front matter.
@@ -41,6 +42,7 @@ class ImportArticle extends Command
                 continue;
             }
             $data = Article::attributesFromMarkdown((string) file_get_contents($file));
+            $this->copyImages($data['body'] ?? '', dirname($file));
             if (empty($data['title']) || trim($data['body'] ?? '') === '') {
                 $this->error('عنوان یا متن مقاله خالی است: '.basename($file));
                 $failed = true;
@@ -76,5 +78,20 @@ class ImportArticle extends Command
         }
 
         return $failed ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** Pictures that sit next to the markdown file (e.g. images/x.jpg) are copied to storage/app/public/articles/. */
+    private function copyImages(string $markdown, string $dir): void
+    {
+        $disk = Storage::disk('public');
+        foreach (ArticleMarkdown::missingImages($markdown) as $src) {
+            $path = $dir.'/'.ltrim(rawurldecode($src), '/');
+            $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+            if (str_contains($src, '..') || ! in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) || ! is_file($path)) {
+                continue;
+            }
+            $disk->put('articles/'.basename($path), (string) file_get_contents($path));
+            $this->line('  تصویر کپی شد: '.basename($path));
+        }
     }
 }
