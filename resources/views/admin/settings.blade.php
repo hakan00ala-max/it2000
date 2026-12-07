@@ -13,7 +13,8 @@ $chk = fn ($k, $label) => '<div class="f chk"><input type="checkbox" name="'.$k.
 <div class="f" style="grid-column:1/-1"><label>آدرس</label><input name="address" value="{{ $v['address'] }}"></div>
 <div class="f"><label>لینک گوگل‌مپ</label><input class="ltr" name="map_google" value="{{ $v['map_google'] }}"></div>
 <div class="f"><label>لینک نشان</label><input class="ltr" name="map_neshan" value="{{ $v['map_neshan'] }}"></div>
-<div class="f"><label>لینک بلد</label><input class="ltr" name="map_balad" value="{{ $v['map_balad'] }}"></div></div><div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
+<div class="f"><label>لینک بلد</label><input class="ltr" name="map_balad" value="{{ $v['map_balad'] }}"></div>
+<div class="f" style="grid-column:1/-1"><label for="map_embed">نقشه صفحه تماس با ما</label><input id="map_embed" class="ltr" name="map_embed" value="{{ $v['map_embed'] }}" placeholder="35.7006, 51.4100" aria-describedby="map_embed_help"><small id="map_embed_help" class="muted">مختصات (عرض، طول)، نام محل، یا لینک «Embed a map» از گوگل‌مپ (https://www.google.com/maps/embed?pb=...). اگر خالی باشد، نقشه بر اساس آدرس بالا نشان داده می‌شود.</small></div></div><div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
 
 <form method="POST" enctype="multipart/form-data" action="{{ route('admin.settings.save', 'branding') }}" class="card">@csrf<h2>@include('admin._icon', ['i' => 'image'])لوگو و فاویکون</h2><div class="grid2">
 @foreach (['logo' => 'لوگوی اصلی (برای هدر روشن)', 'logo_light' => 'لوگوی روشن (برای فوتر تیره)', 'favicon' => 'فاویکون (png/ico، مربع)'] as $k => $t)

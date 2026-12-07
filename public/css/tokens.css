@@ -116,7 +116,7 @@
   --ring: 0 0 0 3px rgba(58, 108, 240, .35);
 
   /* ---- Layout ---- */
-  --container: 1280px;
+  --container: 1560px;  /* wide enough to fill 1920px screens */
   --gutter: 24px;
   --header-h: 72px;
   --tap: 44px;               /* minimum touch target */

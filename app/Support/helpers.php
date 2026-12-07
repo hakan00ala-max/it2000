@@ -77,3 +77,38 @@ if (! function_exists('safe_url')) {
         return \App\Support\SafeUrl::or($url, $fallback);
     }
 }
+
+if (! function_exists('map_embed_url')) {
+    /**
+     * iframe src for the contact-page map (no API key needed).
+     * $value may be a Google Maps "embed" link (https://www.google.com/maps/embed?pb=...),
+     * coordinates ("35.70,51.41") or a place/address text. Anything else falls back to $fallback.
+     * Returns null when there is nothing to show.
+     */
+    function map_embed_url(?string $value, ?string $fallback = null): ?string
+    {
+        // the street address is only used for the approximate area: drop floor/unit parts the geocoder can't use
+        if ($fallback !== null) {
+            $fallback = trim(preg_split('/[،,]\s*(طبقه|واحد|پلاک|زنگ)/u', $fallback)[0]);
+        }
+        foreach ([$value, $fallback] as $v) {
+            $v = trim((string) $v);
+            if ($v === '') {
+                continue;
+            }
+            if (preg_match('~^https?://~i', $v)) {
+                $p = parse_url($v);
+                $host = strtolower($p['host'] ?? '');
+                $path = $p['path'] ?? '';
+                if (in_array($host, ['www.google.com', 'google.com', 'maps.google.com'], true) && str_starts_with($path, '/maps/embed')) {
+                    return 'https://www.google.com'.$path.(isset($p['query']) ? '?'.$p['query'] : '');
+                }
+                continue; // other links (short links, share links) can't be framed
+            }
+
+            return 'https://maps.google.com/maps?q='.rawurlencode(mb_substr($v, 0, 200)).'&z=15&hl=fa&output=embed';
+        }
+
+        return null;
+    }
+}

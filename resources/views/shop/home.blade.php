@@ -80,9 +80,9 @@
 @endif
 
 @if ($used->count())<section aria-labelledby="h-used"><div class="sec-head"><div><h2 class="h2" id="h-used">کالای دست دوم تاییدشده</h2><p class="sec-sub">بررسی‌شده توسط کارشناسان، با گارانتی</p></div><a class="more" href="{{ route('used.index') }}">همه <span aria-hidden="true">←</span></a></div>
-<div class="grid">@foreach ($used as $u)@include('shop._used_card', ['u' => $u])@endforeach</div></section>@endif
+<div class="grid cols-4">@foreach ($used as $u)@include('shop._used_card', ['u' => $u])@endforeach</div></section>@endif
 
 @if ($articles->count())<section aria-labelledby="h-blog"><div class="sec-head"><div><h2 class="h2" id="h-blog">مجله</h2><p class="sec-sub">راهنمای خرید و آموزش</p></div><a class="more" href="{{ route('blog.index') }}">همه مطالب <span aria-hidden="true">←</span></a></div>
-<div class="grid">@foreach ($articles as $a)<a class="card article-card" href="{{ route('blog.show', $a->slug) }}">@if ($a->cover_image)<img src="{{ upload_url($a->cover_image) }}" alt="" loading="lazy">@endif<strong>{{ $a->title }}</strong><p>{{ \Illuminate\Support\Str::limit($a->summary, 110) }}</p></a>@endforeach</div></section>@endif
+<div class="grid cols-3">@foreach ($articles as $a)<a class="card article-card" href="{{ route('blog.show', $a->slug) }}">@if ($a->cover_image)<img src="{{ upload_url($a->cover_image) }}" alt="" loading="lazy">@endif<strong>{{ $a->title }}</strong><p>{{ \Illuminate\Support\Str::limit($a->summary, 110) }}</p></a>@endforeach</div></section>@endif
 </main>
 @endsection

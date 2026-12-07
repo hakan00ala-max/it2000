@@ -103,7 +103,7 @@
 @if ($footerLinks->count())<nav class="ftr-col" aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul class="{{ $footerLinks->count() > 4 ? 'two' : '' }}">@foreach ($footerLinks as $m)<li><a href="{{ safe_url($m->url) }}">{{ $m->title }}</a></li>@endforeach</ul></nav>@endif
 @if ($footerLicenses->count())<div class="ftr-col"><h2>مجوزها</h2><div class="lic">@foreach ($footerLicenses as $l)<a href="{{ route('licenses') }}">{{ $l->title }}</a>@endforeach</div></div>@endif
 </div>
-<div class="ftr-bottom"><div class="wrap"><span dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener">Meisam.A</a></span></div></div>
+<div class="ftr-bottom"><div class="wrap"><span class="ftr-credit" dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener">Meisam.A</a></span></div></div>
 </footer>
 </div>
 <script src="{{ asset('js/shop.js') }}"></script>
