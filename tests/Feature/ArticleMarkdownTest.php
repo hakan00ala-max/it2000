@@ -43,13 +43,15 @@ class ArticleMarkdownTest extends TestCase
             ->assertSee('name="keywords"', false)
             ->assertSee('rel="canonical"', false)
             ->assertSee('"@type":"Person","name":"میثم علاالدینی"', false)
-            ->assertSee('نویسنده: <b>میثم علاالدینی</b>', false)
-            ->assertSee('<h2>۱. انواع پنل مانیتور', false)
+            ->assertSee('<small>نویسنده</small><b>میثم علاالدینی</b>', false)
+            ->assertSee('{"@context":"https://schema.org","@type":"Article"', false)
+            ->assertSee('<h2 id="sec-1">۱. انواع پنل مانیتور', false)
             ->assertSee('<div class="table-wrap"><table>', false)
             ->assertSee('<strong>مانیتور</strong>', false)
             ->assertSee('storage/articles/monitor-panels-comparison.jpg', false)
             ->assertSee('alt="مقایسه بصری کیفیت تصویر و دقت رنگ در سه پنل مانیتور IPS و VA و OLED"', false)
-            ->assertDontSee('<h1>', false);                                   // title is shown once, as the page h1
+            ->assertDontSee('<h1>', false);                                   // the markdown's own "# title" is not printed again
+        $this->assertSame(1, substr_count($res->getContent(), '<h1'));
 
         // running it again updates the same article instead of adding a second one
         $this->artisan('it2000:import-article', ['file' => [base_path(self::FILE)]])->expectsOutputToContain('به‌روز شد')->assertSuccessful();

@@ -22,7 +22,7 @@ class HomeController extends Controller
             'featured' => $base()->where('is_featured', true)->limit(12)->get(),
             'latest' => $base()->orderByDesc('id')->limit(12)->get(),
             'used' => UsedItem::with('images')->where('status', 'active')->latest('id')->limit(4)->get(),
-            'articles' => Article::published()->latest('published_at')->limit(3)->get(),
+            'articles' => Article::published()->with('category')->latest('published_at')->limit(3)->get(),
         ]);
     }
 }

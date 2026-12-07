@@ -52,7 +52,7 @@ class ContentController extends Controller
 
     public function blogIndex()
     {
-        return view('shop.blog_index', ['articles' => Article::published()->orderByDesc('published_at')->paginate(9)]);
+        return view('shop.blog_index', ['articles' => Article::published()->with('category')->orderByDesc('published_at')->paginate(10)]);
     }
 
     public function blogShow(Article $article)
@@ -60,6 +60,10 @@ class ContentController extends Controller
         abort_unless($article->status === 'published', 404);
         $article->increment('view_count');
 
-        return view('shop.blog_show', ['a' => $article]);
+        $related = Article::published()->with('category')->whereKeyNot($article->id)
+            ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$article->category_id ?? 0])
+            ->orderByDesc('published_at')->limit(3)->get();
+
+        return view('shop.blog_show', ['a' => $article->load('category'), 'related' => $related]);
     }
 }
