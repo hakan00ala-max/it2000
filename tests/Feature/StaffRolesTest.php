@@ -14,6 +14,8 @@ class StaffRolesTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PW = 'Str0ng-Passw0rd-x';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -23,7 +25,7 @@ class StaffRolesTest extends TestCase
     private function staff(string $role, array $over = []): StaffUser
     {
         return StaffUser::create($over + ['name' => $role, 'mobile' => '0912000'.str_pad((string) (StaffUser::count() + 1), 4, '0', STR_PAD_LEFT),
-            'password' => 'a-strong-password-123', 'role_id' => Role::where('code', $role)->value('id'), 'status' => 'active', 'two_factor_confirmed_at' => now()]);
+            'password' => self::PW, 'role_id' => Role::where('code', $role)->value('id'), 'status' => 'active', 'two_factor_confirmed_at' => now()]);
     }
 
     /** A role that can manage staff but holds nothing else of note. */
@@ -64,7 +66,7 @@ class StaffRolesTest extends TestCase
         $this->assertEqualsCanonicalizing(['dashboard.view', 'orders.view', 'orders.update'], $role->permissions->pluck('code')->all());
 
         $this->actingAsStaff($admin)->post('/admin/staff', ['name' => 'علی', 'mobile' => '09121112233', 'role_id' => $role->id, 'status' => 'active',
-            'password' => 'initial-pass-1234', 'must_change_password' => 1])->assertRedirect(route('admin.staff.index'));
+            'password' => self::PW, 'must_change_password' => 1])->assertRedirect(route('admin.staff.index'));
         $ali = StaffUser::where('mobile', '09121112233')->firstOrFail();
         $this->assertTrue($ali->must_change_password);
 
@@ -104,13 +106,13 @@ class StaffRolesTest extends TestCase
         $manager = Role::where('code', 'manager')->first();
         $this->actingAsStaff($hr)->get("/admin/roles/{$manager->id}/edit")->assertForbidden();
         // cannot hand out the admin or manager role
-        $this->actingAsStaff($hr)->post('/admin/staff', ['name' => 'n', 'mobile' => '09125556677', 'role_id' => $manager->id, 'status' => 'active', 'password' => 'initial-pass-1234'])
+        $this->actingAsStaff($hr)->post('/admin/staff', ['name' => 'n', 'mobile' => '09125556677', 'role_id' => $manager->id, 'status' => 'active', 'password' => self::PW])
             ->assertSessionHasErrors('role_id');
         $this->assertFalse(StaffUser::where('mobile', '09125556677')->exists());
         // cannot edit, reset the password of, or reset 2FA of an admin
         $admin = $this->staff('admin');
         $this->actingAsStaff($hr)->get("/admin/staff/{$admin->id}/edit")->assertForbidden();
-        $this->actingAsStaff($hr)->post("/admin/staff/{$admin->id}", ['name' => 'a', 'mobile' => $admin->mobile, 'role_id' => $admin->role_id, 'status' => 'active', 'password' => 'hijacked-pass-1234'])->assertForbidden();
+        $this->actingAsStaff($hr)->post("/admin/staff/{$admin->id}", ['name' => 'a', 'mobile' => $admin->mobile, 'role_id' => $admin->role_id, 'status' => 'active', 'password' => self::PW])->assertForbidden();
         $this->actingAsStaff($hr)->post("/admin/staff/{$admin->id}/reset-2fa")->assertForbidden();
         // a role within reach is fine
         $this->actingAsStaff($hr)->post('/admin/roles', ['title' => 'بیننده', 'permissions' => ['orders.view']])->assertSessionHasNoErrors();
