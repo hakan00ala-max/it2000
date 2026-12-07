@@ -471,3 +471,18 @@ a.stat:hover .go { opacity: 1; }
   .content { padding: 0; }
   .card, .tw { box-shadow: none; }
 }
+
+/* ---- roles & permissions ---- */
+.role-steps ol { margin: var(--space-2) 0 0; padding-inline-start: var(--space-5); line-height: 2; color: var(--color-text-muted); }
+.role-areas { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
+.role-h { font-size: var(--fs-lg); margin: var(--space-5) 0 var(--space-1); }
+.perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
+.perm-group { margin: 0; min-inline-size: 0; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--color-surface-muted); }
+.perm-group legend { padding: 0 var(--space-2); font-weight: var(--fw-bold); color: var(--color-heading); }
+.perm-group label { display: flex; align-items: flex-start; gap: var(--space-2); padding: 6px 0; cursor: pointer; line-height: 1.7; }
+.perm-group label input { margin-top: 3px; }
+.perm-group .perm-all { font-size: var(--fs-sm); color: var(--color-text-subtle); border-bottom: 1px dashed var(--color-border); margin-bottom: var(--space-1); }
+.perm-group .perm small { display: inline-block; margin-inline-start: var(--space-1); }
+.perm-group .locked { color: var(--color-text-subtle); cursor: not-allowed; }
+.role-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+.role-card { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); background: var(--color-surface-muted); }

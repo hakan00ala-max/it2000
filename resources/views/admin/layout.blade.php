@@ -27,8 +27,9 @@ $menu = [
  ['منوهای سایت', 'admin.menu.index', 'settings.manage', 'تنظیمات', 'menu'],
  ['متن پیامک‌ها', 'admin.templates.index', 'settings.manage', 'تنظیمات', 'sms'],
  ['تنظیمات فروشگاه', 'admin.settings', 'settings.manage', 'تنظیمات', 'gear'],
- ['کارمندان', 'admin.staff.index', 'staff.manage', 'مدیریت', 'badge'],
- ['گزارش فعالیت‌ها', 'admin.audit', 'staff.activity', 'مدیریت', 'activity'],
+ ['کارمندان و مدیران', 'admin.staff.index', 'staff.manage', 'کارمندان و دسترسی‌ها', 'badge'],
+ ['نقش‌ها و سطح دسترسی', 'admin.roles.index', 'staff.manage', 'کارمندان و دسترسی‌ها', 'shield'],
+ ['گزارش فعالیت‌ها', 'admin.audit', 'staff.activity', 'کارمندان و دسترسی‌ها', 'activity'],
 ];
 $last = null;
 $me = auth('staff')->user();

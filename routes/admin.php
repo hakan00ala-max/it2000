@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
+use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +24,12 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
     }
     Route::post('/discounts/{id}/toggle', [DiscountController::class, 'toggle'])->name('admin.discounts.toggle');
     Route::post('/banners/{id}/toggle', [BannerController::class, 'toggle'])->name('admin.banners.toggle');
+    Route::get('/roles', [RoleController::class, 'index'])->name('admin.roles.index');
+    Route::get('/roles/create', [RoleController::class, 'create'])->name('admin.roles.create');
+    Route::post('/roles', [RoleController::class, 'store'])->name('admin.roles.store');
+    Route::get('/roles/{id}/edit', [RoleController::class, 'edit'])->whereNumber('id')->name('admin.roles.edit');
+    Route::post('/roles/{id}', [RoleController::class, 'update'])->whereNumber('id')->name('admin.roles.update');
+    Route::post('/roles/{id}/delete', [RoleController::class, 'destroy'])->whereNumber('id')->name('admin.roles.destroy');
     Route::post('/staff/{id}/reset-2fa', [StaffController::class, 'reset2fa'])->name('admin.staff.reset2fa');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('admin.orders.index');
