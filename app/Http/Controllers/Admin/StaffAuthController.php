@@ -7,6 +7,7 @@ use App\Models\LoginAttempt;
 use App\Models\StaffUser;
 use App\Support\Audit;
 use App\Support\Mobile;
+use App\Support\QrSvg;
 use App\Support\Totp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -153,7 +154,9 @@ class StaffAuthController extends Controller
         }
         $secret = $request->session()->get('staff_2fa_new') ?? tap(Totp::generateSecret(), fn ($s) => $request->session()->put('staff_2fa_new', $s));
 
-        return view('auth.staff-2fa-setup', ['secret' => $secret, 'uri' => Totp::uri($secret, $user->mobile)]);
+        $uri = Totp::uri($secret, $user->mobile);
+
+        return view('auth.staff-2fa-setup', ['secret' => $secret, 'uri' => $uri, 'qr' => QrSvg::make($uri)]);
     }
 
     public function confirmTwoFactorSetup(Request $request)
