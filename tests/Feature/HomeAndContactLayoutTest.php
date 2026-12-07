@@ -50,6 +50,22 @@ class HomeAndContactLayoutTest extends TestCase
         $this->get('/')->assertOk()->assertSee('class="ftr-credit"', false)->assertSee('Meisam.A');
     }
 
+    public function test_stylesheets_carry_a_cache_busting_version(): void
+    {
+        $v = filemtime(public_path('css/shop.css'));
+        $this->get('/')->assertOk()->assertSee('css/shop.css?v='.$v, false);
+    }
+
+    public function test_contact_map_section_shows_address_and_route_buttons(): void
+    {
+        Setting::put('address', 'تهران، خیابان ولیعصر', 'general');
+        Setting::put('map_neshan', 'https://neshan.org/maps/@35.7,51.4,16z', 'general');
+        $this->get('/contact')->assertOk()
+            ->assertSee('class="map-sec"', false)
+            ->assertSee('class="map-info"', false)
+            ->assertSee('data-track="map_neshan"', false);
+    }
+
     public function test_contact_map_falls_back_to_the_store_area_from_the_address(): void
     {
         Setting::put('address', 'تهران، خیابان ولیعصر، طبقه دوم، واحد ۵', 'general');

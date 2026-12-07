@@ -23,10 +23,21 @@
 </div>
 @php($mapSrc = map_embed_url(setting('map_embed'), setting('address')))
 @if ($mapSrc)
-<section class="card map-card" aria-labelledby="h-map">
-<h2 class="h2" id="h-map">موقعیت فروشگاه روی نقشه</h2>
+<section class="map-sec" aria-labelledby="h-map">
 <div class="map-frame"><iframe src="{{ $mapSrc }}" title="نقشه محدوده فروشگاه {{ setting('store_name', 'IT2000') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-@if (setting('map_google'))<p class="map-note"><a href="{{ safe_url(setting('map_google')) }}" target="_blank" rel="noopener" data-track="map_google">مسیریابی در گوگل‌مپ <span aria-hidden="true">←</span></a></p>@endif
+<div class="map-info">
+<span class="map-kicker">آدرس فروشگاه</span>
+<h2 class="h2" id="h-map">موقعیت ما روی نقشه</h2>
+@if (setting('address'))<p class="map-addr">{{ setting('address') }}</p>@endif
+@if (setting('working_hours'))<p class="map-hours"><span aria-hidden="true">🕘</span> {{ setting('working_hours') }}</p>@endif
+@if (setting('map_google') || setting('map_neshan') || setting('map_balad'))
+<div class="map-actions">
+@if (setting('map_google'))<a class="btn sm" data-track="map_google" target="_blank" rel="noopener" href="{{ safe_url(setting('map_google')) }}">مسیریابی با گوگل‌مپ</a>@endif
+@if (setting('map_neshan'))<a class="btn sm out" data-track="map_neshan" target="_blank" rel="noopener" href="{{ safe_url(setting('map_neshan')) }}">نشان</a>@endif
+@if (setting('map_balad'))<a class="btn sm out" data-track="map_balad" target="_blank" rel="noopener" href="{{ safe_url(setting('map_balad')) }}">بلد</a>@endif
+</div>
+@endif
+</div>
 </section>
 @endif
 </main>

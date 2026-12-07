@@ -9,8 +9,8 @@
 @if ($fav = upload_url(setting('favicon')))<link rel="icon" href="{{ $fav }}">@endif
 @yield('meta')
 <link rel="preload" href="{{ asset('fonts/vazirmatn/Vazirmatn-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
-<link rel="stylesheet" href="{{ asset('css/shop.css') }}">
+<link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}">
+<link rel="stylesheet" href="{{ asset_v('css/shop.css') }}">
 <meta name="theme-color" content="#0d2152">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -106,7 +106,7 @@
 <div class="ftr-bottom"><div class="wrap"><span class="ftr-credit" dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener">Meisam.A</a></span></div></div>
 </footer>
 </div>
-<script src="{{ asset('js/shop.js') }}"></script>
+<script src="{{ asset_v('js/shop.js') }}"></script>
 @stack('scripts')
 </body>
 </html>
