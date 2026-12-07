@@ -6,7 +6,9 @@ use App\Exceptions\OtpException;
 use App\Models\Role;
 use App\Models\StaffUser;
 use App\Services\OtpService;
+use App\Support\QrSvg;
 use App\Support\Totp;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -72,7 +74,7 @@ class AuthTest extends TestCase
     private function makeStaff(array $over = []): StaffUser
     {
         // real roles + permissions, so the admin can open the dashboard like on the live site
-        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
         $role = Role::where('code', 'admin')->firstOrFail();
 
         return StaffUser::create(array_merge([
@@ -131,6 +133,30 @@ class AuthTest extends TestCase
         $this->makeStaff();
         $this->post('/admin/login', ['identifier' => '09120000000', 'password' => 'Str0ng-Passw0rd-x']);
         $this->get('/admin')->assertRedirect('/admin/two-factor/setup');
+    }
+
+    public function test_2fa_setup_shows_local_qr_and_manual_key(): void
+    {
+        $this->makeStaff();
+        $this->post('/admin/login', ['identifier' => '09120000000', 'password' => 'Str0ng-Passw0rd-x']);
+        $html = $this->get('/admin/two-factor/setup')->assertOk()->getContent();
+
+        $secret = session('staff_2fa_new');
+        $this->assertNotEmpty($secret);
+        $this->assertStringContainsString('class="qr-box"', $html);
+        $this->assertMatchesRegularExpression('/<svg[^>]*>.*<path/s', $html);
+        $this->assertStringContainsString($secret, $html); // manual fallback stays
+        $this->assertStringNotContainsString('<?xml', $html);
+        // the secret must never be sent to a third-party QR service
+        $this->assertDoesNotMatchRegularExpression('/<img[^>]+src="https?:/i', $html);
+        $this->assertStringNotContainsString('otpauth', $html);
+    }
+
+    public function test_qr_svg_helper_renders_inline_svg(): void
+    {
+        $svg = QrSvg::make(Totp::uri('JBSWY3DPEHPK3PXP', '09120000000'));
+        $this->assertNotNull($svg);
+        $this->assertStringStartsWith('<svg', $svg);
     }
 
     public function test_disabled_staff_cannot_login(): void

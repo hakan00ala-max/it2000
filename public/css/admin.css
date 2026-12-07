@@ -414,6 +414,8 @@ a.stat:hover .go { opacity: 1; }
 .auth-card button[type="submit"]:hover { filter: brightness(1.08); }
 .auth-card .note { font-size: var(--fs-sm); color: var(--color-text-muted); line-height: 1.9; margin: 0; }
 .auth-card code { direction: ltr; unicode-bidi: isolate; display: block; text-align: center; background: var(--c-gray-50); border: 1px dashed var(--color-border-strong); padding: var(--space-3); border-radius: var(--radius-md); word-break: break-all; font-size: var(--fs-lg); letter-spacing: 2px; }
+.auth-card .qr-box { display: flex; justify-content: center; margin: var(--space-3) 0; }
+.auth-card .qr-box svg { width: 220px; height: 220px; max-width: 100%; background: #fff; padding: var(--space-2); border-radius: var(--radius-md); border: 1px solid var(--color-border); }
 .auth-card .err, .auth-card .ok { border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); font-size: var(--fs-md); border: 1px solid; }
 .auth-card .err { background: var(--c-danger-50); color: var(--c-danger-700); border-color: #f7c4cf; }
 .auth-card .ok { background: var(--c-success-50); color: var(--c-success-700); border-color: #bfe5cb; }
