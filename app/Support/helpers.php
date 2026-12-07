@@ -12,6 +12,18 @@ if (! function_exists('fa')) {
         return strtr((string) $v, ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹']);
     }
 }
+if (! function_exists('asset_v')) {
+    /**
+     * asset() URL with a cache-busting ?v=<file mtime>, so browsers and hosts
+     * fetch the new file right after a deploy instead of a stale cached copy.
+     */
+    function asset_v(string $path): string
+    {
+        $file = public_path($path);
+
+        return asset($path).(is_file($file) ? '?v='.filemtime($file) : '');
+    }
+}
 if (! function_exists('num')) {
     function num($n): string
     {

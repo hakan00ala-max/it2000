@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'IT2000')</title>
-<link rel="stylesheet" href="{{ asset('css/tokens.css') }}">
+<link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font-sans);background:radial-gradient(circle at 80% 0,var(--c-primary-100),transparent 420px),var(--color-bg);color:var(--color-text);display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;padding:16px;gap:18px;line-height:1.8}

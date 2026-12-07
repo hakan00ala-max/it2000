@@ -3,7 +3,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1636">
 <title>@yield('title', 'پنل مدیریت') | IT2000</title>
 @if ($fav = upload_url(setting('favicon')))<link rel="icon" href="{{ $fav }}">@endif
-<link rel="stylesheet" href="{{ asset('css/tokens.css') }}"><link rel="stylesheet" href="{{ asset('css/admin.css') }}"></head><body class="admin">
+<link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}"><link rel="stylesheet" href="{{ asset_v('css/admin.css') }}"></head><body class="admin">
 @php
 $menu = [
  ['داشبورد', 'staff.dashboard', 'dashboard.view', null, 'home'],
