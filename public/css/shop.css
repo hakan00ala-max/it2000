@@ -444,6 +444,9 @@ main.home{padding-top:var(--space-10);gap:var(--space-12)}
 .cat-tile.c4{--g:linear-gradient(135deg,#ec4899,#be185d);--tint:rgba(219,39,119,.32)}
 .cat-tile.c5{--g:linear-gradient(135deg,#22c55e,#15803d);--tint:rgba(21,128,61,.32)}
 .cat-tile img{max-height:48px;width:auto}
+/* scroll cue for the mobile category row: arrows + page dots + end fade (shown by shop.js only when the row overflows) */
+.cat-scroller{position:relative}
+.scroll-nav{display:none}
 
 /* ---- deal band ---- */
 .deal-band{background:var(--grad-dark);border-radius:var(--radius-2xl);padding:var(--space-8);box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
@@ -568,6 +571,17 @@ a.pname:hover{color:var(--c-primary-700)}
   .cat-grid::-webkit-scrollbar{display:none}
   .cat-tile{scroll-snap-align:start;padding:var(--space-4) var(--space-2);font-size:var(--fs-sm);border-radius:var(--radius-lg)}
   .cat-tile .ic{width:52px;height:52px;border-radius:16px}
+  .scroll-nav:not([hidden]){display:flex;align-items:center;justify-content:center;gap:var(--space-4);margin-top:var(--space-3)}
+  .scroll-btn{width:36px;height:36px;border-radius:var(--radius-pill);border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-link);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);cursor:pointer;transition:opacity var(--dur) var(--ease),background var(--dur),color var(--dur);position:relative}
+  .scroll-btn::before{content:"";position:absolute;inset:-4px}
+  .scroll-btn:active{background:var(--c-primary-50)}
+  .scroll-btn:focus-visible{outline:none;box-shadow:var(--ring)}
+  .scroll-btn:disabled{opacity:.35;box-shadow:none;cursor:default}
+  .scroll-dots{display:flex;align-items:center;gap:6px}
+  .scroll-dots i{width:7px;height:7px;border-radius:var(--radius-pill);background:var(--c-gray-300);transition:width var(--dur) var(--ease),background var(--dur)}
+  .scroll-dots i.on{width:20px;background:var(--grad-brand)}
+  .cat-scroller.has-more::after{content:"";position:absolute;top:0;bottom:calc(36px + var(--space-3));left:calc(-1 * var(--gutter));width:48px;background:linear-gradient(to right,var(--color-bg),transparent);pointer-events:none;transition:opacity var(--dur)}
+  .cat-scroller.at-end::after{opacity:0}
   .grid,.home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .grid.rail,.home .grid.rail{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
   .grid.rail::-webkit-scrollbar{display:none}

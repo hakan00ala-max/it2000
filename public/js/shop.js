@@ -100,3 +100,42 @@
     }
   });
 })();
+// horizontal scroll cue (home category row on mobile): arrows + page dots, RTL-aware
+(function () {
+  document.querySelectorAll('[data-scroller]').forEach(function (box) {
+    var track = box.querySelector('[data-scroller-track]'), nav = box.querySelector('[data-scroller-nav]');
+    var dotsEl = box.querySelector('[data-scroller-dots]');
+    var prev = box.querySelector('[data-scroll=prev]'), next = box.querySelector('[data-scroll=next]');
+    if (!track || !nav) return;
+    var rtl = getComputedStyle(track).direction === 'rtl';
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var pages = 0;
+    // distance scrolled from the start edge (right edge in RTL), always >= 0
+    function pos() { return Math.abs(track.scrollLeft); }
+    function max() { return track.scrollWidth - track.clientWidth; }
+    function step() { return Math.max(track.clientWidth * 0.8, 100); }
+    function update() {
+      var m = max(), over = m > 4;
+      nav.hidden = !over;
+      box.classList.toggle('has-more', over);
+      if (!over) return;
+      var n = Math.min(Math.ceil(track.scrollWidth / track.clientWidth), 8);
+      if (n !== pages) { pages = n; dotsEl.innerHTML = new Array(n + 1).join('<i></i>'); }
+      var p = pos(), atStart = p <= 4, atEnd = p >= m - 4;
+      var idx = atEnd ? n - 1 : Math.round(p / m * (n - 1));
+      dotsEl.querySelectorAll('i').forEach(function (d, i) { d.classList.toggle('on', i === idx); });
+      prev.disabled = atStart; next.disabled = atEnd;
+      box.classList.toggle('at-end', atEnd);
+    }
+    function go(dir) {
+      var dx = step() * dir * (rtl ? -1 : 1);
+      track.scrollBy({ left: dx, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    prev.addEventListener('click', function () { go(-1); });
+    next.addEventListener('click', function () { go(1); });
+    var raf;
+    track.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+})();
