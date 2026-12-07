@@ -9,12 +9,22 @@ $chk = fn ($k, $label) => '<div class="f chk"><input type="checkbox" name="'.$k.
 <div class="f"><label>نام فروشگاه</label><input name="store_name" value="{{ $v['store_name'] }}"></div>
 <div class="f"><label>نام شرکت</label><input name="company" value="{{ $v['company'] }}"></div>
 <div class="f"><label>تلفن</label><input name="phone" value="{{ $v['phone'] }}"></div>
+<div class="f"><label for="whatsapp">شماره واتس‌اپ</label><input id="whatsapp" class="ltr" name="whatsapp" value="{{ $v['whatsapp'] }}" placeholder="09121234567" aria-describedby="whatsapp_help"><small id="whatsapp_help" class="muted">اگر پر شود، دکمه «مشاوره در واتس‌اپ» پایین مقاله‌ها نشان داده می‌شود.</small></div>
 <div class="f"><label>ساعت کاری</label><input name="working_hours" value="{{ $v['working_hours'] }}"></div>
 <div class="f" style="grid-column:1/-1"><label>آدرس</label><input name="address" value="{{ $v['address'] }}"></div>
 <div class="f"><label>لینک گوگل‌مپ</label><input class="ltr" name="map_google" value="{{ $v['map_google'] }}"></div>
 <div class="f"><label>لینک نشان</label><input class="ltr" name="map_neshan" value="{{ $v['map_neshan'] }}"></div>
 <div class="f"><label>لینک بلد</label><input class="ltr" name="map_balad" value="{{ $v['map_balad'] }}"></div>
 <div class="f" style="grid-column:1/-1"><label for="map_embed">نقشه صفحه تماس با ما</label><input id="map_embed" class="ltr" name="map_embed" value="{{ $v['map_embed'] }}" placeholder="35.7006, 51.4100" aria-describedby="map_embed_help"><small id="map_embed_help" class="muted">مختصات (عرض، طول)، نام محل، یا لینک «Embed a map» از گوگل‌مپ (https://www.google.com/maps/embed?pb=...). اگر خالی باشد، نقشه بر اساس آدرس بالا نشان داده می‌شود.</small></div></div><div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
+
+<form method="POST" action="{{ route('admin.settings.save', 'blog') }}" class="card">@csrf<h2>@include('admin._icon', ['i' => 'book'])کادر دعوت به اقدام پایین مقاله‌ها</h2>
+<p class="muted">این کادر پایین همه مقاله‌های مجله نشان داده می‌شود. خانه‌های خالی متن پیش‌فرض را نشان می‌دهند. دکمه تماس از «تلفن» و دکمه واتس‌اپ از «شماره واتس‌اپ» بالا ساخته می‌شود.</p>
+@php($v['blog_cta_enabled'] ??= '1'){!! $chk('blog_cta_enabled', 'نمایش کادر پایین مقاله‌ها') !!}
+<div class="grid2"><div class="f"><label for="blog_cta_title">عنوان</label><input id="blog_cta_title" name="blog_cta_title" value="{{ $v['blog_cta_title'] }}" placeholder="{{ \App\Support\BlogCta::DEFAULT_TITLE }}"></div>
+<div class="f"><label for="blog_cta_button">متن دکمه اصلی</label><input id="blog_cta_button" name="blog_cta_button" value="{{ $v['blog_cta_button'] }}" placeholder="{{ \App\Support\BlogCta::DEFAULT_BUTTON }}"></div>
+<div class="f" style="grid-column:1/-1"><label for="blog_cta_text">توضیح</label><textarea id="blog_cta_text" name="blog_cta_text" rows="2" placeholder="{{ \App\Support\BlogCta::DEFAULT_TEXT }}">{{ $v['blog_cta_text'] }}</textarea></div>
+<div class="f" style="grid-column:1/-1"><label for="blog_cta_link">لینک دکمه اصلی</label><input id="blog_cta_link" class="ltr" name="blog_cta_link" value="{{ $v['blog_cta_link'] }}" placeholder="/discounts" aria-describedby="blog_cta_link_help"><small id="blog_cta_link_help" class="muted">مثلاً /category/monitor یا آدرس کامل. اگر خالی باشد به صفحه تخفیف‌ها می‌رود.</small></div></div>
+<div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
 
 <form method="POST" enctype="multipart/form-data" action="{{ route('admin.settings.save', 'branding') }}" class="card">@csrf<h2>@include('admin._icon', ['i' => 'image'])لوگو و فاویکون</h2><div class="grid2">
 @foreach (['logo' => 'لوگوی اصلی (برای هدر روشن)', 'logo_light' => 'لوگوی روشن (برای فوتر تیره)', 'favicon' => 'فاویکون (png/ico، مربع)'] as $k => $t)

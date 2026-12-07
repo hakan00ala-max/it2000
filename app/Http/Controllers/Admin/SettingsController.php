@@ -16,7 +16,8 @@ class SettingsController extends AdminBase
 
     /** section => [text keys, checkbox keys, file keys, secret keys] */
     private const SECTIONS = [
-        'general' => ['text' => ['store_name', 'company', 'phone', 'address', 'working_hours', 'map_google', 'map_neshan', 'map_balad', 'map_embed'], 'check' => [], 'file' => [], 'secret' => []],
+        'general' => ['text' => ['store_name', 'company', 'phone', 'whatsapp', 'address', 'working_hours', 'map_google', 'map_neshan', 'map_balad', 'map_embed'], 'check' => [], 'file' => [], 'secret' => []],
+        'blog' => ['text' => ['blog_cta_title', 'blog_cta_text', 'blog_cta_button', 'blog_cta_link'], 'check' => ['blog_cta_enabled'], 'file' => [], 'secret' => []],
         'branding' => ['text' => [], 'check' => ['logo_in_header', 'logo_in_footer', 'logo_in_invoice'], 'file' => ['logo', 'logo_light', 'favicon'], 'secret' => []],
         'tax' => ['text' => ['tax_percent'], 'check' => ['tax_enabled'], 'file' => [], 'secret' => []],
         'alerts' => ['text' => ['low_stock_default', 'unpaid_order_alert_minutes'], 'check' => [], 'file' => [], 'secret' => []],
@@ -45,7 +46,8 @@ class SettingsController extends AdminBase
             $r->merge(['map_embed' => html_entity_decode($m[1])]);
         }
         $r->validate(['logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', 'logo_light' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', 'favicon' => 'nullable|file|mimes:png,ico,jpg,jpeg|max:512',
-            'telegram_proxy_url' => 'nullable|url:http,https,socks5|max:250', 'tax_percent' => 'nullable|numeric|between:0,100', 'map_google' => 'nullable|url:http,https|max:500|safe_link', 'map_neshan' => 'nullable|url:http,https|max:500|safe_link', 'map_balad' => 'nullable|url:http,https|max:500|safe_link', 'map_embed' => 'nullable|string|max:1000']);
+            'telegram_proxy_url' => 'nullable|url:http,https,socks5|max:250', 'tax_percent' => 'nullable|numeric|between:0,100', 'map_google' => 'nullable|url:http,https|max:500|safe_link', 'map_neshan' => 'nullable|url:http,https|max:500|safe_link', 'map_balad' => 'nullable|url:http,https|max:500|safe_link', 'map_embed' => 'nullable|string|max:1000',
+            'whatsapp' => 'nullable|string|max:40', 'blog_cta_title' => 'nullable|string|max:150', 'blog_cta_text' => 'nullable|string|max:500', 'blog_cta_button' => 'nullable|string|max:60', 'blog_cta_link' => 'nullable|string|max:500|safe_link']);
 
         foreach ($s['text'] as $k) {
             Setting::put($k, strip_tags((string) $r->input($k)), $section);
