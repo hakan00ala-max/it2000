@@ -2,7 +2,8 @@
 @section('title', $c['title'])
 @section('content')
 <div class="page-head"><div><h1>{{ $c['title'] }}</h1>@if (method_exists($rows, 'total'))<p class="sub">{{ fa($rows->total()) }} مورد</p>@endif</div>
-@if (($c['can_create'] ?? true) !== false)<a class="btn" href="{{ route($c['route'].'.create') }}">@include('admin._icon', ['i' => 'plus', 'px' => 18])افزودن {{ $c['single'] ?? '' }}</a>@endif</div>
+<div class="actions">@if (! empty($c['head_link']))<a class="btn out" href="{{ route($c['head_link']['route']) }}">@include('admin._icon', ['i' => $c['head_link']['icon'] ?? 'shield', 'px' => 18]){{ $c['head_link']['label'] }}</a>@endif
+@if (($c['can_create'] ?? true) !== false)<a class="btn" href="{{ route($c['route'].'.create') }}">@include('admin._icon', ['i' => 'plus', 'px' => 18])افزودن {{ $c['single'] ?? '' }}</a>@endif</div></div>
 @if (! empty($c['search']) || ! empty($c['filters']))
 <div class="tools">
 <form method="GET" role="search">@if (! empty($c['search']))<input name="q" value="{{ $q }}" placeholder="جستجو..." aria-label="جستجو">@endif

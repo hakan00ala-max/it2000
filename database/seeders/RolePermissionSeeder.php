@@ -57,9 +57,16 @@ class RolePermissionSeeder extends Seeder
                 'carts.view', 'customers.view', 'customers.edit',
             ]],
         ];
+        // Roles are edited in the admin panel (نقش‌ها و سطح دسترسی), so re-running the seeder on a deploy
+        // must not undo those edits: a role's default permissions are set only when it is first created.
+        // The admin role always gets every permission (including ones added later).
         foreach ($roles as $code => [$title, $codes]) {
-            $role = Role::updateOrCreate(['code' => $code], ['title' => $title]);
-            $role->permissions()->sync(Permission::whereIn('code', $codes)->pluck('id'));
+            $role = Role::firstOrCreate(['code' => $code], ['title' => $title]);
+            if ($code === 'admin') {
+                $role->permissions()->syncWithoutDetaching(Permission::pluck('id'));
+            } elseif ($role->wasRecentlyCreated) {
+                $role->permissions()->sync(Permission::whereIn('code', $codes)->pluck('id'));
+            }
         }
     }
 }
