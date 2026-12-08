@@ -47,7 +47,14 @@
 @if ($cats->count())
 <section aria-labelledby="h-cats">
 <div class="sec-head"><div><h2 class="h2" id="h-cats">دسته‌بندی کالاها</h2><p class="sec-sub">هر چیزی برای میز کار و سیستم‌تان</p></div></div>
-<div class="cat-grid">@foreach ($cats as $c)<a class="cat-tile c{{ $loop->index % 6 }}" href="{{ route('category.show', $c->slug) }}"><span class="ic">@include('shop._cat_icon', ['slug' => $c->slug])</span><span>{{ $c->name }}</span></a>@endforeach</div>
+<div class="cat-scroller" data-scroller>
+<div class="cat-grid" id="cat-grid" data-scroller-track>@foreach ($cats as $c)<a class="cat-tile c{{ $loop->index % 6 }}" href="{{ route('category.show', $c->slug) }}"><span class="ic">@include('shop._cat_icon', ['slug' => $c->slug])</span><span>{{ $c->name }}</span></a>@endforeach</div>
+<div class="scroll-nav" data-scroller-nav hidden>
+<button type="button" class="scroll-btn" data-scroll="prev" aria-controls="cat-grid" aria-label="دسته‌بندی‌های قبلی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="scroll-dots" data-scroller-dots aria-hidden="true"></div>
+<button type="button" class="scroll-btn" data-scroll="next" aria-controls="cat-grid" aria-label="دسته‌بندی‌های بعدی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+</div>
+</div>
 </section>
 @endif
 

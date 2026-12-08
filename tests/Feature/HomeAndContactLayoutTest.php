@@ -39,6 +39,20 @@ class HomeAndContactLayoutTest extends TestCase
         $this->assertStringNotContainsString('full-price', $band);
     }
 
+    public function test_home_category_row_has_scroll_arrows_and_dots(): void
+    {
+        $this->product('any', null);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('data-scroller-track', $html);
+        $this->assertStringContainsString('data-scroll="prev"', $html);
+        $this->assertStringContainsString('data-scroll="next"', $html);
+        $this->assertStringContainsString('aria-controls="cat-grid"', $html);
+        $this->assertStringContainsString('data-scroller-dots', $html);
+        // the nav starts hidden; shop.js reveals it only when the row actually overflows
+        $this->assertMatchesRegularExpression('/class="scroll-nav"[^>]*hidden/', $html);
+    }
+
     public function test_home_hides_the_discount_band_when_nothing_is_on_sale(): void
     {
         $this->product('full-price', null);
