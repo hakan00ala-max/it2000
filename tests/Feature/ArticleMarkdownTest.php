@@ -102,7 +102,8 @@ class ArticleMarkdownTest extends TestCase
         $this->artisan('it2000:import-article', ['file' => [$dir.'/a.md']])
             ->expectsOutputToContain('none.jpg')->assertSuccessful();
 
-        $this->get('/blog/img-test')->assertOk()->assertDontSee('none.jpg', false)->assertDontSee('<img', false);
+        $html = $this->get('/blog/img-test')->assertOk()->assertDontSee('none.jpg', false)->getContent();
+        $this->assertStringNotContainsString('<img', strstr($html, '<footer', true)); // the footer may hold the eNamad seal image
         @unlink($dir.'/a.md');
         @rmdir($dir);
     }

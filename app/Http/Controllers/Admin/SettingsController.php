@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Setting;
 use App\Services\Sms\SmsSender;
 use App\Support\Audit;
+use App\Support\Enamad;
 use App\Support\Mobile;
 use App\Support\Telegram;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class SettingsController extends AdminBase
         'general' => ['text' => ['store_name', 'company', 'phone', 'whatsapp', 'address', 'working_hours', 'map_google', 'map_neshan', 'map_balad', 'map_embed'], 'check' => [], 'file' => [], 'secret' => []],
         'blog' => ['text' => ['blog_cta_title', 'blog_cta_text', 'blog_cta_button', 'blog_cta_link'], 'check' => ['blog_cta_enabled'], 'file' => [], 'secret' => []],
         'branding' => ['text' => [], 'check' => ['logo_in_header', 'logo_in_footer', 'logo_in_invoice'], 'file' => ['logo', 'logo_light', 'favicon'], 'secret' => []],
+        'trust' => ['text' => [], 'check' => [], 'file' => [], 'secret' => []], // eNamad seal: handled in saveTrust()
         'tax' => ['text' => ['tax_percent'], 'check' => ['tax_enabled'], 'file' => [], 'secret' => []],
         'alerts' => ['text' => ['low_stock_default', 'unpaid_order_alert_minutes'], 'check' => [], 'file' => [], 'secret' => []],
         'sms' => ['text' => ['sms_sender'], 'check' => ['sms_enabled', 'sms_dev_mode'], 'file' => [], 'secret' => ['sms_api_key']],
@@ -35,12 +37,19 @@ class SettingsController extends AdminBase
             foreach ($sec['secret'] as $k) { $v[$k] = Setting::get($k) ? '1' : ''; } // never sent back to the browser
         }
 
+        $seal = Enamad::current();
+        $v['enamad'] = $seal ? Enamad::snippet($seal['id'], $seal['code']) : '';
+        $v['enamad_id'] = $seal['id'] ?? '';
+
         return view('admin.settings', ['v' => $v]);
     }
 
     public function save(Request $r, string $section)
     {
         $s = self::SECTIONS[$section] ?? abort(404);
+        if ($section === 'trust') {
+            return $this->saveTrust($r);
+        }
         // staff often paste Google's whole <iframe ...> code: keep only its src
         if (preg_match('~<iframe[^>]*\ssrc=["\']([^"\']+)~i', (string) $r->input('map_embed'), $m)) {
             $r->merge(['map_embed' => html_entity_decode($m[1])]);
@@ -74,6 +83,22 @@ class SettingsController extends AdminBase
         Audit::log('settings.'.$section, $this->staffId());
 
         return redirect()->route('admin.settings')->with('status', 'تنظیمات ذخیره شد.');
+    }
+
+    /** eNamad seal: keep only the id and Code from the pasted snippet; blank removes the seal. */
+    private function saveTrust(Request $r)
+    {
+        $r->validate(['enamad' => 'nullable|string|max:2000']);
+        $raw = trim((string) $r->input('enamad'));
+        $seal = Enamad::parse($raw);
+        if ($raw !== '' && ! $seal) {
+            return back()->withInput()->withErrors(['enamad' => 'کد اینماد معتبر نیست. کل کدی را که سایت اینماد داده (شروع با <a و شامل trustseal.enamad.ir) کپی کنید.']);
+        }
+        Setting::put('enamad_id', $seal['id'] ?? '', 'trust');
+        Setting::put('enamad_code', $seal['code'] ?? '', 'trust');
+        Audit::log('settings.trust', $this->staffId());
+
+        return redirect()->route('admin.settings')->with('status', $seal ? 'نماد اینماد ذخیره شد و در پایین همه صفحه‌های سایت نشان داده می‌شود.' : 'نماد اینماد حذف شد.');
     }
 
     public function testSms(Request $r, SmsSender $sms)

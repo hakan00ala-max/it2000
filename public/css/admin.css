@@ -501,3 +501,4 @@ a.stat:hover .go { opacity: 1; }
 .client-info details.ua{margin-top:10px;font-size:12px}
 .client-info details.ua code{display:block;margin-top:6px;padding:8px;background:var(--c-gray-50,#f6f7f9);border-radius:8px;word-break:break-all;white-space:normal}
 .client-info .small-note{font-size:12px;margin-top:10px}
+.code-input { text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-sm); }

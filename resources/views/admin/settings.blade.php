@@ -26,6 +26,12 @@ $chk = fn ($k, $label) => '<div class="f chk"><input type="checkbox" name="'.$k.
 <div class="f" style="grid-column:1/-1"><label for="blog_cta_link">لینک دکمه اصلی</label><input id="blog_cta_link" class="ltr" name="blog_cta_link" value="{{ $v['blog_cta_link'] }}" placeholder="/discounts" aria-describedby="blog_cta_link_help"><small id="blog_cta_link_help" class="muted">مثلاً /category/monitor یا آدرس کامل. اگر خالی باشد به صفحه تخفیف‌ها می‌رود.</small></div></div>
 <div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
 
+<form method="POST" action="{{ route('admin.settings.save', 'trust') }}" class="card" id="enamad">@csrf<h2>@include('admin._icon', ['i' => 'award'])نماد اعتماد الکترونیکی (اینماد)</h2>
+<p class="muted">کدی را که سایت اینماد (enamad.ir) برای «نصب نماد» می‌دهد، کامل کپی کنید و اینجا بچسبانید. نماد در پایین همه صفحه‌های سایت (ستون «مجوزها») نشان داده می‌شود. برای برداشتن نماد، این خانه را خالی کنید و ذخیره بزنید.</p>
+@if ($v['enamad_id'])<p class="flash ok">@include('admin._icon', ['i' => 'check', 'px' => 18])<span>نماد فعال است (شناسه <span class="ltr">{{ $v['enamad_id'] }}</span>). نماد فقط روی دامنه ثبت‌شده در اینماد (it2000.ir) تصویر و تأیید را نشان می‌دهد.</span></p>@endif
+<div class="f"><label for="enamad_input">کد نماد اینماد</label><textarea id="enamad_input" class="ltr code-input" name="enamad" rows="4" dir="ltr" placeholder="<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=...&amp;Code=...'>..." aria-describedby="enamad_help">{{ old('enamad', $v['enamad']) }}</textarea><small id="enamad_help" class="muted">فقط شناسه و کد از این متن برداشته می‌شود؛ هر چیز دیگری نادیده گرفته می‌شود.</small></div>
+<div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
+
 <form method="POST" enctype="multipart/form-data" action="{{ route('admin.settings.save', 'branding') }}" class="card">@csrf<h2>@include('admin._icon', ['i' => 'image'])لوگو و فاویکون</h2><div class="grid2">
 @foreach (['logo' => 'لوگوی اصلی (برای هدر روشن)', 'logo_light' => 'لوگوی روشن (برای فوتر تیره)', 'favicon' => 'فاویکون (png/ico، مربع)'] as $k => $t)
 <div class="f"><label>{{ $t }}</label>@if ($v[$k])<img class="thumb-preview" src="{{ upload_url($v[$k]) }}" alt=""><label class="muted" style="font-weight:400"><input type="checkbox" name="{{ $k }}_remove" value="1"> حذف</label>@endif<input type="file" name="{{ $k }}" accept="image/*"></div>@endforeach</div>
