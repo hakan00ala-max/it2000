@@ -16,7 +16,7 @@
 @elseif ($type === 'select')<select id="f_{{ $n }}" name="{{ $n }}">@foreach ((is_callable($f['options']) ? ($f['options'])() : $f['options']) as $ov => $ol)<option value="{{ $ov }}" @selected((string) $val === (string) $ov)>{{ $ol }}</option>@endforeach</select>
 @elseif ($type === 'image')@if ($m->{$n} ?? null)<img class="thumb-preview" src="{{ upload_url($m->{$n}) }}" alt=""><label class="muted" style="font-weight:400"><input type="checkbox" name="{{ $n }}_remove" value="1"> حذف تصویر فعلی</label>@endif<input id="f_{{ $n }}" type="file" name="{{ $n }}" accept="image/*">
 @elseif ($type === 'readonly')<input value="{{ $val }}" disabled>
-@else<input id="f_{{ $n }}" type="{{ $type === 'password' ? 'password' : ($type === 'number' ? 'number' : 'text') }}" name="{{ $n }}" value="{{ $type === 'password' ? '' : $val }}" @if ($type === 'number') step="any" @endif @if ($type === 'password') autocomplete="new-password" @endif @class(['ltr' => ($f['dir'] ?? '') === 'ltr' || $type === 'datetime']) @if ($type === 'datetime') placeholder="۱۴۰۵/۰۹/۲۰ ۱۸:۳۰" @endif>
+@else<input id="f_{{ $n }}" type="{{ $type === 'password' ? 'password' : ($type === 'number' ? 'number' : 'text') }}" name="{{ $n }}" value="{{ $type === 'password' ? '' : $val }}" @if ($type === 'number') step="any" @endif @if ($type === 'password') autocomplete="new-password" @endif @class(['ltr' => ($f['dir'] ?? '') === 'ltr' || in_array($type, ['datetime', 'jdate'])]) @if ($type === 'datetime') placeholder="۱۴۰۵/۰۹/۲۰ ۱۸:۳۰" @endif @if ($type === 'jdate') placeholder="۱۴۰۵/۱۰/۰۱" inputmode="numeric" maxlength="10" @endif>
 @endif
 @if (! empty($f['help']))<small>{{ $f['help'] }}</small>@endif</div>
 @endif

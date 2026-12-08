@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Generic list / create / edit / delete screen driven by a config array.
- * Field types: text, textarea, number, select, checkbox, datetime, image, password, readonly.
+ * Field types: text, textarea, number, select, checkbox, datetime, jdate (Jalali date, no time), image, password, readonly.
  */
 abstract class CrudController extends AdminBase
 {
@@ -121,6 +121,9 @@ abstract class CrudController extends AdminBase
             if ($type === 'datetime') {
                 $rule = 'nullable|string|max:25';
             }
+            if ($type === 'jdate') {
+                $rule = (str_contains($rule, 'required') ? 'required' : 'nullable').'|string|max:12';
+            }
             $rules[$f['name']] = str_replace('{id}', (string) ($m->id ?? 'NULL'), $rule);
             $names[$f['name']] = $f['label'];
         }
@@ -157,6 +160,12 @@ abstract class CrudController extends AdminBase
                 $raw = trim((string) ($in[$n] ?? ''));
                 if ($raw !== '' && ! ($d = Jalali::parse($raw))) {
                     return back()->withErrors([$n => 'تاریخ معتبر نیست؛ مثال: ۱۴۰۵/۰۹/۲۰ ۱۸:۳۰'])->withInput();
+                }
+                $data[$n] = $raw === '' ? null : $d;
+            } elseif ($type === 'jdate') {
+                $raw = trim((string) ($in[$n] ?? ''));
+                if ($raw !== '' && ! ($d = Jalali::parseDate($raw))) {
+                    return back()->withErrors([$n => 'تاریخ معتبر نیست؛ مثال: ۱۴۰۵/۱۰/۰۱'])->withInput();
                 }
                 $data[$n] = $raw === '' ? null : $d;
             } elseif ($type === 'number') {

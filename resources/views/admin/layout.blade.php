@@ -7,6 +7,7 @@
 @php
 $menu = [
  ['داشبورد', 'staff.dashboard', 'dashboard.view', null, 'home'],
+ ['یادآورها', 'admin.reminders.index', 'reminders.manage', null, 'bell'],
  ['سفارش‌ها', 'admin.orders.index', 'orders.view', 'فروش', 'receipt'],
  ['سفارش‌های ناتمام', 'admin.carts.index', 'carts.view', 'فروش', 'cart'],
  ['مشتریان', 'admin.customers.index', 'customers.view', 'فروش', 'users'],
