@@ -127,4 +127,35 @@ class UserAgent
     {
         return ['mobile' => 'موبایل', 'tablet' => 'تبلت', 'desktop' => 'دسکتاپ / لپ‌تاپ', 'bot' => 'ربات'][$device] ?? 'نامشخص';
     }
+
+    /** Dashboard groups, in display order. */
+    public const BUCKETS = ['android' => 'موبایل اندروید', 'iphone' => 'آیفون', 'desktop' => 'کامپیوتر و لپ‌تاپ', 'tablet' => 'تبلت و آیپد', 'other' => 'سایر', 'unknown' => 'نامشخص'];
+
+    /**
+     * Which dashboard group an order's saved client_info falls in: android, iphone, desktop, tablet, other or unknown.
+     * Orders placed before device info was recorded have no client_info and count as unknown.
+     * An iPad in desktop mode reports "Macintosh" but a touch screen, so a touch Mac counts as a tablet.
+     */
+    public static function bucket(?array $ci): string
+    {
+        $device = $ci['device'] ?? null;
+        $os = (string) ($ci['os'] ?? '');
+        if (! $device && $os === '') {
+            return 'unknown';
+        }
+        if ($device === 'tablet' || str_starts_with($os, 'iPadOS') || (str_starts_with($os, 'macOS') && ! empty($ci['touch']))) {
+            return 'tablet';
+        }
+        if (str_starts_with($os, 'iOS')) {
+            return 'iphone';
+        }
+        if (str_starts_with($os, 'Android')) {
+            return $device === 'desktop' ? 'other' : 'android';
+        }
+        if ($device === 'desktop' || preg_match('/^(Windows(?! Phone)|macOS|Linux|ChromeOS)/', $os)) {
+            return 'desktop';
+        }
+
+        return 'other';
+    }
 }

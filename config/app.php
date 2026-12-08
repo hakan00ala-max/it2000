@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Shop wall clock for calendar-based reports (dashboard "today", "this week"...). Database times stay in 'timezone'.
+    'shop_timezone' => env('SHOP_TIMEZONE', 'Asia/Tehran'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

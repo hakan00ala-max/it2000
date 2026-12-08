@@ -316,6 +316,54 @@ a.stat:hover .go { opacity: 1; }
 .bar { background: var(--c-primary-50); border-radius: var(--radius-pill); height: 10px; overflow: hidden; min-width: 60px; }
 .bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--grad-brand); }
 
+/* ---------- Dashboard: date range, devices, provinces ---------- */
+.range-card { padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5); }
+.range-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.range-form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: 0; }
+.range-form label { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-sm); color: var(--color-text-muted); font-weight: var(--fw-bold); }
+.range-form input {
+  width: 128px; height: 38px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm);
+  padding: 0 var(--space-2); background: var(--color-surface); text-align: center; font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur), box-shadow var(--dur);
+}
+.range-form input:focus { outline: none; border-color: var(--color-focus); box-shadow: var(--ring); }
+.range-form .btn.sm { min-height: 38px; }
+.range-card .flash { margin: var(--space-3) 0 0; }
+.range-note { display: flex; gap: var(--space-2); align-items: flex-start; margin: var(--space-3) 0 0; font-size: var(--fs-xs); color: var(--color-text-muted); line-height: 1.9; }
+.range-note .ic { margin-top: 5px; color: var(--c-success-600); flex-shrink: 0; }
+.sec-title { margin: var(--space-2) 0 var(--space-4); font-size: var(--fs-md); }
+.sec-title small { font-weight: var(--fw-regular, 400); font-size: var(--fs-xs); }
+.card-head .sm, .hint.sm { font-size: var(--fs-xs); }
+.dash-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-5); align-items: start; }
+
+.dev-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.dev-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--c-gray-25); }
+.dev-tile .si { width: 40px; height: 40px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; background: var(--c-primary-50); color: var(--c-primary-600); margin-bottom: var(--space-2); }
+.dev-tile b { font-size: var(--fs-xl); font-weight: var(--fw-heavy); color: var(--color-heading); line-height: 1.3; }
+.dev-tile span { font-size: var(--fs-sm); color: var(--color-text-muted); }
+.dev-tile small { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--c-primary-700); }
+.dev-bar { display: flex; height: 12px; border-radius: var(--radius-pill); overflow: hidden; background: var(--c-gray-100); margin-top: var(--space-4); }
+.dev-bar i { display: block; height: 100%; }
+.d-android { background: var(--c-success-600); }
+.d-iphone { background: var(--c-primary-600); }
+.d-desktop { background: var(--c-violet-500); }
+.d-tablet { background: var(--c-accent-500); }
+.d-other { background: var(--c-gray-400); }
+.d-unknown { background: var(--c-gray-300); }
+.dev-rest { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); font-size: var(--fs-sm); color: var(--color-text-muted); }
+.dev-rest span { display: inline-flex; align-items: center; gap: 6px; }
+.dev-rest b { color: var(--color-heading); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.dev-tiles + .dev-rest, .dev-tiles + .empty { margin-top: var(--space-3); }
+
+.prov-row { display: grid; grid-template-columns: 26px minmax(80px, 9em) minmax(0, 1fr) auto 3.2em; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px dashed var(--c-gray-100); }
+.prov-row:last-child { border-bottom: 0; }
+.prov-row .rank { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--c-primary-50); color: var(--c-primary-700); font-size: var(--fs-xs); font-weight: var(--fw-heavy); }
+.prov-row:first-child .rank { background: var(--grad-brand); color: #fff; }
+.prov-row .pn { font-weight: var(--fw-bold); color: var(--color-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prov-row b small { font-weight: var(--fw-regular, 400); color: var(--color-text-muted); font-size: var(--fs-xs); }
+.prov-row .pp { text-align: left; }
+
 /* ---------- Empty state ---------- */
 .empty { text-align: center; padding: var(--space-10) var(--space-4); color: var(--color-text-muted); }
 .empty .ei {
@@ -424,7 +472,7 @@ a.stat:hover .go { opacity: 1; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .who { display: none; }
-  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .dash-grid, .dash-two { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 980px) {
   .shell { background: none; }
@@ -458,6 +506,20 @@ a.stat:hover .go { opacity: 1; }
   .stat span { font-size: var(--fs-xs); line-height: 1.6; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
   .hide-m { display: none; }
+  .range-card { padding: var(--space-4); }
+  .range-row, .range-form { width: 100%; }
+  .range-row .seg { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .range-row .seg a { justify-content: center; padding: var(--space-1) var(--space-2); }
+  .range-form label { flex: 1 1 0; }
+  .range-form input { width: 100%; flex: 1; }
+  .range-form .btn.sm { flex: 1 1 100%; }
+  .dev-tiles { gap: var(--space-2); }
+  .dev-tile { padding: var(--space-3); }
+  .dev-tile .si { width: 34px; height: 34px; }
+  .dev-tile b { font-size: var(--fs-lg); }
+  .dev-tile span { font-size: var(--fs-xs); line-height: 1.6; }
+  .prov-row { grid-template-columns: 24px minmax(70px, 7em) minmax(0, 1fr) auto; gap: var(--space-2); }
+  .prov-row .pp { display: none; }
   .tools input[name="q"] { min-width: 0; flex: 1 1 100%; }
   .tools form { width: 100%; }
   .tools form select { flex: 1 1 0; }
