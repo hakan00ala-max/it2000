@@ -5,7 +5,10 @@ namespace App\Support;
 use Carbon\Carbon;
 use DateTimeInterface;
 
-/** Gregorian <-> Jalali (Persian) calendar helpers. Database always stores Gregorian. */
+/**
+ * Gregorian <-> Jalali (Persian) calendar helpers. Database always stores Gregorian in the app time zone (UTC);
+ * everything shown to people or typed by them is on the shop's wall clock (config app.shop_timezone, Asia/Tehran).
+ */
 class Jalali
 {
     public const MONTHS = ['', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
@@ -84,7 +87,7 @@ class Jalali
         if ($date === null || $date === '') {
             return '—';
         }
-        $c = Carbon::instance($date instanceof DateTimeInterface ? $date : Carbon::parse($date))->setTimezone(config('app.timezone'));
+        $c = Carbon::instance($date instanceof DateTimeInterface ? $date : Carbon::parse($date))->setTimezone(self::tz());
         [$jy, $jm, $jd] = self::toJalali((int) $c->format('Y'), (int) $c->format('n'), (int) $c->format('j'));
         $map = [
             'Y' => (string) $jy, 'y' => substr((string) $jy, -2), 'm' => sprintf('%02d', $jm), 'n' => (string) $jm,
@@ -98,7 +101,13 @@ class Jalali
         return $persian ? strtr($out, ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹']) : $out;
     }
 
-    /** Parse "1405/09/10 23:59", "1405-9-10" or a Gregorian "2026-12-01 10:00". Returns Carbon (app timezone) or null. */
+    /** The shop's wall-clock time zone (Tehran). */
+    public static function tz(): string
+    {
+        return (string) config('app.shop_timezone', 'Asia/Tehran');
+    }
+
+    /** Parse "1405/09/10 23:59", "1405-9-10" or a Gregorian "2026-12-01 10:00", read as Tehran time. Returns Carbon in the app timezone (for storing) or null. */
     public static function parse(?string $input): ?Carbon
     {
         $s = trim(Mobile::digits((string) $input));
@@ -118,6 +127,6 @@ class Jalali
             return null;
         }
 
-        return Carbon::create($y, $mo, $d, $h, $mi, 0, config('app.timezone'));
+        return Carbon::create($y, $mo, $d, $h, $mi, 0, self::tz())->setTimezone(config('app.timezone'));
     }
 }

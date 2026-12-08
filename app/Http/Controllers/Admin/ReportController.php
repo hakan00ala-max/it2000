@@ -14,13 +14,19 @@ class ReportController extends AdminBase
 
     public function index()
     {
-        $from = now()->subDays(29)->startOfDay();
-        $sales = Order::where('payment_status', 'paid')->where('paid_at', '>=', $from)
-            ->selectRaw('DATE(paid_at) d, COUNT(*) c, SUM(grand_total) s')->groupBy('d')->orderBy('d')->get()->keyBy('d');
+        // days are Tehran calendar days; the database keeps UTC
+        $tz = \App\Support\Jalali::tz();
+        $from = now($tz)->subDays(29)->startOfDay()->setTimezone(config('app.timezone'));
+        $sales = [];
+        foreach (Order::where('payment_status', 'paid')->where('paid_at', '>=', $from)->select(['id', 'paid_at', 'grand_total'])->lazyById(500) as $o) {
+            $d = $o->paid_at->copy()->setTimezone($tz)->toDateString();
+            $sales[$d]['c'] = ($sales[$d]['c'] ?? 0) + 1;
+            $sales[$d]['s'] = ($sales[$d]['s'] ?? 0) + (int) $o->grand_total;
+        }
         $days = [];
         for ($i = 29; $i >= 0; $i--) {
-            $d = now()->subDays($i)->toDateString();
-            $days[] = ['label' => jd($d, 'm/d'), 'count' => (int) ($sales[$d]->c ?? 0), 'sum' => (int) ($sales[$d]->s ?? 0)];
+            $d = now($tz)->subDays($i)->toDateString();
+            $days[] = ['label' => jd($d, 'm/d'), 'count' => (int) ($sales[$d]['c'] ?? 0), 'sum' => (int) ($sales[$d]['s'] ?? 0)];
         }
         $top = DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')->where('orders.payment_status', 'paid')->where('orders.paid_at', '>=', $from)
             ->selectRaw('order_items.product_name n, SUM(order_items.quantity) q, SUM(order_items.line_total) s')->groupBy('order_items.product_name')->orderByDesc('q')->limit(10)->get();

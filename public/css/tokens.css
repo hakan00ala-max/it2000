@@ -125,6 +125,20 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --dur: .18s;
 
+  /* ---- Data-viz (charts in the admin dashboard) ----
+     Categorical hues, always used in this order and tied to one entity (e.g. Android is always --chart-6).
+     Checked for colour-blind separation; the lighter ones (2, 3, 4, 5) always sit next to a text label. */
+  --chart-1: #2563eb;  /* blue */
+  --chart-2: #f47230;  /* orange */
+  --chart-3: #00b894;  /* aqua */
+  --chart-4: #f2a600;  /* yellow */
+  --chart-5: #ee7fac;  /* pink */
+  --chart-6: #008a17;  /* green */
+  --chart-7: #6a4ce2;  /* violet */
+  --chart-8: #ec4647;  /* red */
+  --chart-muted: #98a2b3;  /* "other" */
+  --chart-faint: #d0d5dd;  /* "unknown" */
+
   /* ---- Layers ---- */
   --z-sticky: 50;
   --z-overlay: 1000;

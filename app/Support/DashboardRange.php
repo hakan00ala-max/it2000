@@ -27,7 +27,7 @@ class DashboardRange
 
     public static function timezone(): string
     {
-        return (string) config('app.shop_timezone', 'Asia/Tehran');
+        return Jalali::tz();
     }
 
     /** "Now" on the shop's wall clock. */
@@ -114,16 +114,57 @@ class DashboardRange
     /** Human label, e.g. "امروز · ۱۴۰۵/۰۹/۱۷" or "۱۴۰۵/۰۹/۰۱ تا ۱۴۰۵/۰۹/۱۷". */
     public function label(): string
     {
-        $from = self::jalaliDay(CarbonImmutable::instance($this->start)->setTimezone(self::timezone()));
-        $to = self::jalaliDay(CarbonImmutable::instance($this->end)->setTimezone(self::timezone()));
-        $span = $from === $to ? fa($from) : fa($from).' تا '.fa($to);
-
-        return $this->key === 'custom' ? $span : self::PRESETS[$this->key].' · '.$span;
+        return isset(self::PRESETS[$this->key]) ? self::PRESETS[$this->key].' · '.$this->span() : $this->span();
     }
 
     /** Number of calendar days covered (for "per day" hints). */
     public function days(): int
     {
-        return (int) $this->start->copy()->setTimezone(self::timezone())->startOfDay()->diffInDays($this->end->copy()->setTimezone(self::timezone())->startOfDay()) + 1;
+        return (int) $this->localStart()->startOfDay()->diffInDays($this->localEnd()->startOfDay()) + 1;
+    }
+
+    /** start/end on the shop wall clock. */
+    public function localStart(): CarbonImmutable
+    {
+        return CarbonImmutable::instance($this->start)->setTimezone(self::timezone());
+    }
+
+    public function localEnd(): CarbonImmutable
+    {
+        return CarbonImmutable::instance($this->end)->setTimezone(self::timezone());
+    }
+
+    /**
+     * The period to compare with, of the same kind and the same elapsed time:
+     * yesterday up to this hour, last week up to the same weekday and hour, the previous Jalali month or year
+     * up to the same point, or for a custom range the same number of days right before it.
+     */
+    public function previous(): self
+    {
+        $ls = $this->localStart();
+        $le = $this->localEnd();
+        $elapsed = $le->getTimestamp() - $ls->getTimestamp();
+        [$jy, $jm] = Jalali::toJalali((int) $ls->format('Y'), (int) $ls->format('n'), (int) $ls->format('j'));
+        [$ps, $pe] = match ($this->key) {
+            'today' => [$ls->subDay(), $le->subDay()],
+            'week' => [$ls->subWeek(), $le->subWeek()],
+            'month' => [$p = ($jm === 1 ? self::gregorianDay($jy - 1, 12, 1) : self::gregorianDay($jy, $jm - 1, 1)), $p->addSeconds($elapsed)],
+            'year' => [$p = self::gregorianDay($jy - 1, 1, 1), $p->addSeconds($elapsed)],
+            default => [$ls->subDays($this->days()), $ls->subSecond()],
+        };
+        if ($pe->greaterThanOrEqualTo($ls)) {
+            $pe = $ls->subSecond();
+        }
+
+        return new self('previous', self::toApp($ps), self::toApp($pe), self::jalaliDay($ps), self::jalaliDay($pe));
+    }
+
+    /** Short text for the comparison period, e.g. "۱۴۰۵/۰۸/۰۱ تا ۱۴۰۵/۰۸/۱۷". */
+    public function span(): string
+    {
+        $from = self::jalaliDay($this->localStart());
+        $to = self::jalaliDay($this->localEnd());
+
+        return $from === $to ? fa($from) : fa($from).' تا '.fa($to);
     }
 }
