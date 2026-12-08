@@ -488,3 +488,10 @@ a.stat:hover .go { opacity: 1; }
 .perm-group .locked { color: var(--color-text-subtle); cursor: not-allowed; }
 .role-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
 .role-card { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); background: var(--color-surface-muted); }
+
+/* order page: delivery pin (Leaflet, self-hosted in public/vendor/leaflet) */
+.order-map{margin-top:14px}
+.order-map h3{font-size:14px;margin:0 0 8px}
+.order-map-canvas{height:260px;border-radius:10px;border:1px solid var(--color-border);direction:ltr;z-index:0}
+.order-map .map-links{margin:8px 0 2px;font-size:13px}
+.map-none{margin-top:12px;font-size:13px}

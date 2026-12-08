@@ -7,14 +7,11 @@
 <section class="stack">
 <div class="card"><h2 class="h2" style="margin-bottom:12px">آدرس تحویل</h2>
 @foreach ($addresses as $a)
-<label class="opt"><input type="radio" name="address_id" value="{{ $a->id }}" @checked(old('address_id', $loop->first ? $a->id : null) == $a->id)><span><b>{{ $a->receiver_name }}</b> · <span class="ltr">{{ fa($a->receiver_mobile) }}</span><br><small class="muted">{{ $a->province }}، {{ $a->city }}، {{ $a->address }}</small></span></label>
+<label class="opt"><input type="radio" name="address_id" value="{{ $a->id }}" @checked(old('address_id', $loop->first ? $a->id : null) == $a->id)><span><b>{{ $a->receiver_name }}</b> · <span class="ltr">{{ fa($a->receiver_mobile) }}</span><br><small class="muted">{{ $a->province }}، {{ $a->city }}، {{ $a->address }}@if ($a->lat) · <span class="pin-ok">روی نقشه مشخص شده</span>@endif</small></span></label>
 @endforeach
 <label class="opt"><input type="radio" name="address_id" value="new" @checked($addresses->isEmpty() || old('address_id') === 'new')><b>آدرس جدید</b></label>
 <div id="newaddr" style="margin-top:8px">
-<div class="f2"><div class="f"><label for="rn">نام گیرنده</label><input id="rn" name="receiver_name" value="{{ old('receiver_name', trim($customer->first_name.' '.$customer->last_name)) }}"></div><div class="f"><label for="rm">موبایل گیرنده</label><input id="rm" name="receiver_mobile" type="tel" inputmode="numeric" autocomplete="tel" value="{{ old('receiver_mobile', $customer->mobile) }}" style="direction:ltr;text-align:right"></div></div>
-<div class="f2"><div class="f"><label for="pv">استان</label><input id="pv" name="province" value="{{ old('province', 'تهران') }}"></div><div class="f"><label for="ct">شهر</label><input id="ct" name="city" value="{{ old('city', 'تهران') }}"></div></div>
-<div class="f"><label for="ad">آدرس کامل</label><textarea id="ad" name="address" rows="2">{{ old('address') }}</textarea></div>
-<div class="f"><label for="pc">کد پستی (اختیاری)</label><input id="pc" name="postal_code" inputmode="numeric" autocomplete="postal-code" value="{{ old('postal_code') }}" style="direction:ltr;text-align:right"></div>
+@include('shop._address_fields', ['name' => trim($customer->first_name.' '.$customer->last_name), 'mobile' => $customer->mobile])
 </div></div>
 <div class="card"><h2 class="h2" style="margin-bottom:12px">روش دریافت</h2>
 @foreach ($methods as $m)<label class="opt"><input type="radio" name="shipping_method_id" value="{{ $m->id }}" @checked(old('shipping_method_id', $loop->first ? $m->id : null) == $m->id)><span><b>{{ $m->title }}</b><br><small class="muted">{{ $m->description }}</small></span></label>@endforeach

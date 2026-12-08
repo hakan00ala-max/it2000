@@ -88,7 +88,8 @@ class OrderService
                     'shipping_method_id' => $ship->id,
                     'ship_receiver_name' => $addr['receiver_name'], 'ship_receiver_mobile' => $addr['receiver_mobile'],
                     'ship_province' => $addr['province'], 'ship_city' => $addr['city'], 'ship_address' => $addr['address'],
-                    'ship_postal_code' => $addr['postal_code'] ?? null, 'customer_note' => $note,
+                    'ship_postal_code' => $addr['postal_code'] ?? null, 'ship_lat' => $addr['lat'] ?? null, 'ship_lng' => $addr['lng'] ?? null,
+                'customer_note' => $note,
                 ]);
                 OrderNote::create(['order_id' => $pending->id, 'note' => 'مشتری بعد از پرداخت ناموفق دوباره از سبد خرید اقدام کرد؛ همین سفارش دوباره استفاده شد.', 'created_at' => now()]);
 
@@ -104,7 +105,8 @@ class OrderService
                 'shipping_method_id' => $ship->id,
                 'ship_receiver_name' => $addr['receiver_name'], 'ship_receiver_mobile' => $addr['receiver_mobile'],
                 'ship_province' => $addr['province'], 'ship_city' => $addr['city'], 'ship_address' => $addr['address'],
-                'ship_postal_code' => $addr['postal_code'] ?? null, 'customer_note' => $note,
+                'ship_postal_code' => $addr['postal_code'] ?? null, 'ship_lat' => $addr['lat'] ?? null, 'ship_lng' => $addr['lng'] ?? null,
+                'customer_note' => $note,
             ]);
             $order->update(['order_number' => 'IT-'.(10000 + $order->id)]);
             $order->items()->createMany($rows);

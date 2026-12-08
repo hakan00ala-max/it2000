@@ -10,7 +10,18 @@
 <dt>حساب مشتری</dt><dd><a href="{{ route('admin.customers.show', $o->customer_id) }}"><span class="ltr">{{ fa($o->customer?->mobile) }}</span></a></dd>
 <dt>روش دریافت</dt><dd>{{ $o->shippingMethod?->title }} (پس‌کرایه)</dd>
 <dt>تاریخ ثبت</dt><dd>{{ jd($o->created_at) }} @if ($o->paid_at)· پرداخت: {{ jd($o->paid_at) }}@endif</dd></dl>
-@if ($o->customer_note)<div class="note-box">توضیح مشتری: {{ $o->customer_note }}</div>@endif</div>
+@if ($o->customer_note)<div class="note-box">توضیح مشتری: {{ $o->customer_note }}</div>@endif
+@if ($o->ship_lat && $o->ship_lng)
+<div class="order-map"><h3>موقعیت روی نقشه</h3>
+<div id="order-map" class="order-map-canvas" data-lat="{{ $o->ship_lat }}" data-lng="{{ $o->ship_lng }}" aria-label="موقعیت تحویل روی نقشه"></div>
+<p class="map-links">باز کردن در: @foreach (\App\Support\AddressForm::mapLinks((float) $o->ship_lat, (float) $o->ship_lng) as $label => $url)<a href="{{ $url }}" target="_blank" rel="noopener">{{ $label }}</a>@if (! $loop->last) · @endif @endforeach</p>
+<small class="ltr muted">{{ $o->ship_lat }}, {{ $o->ship_lng }}</small></div>
+<link rel="stylesheet" href="{{ asset_v('vendor/leaflet/leaflet.css') }}"><script src="{{ asset_v('vendor/leaflet/leaflet.js') }}"></script>
+<script>(function () { var el = document.getElementById('order-map'); if (!el || typeof L === 'undefined') return; var ll = [+el.dataset.lat, +el.dataset.lng];
+var m = L.map(el, { scrollWheelZoom: false }).setView(ll, 16); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m); L.marker(ll).addTo(m); })();</script>
+@else
+<p class="muted map-none">مشتری موقعیت روی نقشه انتخاب نکرده است.</p>
+@endif</div>
 <div class="card"><h2>@include('admin._icon', ['i' => 'card'])پرداخت</h2>
 @forelse ($o->payments as $p)<div class="list-row"><span>{{ $p->gateway?->title }} — {{ toman($p->amount_toman) }} </span><span><span class="b {{ $p->status === 'success' ? 'b-ok' : ($p->status === 'failed' ? 'b-bad' : 'b-gray') }}">{{ ['initiated' => 'شروع‌شده', 'success' => 'موفق', 'failed' => 'ناموفق'][$p->status] }}</span> @if ($p->ref_id)<small class="ltr">ref: {{ $p->ref_id }}</small>@endif</span></div>@empty<div class="empty sm"><div class="ei">@include('admin._icon', ['i' => 'card', 'px' => 24])</div><p>هنوز تلاشی برای پرداخت ثبت نشده است.</p></div>@endforelse
 </div></div>
