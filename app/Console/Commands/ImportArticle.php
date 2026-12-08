@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Article;
 use App\Support\ArticleMarkdown;
+use App\Support\FrontMatter;
 use App\Support\Slug;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -41,8 +42,12 @@ class ImportArticle extends Command
 
                 continue;
             }
-            $data = Article::attributesFromMarkdown((string) file_get_contents($file));
+            $text = (string) file_get_contents($file);
+            $data = Article::attributesFromMarkdown($text);
             $this->copyImages($data['body'] ?? '', dirname($file));
+            if ($cover = $this->copyCover(FrontMatter::parse($text)[0]['cover'] ?? null, dirname($file))) {
+                $data['cover_image'] = $cover;
+            }
             if (empty($data['title']) || trim($data['body'] ?? '') === '') {
                 $this->error('عنوان یا متن مقاله خالی است: '.basename($file));
                 $failed = true;
@@ -93,5 +98,31 @@ class ImportArticle extends Command
             $disk->put('articles/'.basename($path), (string) file_get_contents($path));
             $this->line('  تصویر کپی شد: '.basename($path));
         }
+    }
+
+    /**
+     * Front matter `cover: images/x.webp` (next to the markdown file) becomes the article's cover picture.
+     * Returns the stored path (articles/x.webp), or null when there is no usable file.
+     */
+    private function copyCover(mixed $cover, string $dir): ?string
+    {
+        if (! is_string($cover) || trim($cover) === '' || str_contains($cover, '..')) {
+            return null;
+        }
+        $path = $dir.'/'.ltrim(trim($cover), '/');
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) || ! is_file($path)) {
+            $this->warn('  تصویر شاخص «'.basename($cover).'» کنار فایل مقاله پیدا نشد.');
+
+            return null;
+        }
+        $stored = 'articles/'.basename($path);
+        $disk = Storage::disk('public');
+        if (! $disk->exists($stored)) {
+            $disk->put($stored, (string) file_get_contents($path));
+            $this->line('  تصویر شاخص کپی شد: '.basename($path));
+        }
+
+        return $stored;
     }
 }

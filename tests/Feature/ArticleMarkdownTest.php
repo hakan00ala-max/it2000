@@ -61,6 +61,38 @@ class ArticleMarkdownTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertSee('/blog/monitor-buying-guide', false);
     }
 
+    public function test_gta_article_imports_with_cover_image_and_link_to_the_monitor_guide(): void
+    {
+        Storage::fake('public');
+        $this->artisan('it2000:import-article', ['file' => [base_path('database/content/articles/gta-vi-guide-and-best-monitors.md')]])
+            ->expectsOutputToContain('اضافه شد')
+            ->expectsOutputToContain('تصویر شاخص کپی شد: gta-vi-cover-causeway-sunset.webp')
+            ->expectsOutputToContain('تصویر کپی شد: gta-vi-vice-city-night.webp')
+            ->doesntExpectOutputToContain('هنوز آپلود نشده')
+            ->assertSuccessful();
+
+        $a = Article::where('slug', 'gta-vi-guide-and-best-monitors')->firstOrFail();
+        $this->assertSame('articles/gta-vi-cover-causeway-sunset.webp', $a->cover_image);
+        $this->assertSame('میثم علاالدینی', $a->author_name);
+        $this->assertSame('GTA VI', $a->focus_keyword);
+
+        $this->get('/blog/gta-vi-guide-and-best-monitors')->assertOk()
+            ->assertSee('class="post-cover" src="'.Storage::disk('public')->url('articles/gta-vi-cover-causeway-sunset.webp'), false)
+            ->assertSee('property="og:image"', false)
+            ->assertSee('storage/articles/gta-vi-vice-city-night.webp', false)
+            ->assertSee('href="/blog/monitor-buying-guide"', false)
+            ->assertDontSee('href="/monitor-buying-guide"', false);
+
+        // a missing cover file only warns; the article is still imported
+        $dir = sys_get_temp_dir().'/art-'.uniqid();
+        mkdir($dir);
+        file_put_contents($dir.'/b.md', "---\ntitle: \"بدون کاور\"\nslug: \"no-cover\"\ncover: \"images/none.webp\"\n---\n\nمتن\n");
+        $this->artisan('it2000:import-article', ['file' => [$dir.'/b.md']])->expectsOutputToContain('none.webp')->assertSuccessful();
+        $this->assertNull(Article::where('slug', 'no-cover')->value('cover_image'));
+        @unlink($dir.'/b.md');
+        @rmdir($dir);
+    }
+
     public function test_a_missing_image_is_left_out_instead_of_shown_broken(): void
     {
         Storage::fake('public');
