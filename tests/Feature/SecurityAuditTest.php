@@ -219,7 +219,7 @@ class SecurityAuditTest extends TestCase
         $ship = ShippingMethod::create(['code' => 'post', 'title' => 'پست', 'is_active' => true]);
         $this->actingAs($c, 'web')->post('/cart/add/'.$p->id, ['qty' => 1]);
         $this->post('/checkout', ['address_id' => 'new', 'shipping_method_id' => $ship->id, 'receiver_name' => 'a', 'receiver_mobile' => '09121234567',
-            'province' => 'Tehran', 'city' => 'Tehran', 'address' => 'Street 1']);
+            'province' => 'تهران', 'city' => 'تهران', 'address' => 'Street 1']);
         $order = Order::firstOrFail();
         $this->assertSame(1, Payment::count());
 

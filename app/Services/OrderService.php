@@ -21,7 +21,7 @@ class OrderService
      * Creates a pending order from the current cart. Prices are re-read from the database inside the transaction.
      * Shipping is post-paid and never part of the totals. Stock is reduced only after verified payment.
      */
-    public function place(Customer $customer, array $addr, ShippingMethod $ship, ?string $note = null, ?string $couponCode = null): Order
+    public function place(Customer $customer, array $addr, ShippingMethod $ship, ?string $note = null, ?string $couponCode = null, array $client = []): Order
     {
         $cart = $this->cart->current();
         if (! $cart || $cart->items()->count() === 0) {
@@ -31,7 +31,7 @@ class OrderService
             throw new \RuntimeException('روش دریافت انتخاب‌شده فعال نیست.');
         }
 
-        return DB::transaction(function () use ($cart, $customer, $addr, $ship, $note, $couponCode) {
+        return DB::transaction(function () use ($cart, $customer, $addr, $ship, $note, $couponCode, $client) {
             $items = $cart->items()->get();
             $products = Product::whereIn('id', $items->pluck('product_id'))->lockForUpdate()->get()->keyBy('id');
 
@@ -88,7 +88,8 @@ class OrderService
                     'shipping_method_id' => $ship->id,
                     'ship_receiver_name' => $addr['receiver_name'], 'ship_receiver_mobile' => $addr['receiver_mobile'],
                     'ship_province' => $addr['province'], 'ship_city' => $addr['city'], 'ship_address' => $addr['address'],
-                    'ship_postal_code' => $addr['postal_code'] ?? null, 'customer_note' => $note,
+                    'ship_postal_code' => $addr['postal_code'] ?? null, 'ship_lat' => $addr['lat'] ?? null, 'ship_lng' => $addr['lng'] ?? null,
+                'customer_note' => $note, 'client_ip' => $client['ip'] ?? null, 'client_info' => $client['info'] ?? null,
                 ]);
                 OrderNote::create(['order_id' => $pending->id, 'note' => 'مشتری بعد از پرداخت ناموفق دوباره از سبد خرید اقدام کرد؛ همین سفارش دوباره استفاده شد.', 'created_at' => now()]);
 
@@ -104,7 +105,8 @@ class OrderService
                 'shipping_method_id' => $ship->id,
                 'ship_receiver_name' => $addr['receiver_name'], 'ship_receiver_mobile' => $addr['receiver_mobile'],
                 'ship_province' => $addr['province'], 'ship_city' => $addr['city'], 'ship_address' => $addr['address'],
-                'ship_postal_code' => $addr['postal_code'] ?? null, 'customer_note' => $note,
+                'ship_postal_code' => $addr['postal_code'] ?? null, 'ship_lat' => $addr['lat'] ?? null, 'ship_lng' => $addr['lng'] ?? null,
+                'customer_note' => $note, 'client_ip' => $client['ip'] ?? null, 'client_info' => $client['info'] ?? null,
             ]);
             $order->update(['order_number' => 'IT-'.(10000 + $order->id)]);
             $order->items()->createMany($rows);

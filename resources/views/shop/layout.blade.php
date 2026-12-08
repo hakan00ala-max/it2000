@@ -11,6 +11,7 @@
 <link rel="preload" href="{{ asset('fonts/vazirmatn/Vazirmatn-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}">
 <link rel="stylesheet" href="{{ asset_v('css/shop.css') }}">
+@stack('head')
 <meta name="theme-color" content="#0d2152">
 <script>document.documentElement.classList.add('js')</script>
 </head>

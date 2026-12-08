@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Controller;
+use App\Support\AddressForm;
 use App\Models\Order;
 use App\Services\Payment\PaymentService;
-use App\Support\Mobile;
 use Illuminate\Http\Request;
 
 class AccountController extends Controller
@@ -44,23 +44,15 @@ class AccountController extends Controller
 
     public function addresses()
     {
-        return view('account.addresses', ['addresses' => auth('web')->user()->addresses()->orderByDesc('is_default')->get()]);
+        $c = auth('web')->user();
+
+        return view('account.addresses', ['addresses' => $c->addresses()->orderByDesc('is_default')->get(), 'customer' => $c, 'regions' => AddressForm::json()]);
     }
 
     public function addressStore(Request $r)
     {
         $c = auth('web')->user();
-        $d = $r->validate([
-            'receiver_name' => 'required|string|max:100', 'receiver_mobile' => 'required|string|max:20',
-            'province' => 'required|string|max:60', 'city' => 'required|string|max:60',
-            'address' => 'required|string|max:500', 'postal_code' => 'nullable|string|max:12',
-        ], [], ['receiver_name' => 'نام گیرنده', 'receiver_mobile' => 'موبایل گیرنده', 'province' => 'استان', 'city' => 'شهر', 'address' => 'آدرس']);
-        $mobile = Mobile::normalize($d['receiver_mobile']);
-        if (! $mobile) {
-            return back()->withErrors(['receiver_mobile' => 'موبایل معتبر نیست.'])->withInput();
-        }
-        $d['receiver_mobile'] = $mobile;
-        $d['postal_code'] = $d['postal_code'] ? Mobile::digits($d['postal_code']) : null;
+        $d = AddressForm::validate($r);
         $c->addresses()->create($d + ['is_default' => $c->addresses()->count() === 0]);
 
         return back()->with('status', 'آدرس ذخیره شد.');

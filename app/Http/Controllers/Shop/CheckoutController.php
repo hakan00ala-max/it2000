@@ -9,7 +9,8 @@ use App\Services\CartService;
 use App\Services\DiscountService;
 use App\Services\OrderService;
 use App\Services\Payment\PaymentService;
-use App\Support\Mobile;
+use App\Support\AddressForm;
+use App\Support\ClientInfo;
 use Illuminate\Http\Request;
 
 class CheckoutController extends Controller
@@ -31,6 +32,7 @@ class CheckoutController extends Controller
             'addresses' => $customer->addresses()->orderByDesc('is_default')->get(),
             'methods' => ShippingMethod::where('is_active', true)->orderBy('sort_order')->get(),
             'customer' => $customer,
+            'regions' => AddressForm::json(),
         ]);
     }
 
@@ -46,23 +48,14 @@ class CheckoutController extends Controller
         if ($r->filled('address_id') && $r->input('address_id') !== 'new') {
             $address = Address::where('customer_id', $customer->id)->findOrFail($r->input('address_id'));
         } else {
-            $d = $r->validate([
-                'receiver_name' => 'required|string|max:100', 'receiver_mobile' => 'required|string|max:20',
-                'province' => 'required|string|max:60', 'city' => 'required|string|max:60',
-                'address' => 'required|string|max:500', 'postal_code' => 'nullable|string|max:12',
-            ], [], ['receiver_name' => 'نام گیرنده', 'receiver_mobile' => 'موبایل گیرنده', 'province' => 'استان', 'city' => 'شهر', 'address' => 'آدرس', 'postal_code' => 'کد پستی']);
-            $mobile = Mobile::normalize($d['receiver_mobile']);
-            if (! $mobile) {
-                return back()->withErrors(['receiver_mobile' => 'موبایل گیرنده معتبر نیست.'])->withInput();
-            }
-            $d['receiver_mobile'] = $mobile;
-            $d['postal_code'] = ! empty($d['postal_code']) ? Mobile::digits($d['postal_code']) : null;
+            $d = AddressForm::validate($r);
             $address = $customer->addresses()->create($d + ['is_default' => $customer->addresses()->count() === 0]);
         }
 
         try {
-            $order = $this->orders->place($customer, $address->only(['receiver_name', 'receiver_mobile', 'province', 'city', 'address', 'postal_code']),
-                ShippingMethod::findOrFail($r->input('shipping_method_id')), $r->input('customer_note'), $this->discounts->sessionCode());
+            $order = $this->orders->place($customer, $address->only(['receiver_name', 'receiver_mobile', 'province', 'city', 'address', 'postal_code', 'lat', 'lng']),
+                ShippingMethod::findOrFail($r->input('shipping_method_id')), $r->input('customer_note'), $this->discounts->sessionCode(),
+                ['ip' => $r->ip(), 'info' => ClientInfo::capture($r)]);
             $this->discounts->forget();
         } catch (\RuntimeException $e) {
             return redirect()->route('cart')->with('error', $e->getMessage());

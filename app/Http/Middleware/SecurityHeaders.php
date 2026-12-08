@@ -20,7 +20,7 @@ class SecurityHeaders
         $h->set('X-Frame-Options', 'SAMEORIGIN', false);
         $h->set('X-Content-Type-Options', 'nosniff', false);
         $h->set('Referrer-Policy', 'strict-origin-when-cross-origin', false);
-        $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()', false);
+        $h->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)', false);
         // Baseline CSP that the current templates (inline styles/scripts) do not break:
         // no plugins, no <base> hijacking, no framing by other sites.
         $h->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'", false);

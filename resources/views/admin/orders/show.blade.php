@@ -10,10 +10,42 @@
 <dt>حساب مشتری</dt><dd><a href="{{ route('admin.customers.show', $o->customer_id) }}"><span class="ltr">{{ fa($o->customer?->mobile) }}</span></a></dd>
 <dt>روش دریافت</dt><dd>{{ $o->shippingMethod?->title }} (پس‌کرایه)</dd>
 <dt>تاریخ ثبت</dt><dd>{{ jd($o->created_at) }} @if ($o->paid_at)· پرداخت: {{ jd($o->paid_at) }}@endif</dd></dl>
-@if ($o->customer_note)<div class="note-box">توضیح مشتری: {{ $o->customer_note }}</div>@endif</div>
+@if ($o->customer_note)<div class="note-box">توضیح مشتری: {{ $o->customer_note }}</div>@endif
+@if ($o->ship_lat && $o->ship_lng)
+<div class="order-map"><h3>موقعیت روی نقشه</h3>
+<div id="order-map" class="order-map-canvas" data-lat="{{ $o->ship_lat }}" data-lng="{{ $o->ship_lng }}" aria-label="موقعیت تحویل روی نقشه"></div>
+<p class="map-links">باز کردن در: @foreach (\App\Support\AddressForm::mapLinks((float) $o->ship_lat, (float) $o->ship_lng) as $label => $url)<a href="{{ $url }}" target="_blank" rel="noopener">{{ $label }}</a>@if (! $loop->last) · @endif @endforeach</p>
+<small class="ltr muted">{{ $o->ship_lat }}, {{ $o->ship_lng }}</small></div>
+<link rel="stylesheet" href="{{ asset_v('vendor/leaflet/leaflet.css') }}"><script src="{{ asset_v('vendor/leaflet/leaflet.js') }}"></script>
+<script>(function () { var el = document.getElementById('order-map'); if (!el || typeof L === 'undefined') return; var ll = [+el.dataset.lat, +el.dataset.lng];
+var m = L.map(el, { scrollWheelZoom: false }).setView(ll, 16); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m); L.marker(ll).addTo(m); })();</script>
+@else
+<p class="muted map-none">مشتری موقعیت روی نقشه انتخاب نکرده است.</p>
+@endif</div>
 <div class="card"><h2>@include('admin._icon', ['i' => 'card'])پرداخت</h2>
 @forelse ($o->payments as $p)<div class="list-row"><span>{{ $p->gateway?->title }} — {{ toman($p->amount_toman) }} </span><span><span class="b {{ $p->status === 'success' ? 'b-ok' : ($p->status === 'failed' ? 'b-bad' : 'b-gray') }}">{{ ['initiated' => 'شروع‌شده', 'success' => 'موفق', 'failed' => 'ناموفق'][$p->status] }}</span> @if ($p->ref_id)<small class="ltr">ref: {{ $p->ref_id }}</small>@endif</span></div>@empty<div class="empty sm"><div class="ei">@include('admin._icon', ['i' => 'card', 'px' => 24])</div><p>هنوز تلاشی برای پرداخت ثبت نشده است.</p></div>@endforelse
 </div></div>
+@php $ci = $o->client_info ?? []; @endphp
+<div class="card client-info"><h2>@include('admin._icon', ['i' => 'activity'])دستگاه مشتری هنگام ثبت سفارش</h2>
+@if ($o->client_ip || $ci)
+<dl class="kv">
+<dt>نوع دستگاه</dt><dd>{{ \App\Support\UserAgent::deviceLabel($ci['device'] ?? null) }}@if (! empty($ci['model'])) · <span class="ltr">{{ $ci['model'] }}</span>@endif @if (! empty($ci['touch']))<small class="muted">(صفحه لمسی)</small>@endif</dd>
+<dt>سیستم‌عامل</dt><dd class="ltr-cell"><span class="ltr">{{ $ci['os'] ?? 'نامشخص' }}</span></dd>
+<dt>مرورگر</dt><dd><span class="ltr">{{ $ci['browser'] ?? 'نامشخص' }}</span></dd>
+<dt>آی‌پی</dt><dd>@if ($o->client_ip)<span class="ltr">{{ $o->client_ip }}</span> <a href="https://ipinfo.io/{{ urlencode($o->client_ip) }}" target="_blank" rel="noopener noreferrer"><small>(موقعیت تقریبی آی‌پی)</small></a>@else نامشخص @endif</dd>
+@isset($ci['screen'])<dt>اندازه صفحه</dt><dd><span class="ltr">{{ $ci['screen'] }}</span></dd>@endisset
+@isset($ci['language'])<dt>زبان مرورگر</dt><dd><span class="ltr">{{ $ci['language'] }}</span></dd>@endisset
+@isset($ci['timezone'])<dt>منطقه زمانی</dt><dd><span class="ltr">{{ $ci['timezone'] }}</span></dd>@endisset
+<dt>از کجا آمده</dt><dd>@if (! empty($ci['referrer']))<span class="ltr break">{{ $ci['referrer'] }}</span>@else ورود مستقیم یا نامشخص @endif</dd>
+@isset($ci['landing'])<dt>اولین صفحه</dt><dd><span class="ltr break">{{ urldecode($ci['landing']) }}</span>@isset($ci['first_seen']) <small class="muted">({{ jd(\Illuminate\Support\Carbon::parse($ci['first_seen'])->setTimezone(config('app.timezone'))) }})</small>@endisset</dd>@endisset
+@isset($ci['page_views'])<dt>صفحه‌های دیده‌شده</dt><dd>{{ fa($ci['page_views']) }} صفحه در ۳۰ روز اخیر</dd>@endisset
+</dl>
+@isset($ci['user_agent'])<details class="ua"><summary>مشخصات کامل مرورگر (User-Agent)</summary><code class="ltr">{{ $ci['user_agent'] }}</code></details>@endisset
+<p class="muted small-note">این اطلاعات فقط برای کارکنان در پنل مدیریت دیده می‌شود.</p>
+@else
+<p class="muted">این سفارش قبل از فعال شدن ثبت اطلاعات دستگاه ثبت شده است.</p>
+@endif
+</div>
 <div class="card"><h2>@include('admin._icon', ['i' => 'box'])اقلام سفارش</h2><div class="tw"><table><tr><th>کالا</th><th>قیمت واحد</th><th>تعداد</th><th>جمع</th></tr>
 @foreach ($o->items as $i)<tr><td>{{ $i->product_name }}</td><td>{{ toman($i->unit_sale_price ?? $i->unit_price) }}</td><td>{{ fa($i->quantity) }}</td><td>{{ toman($i->line_total) }}</td></tr>@endforeach
 @if ($o->coupon_amount)<tr><td colspan="3">کد تخفیف <span class="ltr">{{ $o->discount_code }}</span></td><td>−{{ toman($o->coupon_amount) }}</td></tr>@endif
