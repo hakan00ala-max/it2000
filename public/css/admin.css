@@ -495,3 +495,9 @@ a.stat:hover .go { opacity: 1; }
 .order-map-canvas{height:260px;border-radius:10px;border:1px solid var(--color-border);direction:ltr;z-index:0}
 .order-map .map-links{margin:8px 0 2px;font-size:13px}
 .map-none{margin-top:12px;font-size:13px}
+
+/* order page: customer device box */
+.client-info .break{word-break:break-all}
+.client-info details.ua{margin-top:10px;font-size:12px}
+.client-info details.ua code{display:block;margin-top:6px;padding:8px;background:var(--c-gray-50,#f6f7f9);border-radius:8px;word-break:break-all;white-space:normal}
+.client-info .small-note{font-size:12px;margin-top:10px}

@@ -4,6 +4,9 @@
 <main class="wrap">
 <h1 class="h1">تکمیل سفارش</h1>
 <form method="POST" action="{{ route('checkout.store') }}" class="split">@csrf
+{{-- device details for the order (admin-only), filled by js/checkout-client.js --}}
+<input type="hidden" name="client_screen" data-client="screen"><input type="hidden" name="client_tz" data-client="tz"><input type="hidden" name="client_touch" data-client="touch">
+<input type="hidden" name="ch_platform" data-client="platform"><input type="hidden" name="ch_platform_version" data-client="platformVersion"><input type="hidden" name="ch_model" data-client="model">
 <section class="stack">
 <div class="card"><h2 class="h2" style="margin-bottom:12px">آدرس تحویل</h2>
 @foreach ($addresses as $a)
@@ -34,4 +37,5 @@
 <form id="coupon-apply" method="POST" action="{{ route('cart.coupon') }}">@csrf</form>
 <form id="coupon-remove" method="POST" action="{{ route('cart.coupon.remove') }}">@csrf</form>
 </main>
+@push('scripts')<script src="{{ asset_v('js/checkout-client.js') }}"></script>@endpush
 @endsection

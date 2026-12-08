@@ -16,6 +16,7 @@ class TrackPageView
             $ua = (string) $r->userAgent();
             if ($r->isMethod('GET') && $response->getStatusCode() === 200 && ! $r->expectsJson()
                 && ! preg_match('/bot|crawl|spider|slurp|curl|wget|facebookexternalhit/i', $ua)) {
+                \App\Support\ClientInfo::rememberFirstTouch($r);
                 $token = $r->cookie('vt') ?: Str::random(32);
                 $ref = parse_url((string) $r->headers->get('referer'), PHP_URL_HOST);
                 PageView::create([

@@ -10,6 +10,7 @@ use App\Services\DiscountService;
 use App\Services\OrderService;
 use App\Services\Payment\PaymentService;
 use App\Support\AddressForm;
+use App\Support\ClientInfo;
 use Illuminate\Http\Request;
 
 class CheckoutController extends Controller
@@ -53,7 +54,8 @@ class CheckoutController extends Controller
 
         try {
             $order = $this->orders->place($customer, $address->only(['receiver_name', 'receiver_mobile', 'province', 'city', 'address', 'postal_code', 'lat', 'lng']),
-                ShippingMethod::findOrFail($r->input('shipping_method_id')), $r->input('customer_note'), $this->discounts->sessionCode());
+                ShippingMethod::findOrFail($r->input('shipping_method_id')), $r->input('customer_note'), $this->discounts->sessionCode(),
+                ['ip' => $r->ip(), 'info' => ClientInfo::capture($r)]);
             $this->discounts->forget();
         } catch (\RuntimeException $e) {
             return redirect()->route('cart')->with('error', $e->getMessage());
