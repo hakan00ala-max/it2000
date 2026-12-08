@@ -102,7 +102,10 @@
 </div>
 @if ($navCategories->count())<nav class="ftr-col" aria-labelledby="ftr-cats"><h2 id="ftr-cats">دسته‌بندی‌ها</h2><ul class="two">@foreach ($navCategories->take(8) as $c)<li><a href="{{ route('category.show', $c->slug) }}">{{ $c->name }}</a></li>@endforeach</ul></nav>@endif
 @if ($footerLinks->count())<nav class="ftr-col" aria-labelledby="ftr-links"><h2 id="ftr-links">دسترسی سریع</h2><ul class="{{ $footerLinks->count() > 4 ? 'two' : '' }}">@foreach ($footerLinks as $m)<li><a href="{{ safe_url($m->url) }}">{{ $m->title }}</a></li>@endforeach</ul></nav>@endif
-@if ($footerLicenses->count())<div class="ftr-col"><h2>مجوزها</h2><div class="lic">@foreach ($footerLicenses as $l)<a href="{{ route('licenses') }}">{{ $l->title }}</a>@endforeach</div></div>@endif
+@php($enamad = \App\Support\Enamad::current())
+@if ($footerLicenses->count() || $enamad)<div class="ftr-col"><h2>مجوزها</h2>@if ($footerLicenses->count())<div class="lic">@foreach ($footerLicenses as $l)<a href="{{ route('licenses') }}">{{ $l->title }}</a>@endforeach</div>@endif
+@if ($enamad)<div class="ftr-seals"><a class="ftr-seal" referrerpolicy="origin" target="_blank" rel="noopener" href="{{ \App\Support\Enamad::verifyUrl($enamad['id'], $enamad['code']) }}" title="نماد اعتماد الکترونیکی"><img referrerpolicy="origin" src="{{ \App\Support\Enamad::logoUrl($enamad['id'], $enamad['code']) }}" alt="نماد اعتماد الکترونیکی (اینماد)" code="{{ $enamad['code'] }}" width="88" height="96" loading="lazy" decoding="async"></a></div>@endif
+</div>@endif
 </div>
 <div class="ftr-bottom"><div class="wrap"><span class="ftr-credit" dir="ltr">Power by <a href="https://wa.me/@meisam20" target="_blank" rel="noopener">Meisam.A</a></span></div></div>
 </footer>
