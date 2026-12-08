@@ -11,6 +11,7 @@ use App\Models\StockMovement;
 use App\Services\Notifier;
 use App\Services\OrderService;
 use App\Support\Audit;
+use App\Support\IpLookup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -45,8 +46,14 @@ class OrderController extends AdminBase
     public function show(int $id)
     {
         $o = Order::with(['items', 'customer', 'payments.gateway', 'histories', 'notes', 'shipment', 'refunds', 'shippingMethod'])->findOrFail($id);
+        try {
+            $geo = IpLookup::forOrder($o);
+        } catch (\Throwable $e) {
+            report($e);
+            $geo = null;
+        }
 
-        return view('admin.orders.show', ['o' => $o]);
+        return view('admin.orders.show', ['o' => $o, 'geo' => $geo]);
     }
 
     public function status(Request $r, int $id, OrderService $svc)

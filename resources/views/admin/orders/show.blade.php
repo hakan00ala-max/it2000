@@ -32,7 +32,15 @@ var m = L.map(el, { scrollWheelZoom: false }).setView(ll, 16); L.tileLayer('http
 <dt>نوع دستگاه</dt><dd>{{ \App\Support\UserAgent::deviceLabel($ci['device'] ?? null) }}@if (! empty($ci['model'])) · <span class="ltr">{{ $ci['model'] }}</span>@endif @if (! empty($ci['touch']))<small class="muted">(صفحه لمسی)</small>@endif</dd>
 <dt>سیستم‌عامل</dt><dd class="ltr-cell"><span class="ltr">{{ $ci['os'] ?? 'نامشخص' }}</span></dd>
 <dt>مرورگر</dt><dd><span class="ltr">{{ $ci['browser'] ?? 'نامشخص' }}</span></dd>
-<dt>آی‌پی</dt><dd>@if ($o->client_ip)<span class="ltr">{{ $o->client_ip }}</span> <a href="https://ipinfo.io/{{ urlencode($o->client_ip) }}" target="_blank" rel="noopener noreferrer"><small>(موقعیت تقریبی آی‌پی)</small></a>@else نامشخص @endif</dd>
+<dt>آی‌پی</dt><dd>@if ($o->client_ip)<span class="ltr">{{ $o->client_ip }}</span> <a href="https://ipinfo.io/{{ urlencode($o->client_ip) }}" target="_blank" rel="noopener noreferrer"><small>(جزئیات بیشتر)</small></a>@else نامشخص @endif</dd>
+@if ($o->client_ip)
+<dt>موقعیت تقریبی آی‌پی</dt><dd class="ip-geo">@if ($geo)
+{{ collect([$geo['country_fa'] ?? $geo['country'] ?? null, $geo['region_fa'] ?? $geo['region'] ?? null, $geo['city_fa'] ?? $geo['city'] ?? null])->filter()->unique()->implode('، ') }}
+@if (($geo['country_code'] ?? null) !== 'IR')<br><small class="warn-note">آی‌پی خارج از ایران است؛ احتمالاً مشتری با فیلترشکن (VPN) یا پروکسی وصل بوده و موقعیت واقعی او نیست.</small>@endif
+@elseif (! \App\Support\IpLookup::isPublic($o->client_ip))<span class="muted">آی‌پی داخلی یا خصوصی است (موقعیت ندارد)</span>
+@else<span class="muted">نامشخص؛ سرویس استعلام آی‌پی در دسترس نبود. کمی بعد دوباره صفحه را باز کنید.</span>@endif</dd>
+@if ($geo)<dt>اینترنت (ISP)</dt><dd>@if (! empty($geo['isp_fa'])){{ $geo['isp_fa'] }} @endif @if (! empty($geo['isp']))<small class="ltr muted">{{ $geo['isp'] }}@if (! empty($geo['asn'])) · {{ $geo['asn'] }}@endif</small>@elseif (empty($geo['isp_fa'])) نامشخص @endif</dd>@endif
+@endif
 @isset($ci['screen'])<dt>اندازه صفحه</dt><dd><span class="ltr">{{ $ci['screen'] }}</span></dd>@endisset
 @isset($ci['language'])<dt>زبان مرورگر</dt><dd><span class="ltr">{{ $ci['language'] }}</span></dd>@endisset
 @isset($ci['timezone'])<dt>منطقه زمانی</dt><dd><span class="ltr">{{ $ci['timezone'] }}</span></dd>@endisset
@@ -41,7 +49,7 @@ var m = L.map(el, { scrollWheelZoom: false }).setView(ll, 16); L.tileLayer('http
 @isset($ci['page_views'])<dt>صفحه‌های دیده‌شده</dt><dd>{{ fa($ci['page_views']) }} صفحه در ۳۰ روز اخیر</dd>@endisset
 </dl>
 @isset($ci['user_agent'])<details class="ua"><summary>مشخصات کامل مرورگر (User-Agent)</summary><code class="ltr">{{ $ci['user_agent'] }}</code></details>@endisset
-<p class="muted small-note">این اطلاعات فقط برای کارکنان در پنل مدیریت دیده می‌شود.</p>
+<p class="muted small-note">این اطلاعات فقط برای کارکنان در پنل مدیریت دیده می‌شود.@if ($geo) موقعیت و اینترنت از روی آی‌پی و تقریبی است (منبع: <span class="ltr">{{ ['ipwhois' => 'ipwho.is', 'ipapi' => 'ip-api.com'][$geo['source'] ?? ''] ?? ($geo['source'] ?? '') }}</span>).@endif</p>
 @else
 <p class="muted">این سفارش قبل از فعال شدن ثبت اطلاعات دستگاه ثبت شده است.</p>
 @endif
