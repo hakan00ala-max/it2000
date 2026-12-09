@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // suspended / deleted customers lose their session at once
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureCustomerActive::class);
+        // view-only rule while an admin is signed in as someone else, then the "we are updating" page
+        $middleware->appendToGroup('web', \App\Http\Middleware\GuardImpersonation::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\CheckMaintenance::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

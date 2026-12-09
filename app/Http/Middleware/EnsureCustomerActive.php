@@ -16,6 +16,12 @@ class EnsureCustomerActive
     {
         $c = Auth::guard('web')->user();
         if ($c && ($c->status === 'suspended' || (method_exists($c, 'trashed') && $c->trashed()))) {
+            if (\App\Support\Impersonation::customerSession()) {
+                // an admin viewing as this customer: end only that view, keep the admin's panel session
+                \App\Support\Impersonation::stopCustomer($request);
+
+                return redirect()->route('staff.dashboard')->with('error', 'این مشتری مسدود شد؛ نمایش به‌جای او تمام شد.');
+            }
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

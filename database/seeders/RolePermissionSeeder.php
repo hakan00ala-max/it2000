@@ -36,6 +36,8 @@ class RolePermissionSeeder extends Seeder
             'staff.manage' => 'کارمندان و دسترسی‌ها',
             'settings.manage' => 'تنظیمات فروشگاه (لوگو، ارسال، پیامک، تلگرام)',
             'backup.manage' => 'بکاپ و امنیت',
+            'site.maintenance' => 'بستن موقت سایت برای به‌روزرسانی',
+            'staff.impersonate' => 'ورود به‌جای کارمند یا مشتری (فقط مشاهده)',
         ];
         foreach ($permissions as $code => $title) {
             Permission::updateOrCreate(['code' => $code], ['title' => $title]);
