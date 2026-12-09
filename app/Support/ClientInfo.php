@@ -48,7 +48,7 @@ class ClientInfo
             'referrer' => isset($first['ref']) ? mb_substr((string) $first['ref'], 0, 250) : null,
             'landing' => isset($first['landing']) ? mb_substr((string) $first['landing'], 0, 250) : null,
             'first_seen' => $first['at'] ?? null,
-            'page_views' => $vt ? PageView::where('visitor_token', $vt)->where('created_at', '>=', now()->subDays(30))->count() ?: null : null,
+            'page_views' => $vt ? PageView::human()->where('visitor_token', $vt)->where('created_at', '>=', now()->subDays(30))->count() ?: null : null,
         ], fn ($v) => $v !== null && $v !== '');
     }
 

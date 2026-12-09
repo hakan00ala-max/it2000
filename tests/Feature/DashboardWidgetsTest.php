@@ -126,7 +126,7 @@ class DashboardWidgetsTest extends TestCase
             ['order_id' => $b->id, 'product_id' => $mon->id, 'product_name' => 'مانیتور ۲۴', 'unit_price' => 1_000_000, 'quantity' => 1, 'line_total' => 1_000_000],
         ]);
         foreach (['v1', 'v2', 'v3', 'v4', 'v1'] as $v) {
-            PageView::create(['path' => '/', 'visitor_token' => $v, 'created_at' => now()->subMinutes(30)]);
+            PageView::create(['confirmed' => true, 'path' => '/', 'visitor_token' => $v, 'created_at' => now()->subMinutes(30)]);
         }
         $cart = Cart::create(['session_token' => 's1', 'customer_id' => $new->id, 'status' => 'active', 'last_activity_at' => now()->subHours(2)]);
         DB::table('cart_items')->insert(['cart_id' => $cart->id, 'product_id' => $mon->id, 'quantity' => 2]);

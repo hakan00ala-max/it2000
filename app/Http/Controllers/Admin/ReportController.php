@@ -30,8 +30,8 @@ class ReportController extends AdminBase
         }
         $top = DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')->where('orders.payment_status', 'paid')->where('orders.paid_at', '>=', $from)
             ->selectRaw('order_items.product_name n, SUM(order_items.quantity) q, SUM(order_items.line_total) s')->groupBy('order_items.product_name')->orderByDesc('q')->limit(10)->get();
-        $views = PageView::where('created_at', '>=', $from)->selectRaw('DATE(created_at) d, COUNT(*) v, COUNT(DISTINCT visitor_token) u')->groupBy('d')->orderBy('d')->get();
-        $sources = PageView::where('created_at', '>=', $from)->whereNotNull('referrer_source')->selectRaw('referrer_source r, COUNT(*) c')->groupBy('r')->orderByDesc('c')->limit(8)->get();
+        $views = PageView::human()->where('created_at', '>=', $from)->selectRaw('DATE(created_at) d, COUNT(*) v, COUNT(DISTINCT visitor_token) u')->groupBy('d')->orderBy('d')->get();
+        $sources = PageView::human()->where('created_at', '>=', $from)->whereNotNull('referrer_source')->selectRaw('referrer_source r, COUNT(*) c')->groupBy('r')->orderByDesc('c')->limit(8)->get();
         $clicks = ClickEvent::where('created_at', '>=', $from)->selectRaw('event, COUNT(*) c')->groupBy('event')->get();
 
         return view('admin.reports', [

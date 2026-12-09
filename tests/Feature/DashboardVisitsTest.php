@@ -44,6 +44,37 @@ class DashboardVisitsTest extends TestCase
         $this->assertSame(1, PageView::count());
     }
 
+    public function test_a_view_counts_only_after_the_browser_confirms_it(): void
+    {
+        $page = $this->withHeaders(['User-Agent' => self::UA])->get('/')->assertOk();
+        preg_match('/<meta name="pv" content="([A-Za-z0-9]{20})">/', $page->getContent(), $m);
+        $this->assertNotEmpty($m, 'the page carries its one-time code');
+        $pv = PageView::firstOrFail();
+        $this->assertFalse($pv->confirmed);
+        $this->assertSame(0, PageView::human()->count());
+
+        // a request without the visitor cookie (a script replaying the code) does nothing
+        $this->post(route('track.view'), ['t' => $m[1]])->assertNoContent();
+        $this->assertFalse($pv->fresh()->confirmed);
+
+        $this->withCookie('vt', $pv->visitor_token)->post(route('track.view'), ['t' => $m[1]])->assertNoContent();
+        $this->assertTrue($pv->fresh()->confirmed);
+        $this->assertSame(1, PageView::human()->count());
+    }
+
+    public function test_unconfirmed_views_are_not_in_the_dashboard(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+        $admin = StaffUser::create(['name' => 'مدیر', 'mobile' => '09120000001', 'password' => 'Str0ng-Passw0rd-x',
+            'role_id' => Role::where('code', 'admin')->value('id'), 'status' => 'active', 'must_change_password' => false, 'two_factor_confirmed_at' => now()]);
+        PageView::create(['path' => '/search', 'visitor_token' => 'bot1', 'created_at' => now()->subHour()]);
+        PageView::create(['path' => '/search', 'visitor_token' => 'bot2', 'created_at' => now()->subHour()]);
+        PageView::create(['confirmed' => true, 'path' => '/', 'visitor_token' => 'p1', 'created_at' => now()->subHour()]);
+        $v = $this->actingAsStaff($admin)->get(route('staff.dashboard'))->assertOk()->viewData('visits');
+        $this->assertSame(1, $v['views']);
+        $this->assertSame(1, $v['visitors']);
+    }
+
     public function test_ipv6_is_masked(): void
     {
         $this->assertSame('2a01:5ec0:1234::', TrackPageView::maskIp('2a01:5ec0:1234:5678:9abc:def0:1:2'));
@@ -61,10 +92,10 @@ class DashboardVisitsTest extends TestCase
         Product::create(['name' => 'مانیتور ۲۴ اینچ', 'slug' => 'm24', 'category_id' => $cat->id, 'price' => 1, 'stock_quantity' => 1, 'status' => 'active']);
         $views = [['v1', '/', 120], ['v1', '/product/m24', 118], ['v2', '/product/m24', 60], ['v3', '/', 3], ['v1', '/', 2]];
         foreach ($views as [$t, $path, $min]) {
-            PageView::create(['path' => $path, 'visitor_token' => $t, 'device_type' => $t === 'v3' ? 'desktop' : 'mobile', 'created_at' => now()->subMinutes($min)]);
+            PageView::create(['confirmed' => true, 'path' => $path, 'visitor_token' => $t, 'device_type' => $t === 'v3' ? 'desktop' : 'mobile', 'created_at' => now()->subMinutes($min)]);
         }
         // yesterday, for the comparison
-        PageView::create(['path' => '/', 'visitor_token' => 'old', 'created_at' => now()->subDay()]);
+        PageView::create(['confirmed' => true, 'path' => '/', 'visitor_token' => 'old', 'created_at' => now()->subDay()]);
 
         $res = $this->actingAsStaff($admin)->get(route('staff.dashboard'))->assertOk();
         $v = $res->viewData('visits');

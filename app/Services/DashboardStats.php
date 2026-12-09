@@ -99,7 +99,7 @@ class DashboardStats
     /**
      * Site visits in the range: page views, unique visitors (one browser = one visitor, by first-party cookie),
      * a trend on the same buckets as the sales chart, most-viewed pages and the mobile/desktop split.
-     * Bots, staff browsing the shop and link previews are never recorded (see TrackPageView).
+     * Only views confirmed by a real browser count; bots, staff browsing the shop and link previews never do (see TrackPageView).
      */
     private function visits(int $visitors, int $prevVisitors): array
     {
@@ -110,7 +110,7 @@ class DashboardStats
         $views = 0;
         $pages = [];
         $dev = ['mobile' => [], 'desktop' => []];
-        $q = PageView::query()->toBase()->whereBetween('created_at', [$r->start, $r->end])->select(['id', 'created_at', 'visitor_token', 'path', 'device_type']);
+        $q = PageView::query()->human()->toBase()->whereBetween('created_at', [$r->start, $r->end])->select(['id', 'created_at', 'visitor_token', 'path', 'device_type']);
         foreach ($q->lazyById(2000) as $v) {
             $views++;
             $key = $this->trendKey(\Illuminate\Support\Carbon::parse($v->created_at, 'UTC')->setTimezone($tz));
@@ -130,9 +130,9 @@ class DashboardStats
         return [
             'views' => $views,
             'visitors' => $visitors,
-            'prevViews' => PageView::whereBetween('created_at', [$r->previous()->start, $r->previous()->end])->count(),
+            'prevViews' => PageView::human()->whereBetween('created_at', [$r->previous()->start, $r->previous()->end])->count(),
             'prevVisitors' => $prevVisitors,
-            'online' => PageView::where('created_at', '>=', now()->subMinutes(5))->distinct()->count('visitor_token'),
+            'online' => PageView::human()->where('created_at', '>=', now()->subMinutes(5))->distinct()->count('visitor_token'),
             'trend' => array_values($trend),
             'pages' => $this->pageLabels(array_slice($pages, 0, 6, true)),
             'mobile' => count($dev['mobile']),
@@ -172,7 +172,7 @@ class DashboardStats
 
     private function visitors(DashboardRange $r): int
     {
-        return (int) PageView::whereBetween('created_at', [$r->start, $r->end])->distinct()->count('visitor_token');
+        return (int) PageView::human()->whereBetween('created_at', [$r->start, $r->end])->distinct()->count('visitor_token');
     }
 
     /** hour for one day, day up to 62 days, Jalali month beyond that */

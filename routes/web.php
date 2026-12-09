@@ -9,6 +9,7 @@ require __DIR__.'/admin.php';
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots']);
+Route::post('/track/view', [TrackController::class, 'view'])->middleware('throttle:120,1')->name('track.view');
 Route::post('/track/click', [TrackController::class, 'click'])->middleware('throttle:60,1');
 
 // payment bank return (CSRF-exempt in bootstrap/app.php)

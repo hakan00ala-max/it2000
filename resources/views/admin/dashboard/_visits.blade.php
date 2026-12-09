@@ -18,7 +18,7 @@
 @if ($visits['views'])
 <div class="dash-two v-two">
 <div>
-<div class="v-legend"><span><i class="dot bg-c7"></i>بازدید صفحه</span><span><i class="dot bg-c1"></i>بازدیدکننده یکتا</span></div>
+<div class="v-legend"><span><i class="dot bg-c7"></i>بازدید صفحه</span><span><i class="dot bg-c1"></i>بازدیدکننده یکتا</span>@if ($trendUnit === 'hour')<span class="muted">محور پایین: ساعت شبانه‌روز به وقت تهران (۰ = نیمه‌شب)</span>@endif</div>
 <div class="trend v-trend" role="img" aria-label="روند بازدید">
 <div class="trend-max">{{ fa(number_format($vTop)) }}</div>
 <div class="trend-bars">@foreach ($visits['trend'] as $i => $t)<div class="tb" tabindex="0" data-tip="{{ $t['tip'] }} · {{ fa($t['u']) }} بازدیدکننده · {{ fa($t['v']) }} بازدید"><i class="vv" style="height:{{ $t['v'] ? max(2, round($t['v'] * 100 / $vTop)) : 0 }}%"></i><i class="vu" style="height:{{ $t['u'] ? max(2, round($t['u'] * 100 / $vTop)) : 0 }}%"></i><small>{{ $i % $vStep === 0 ? $t['label'] : '' }}</small></div>@endforeach</div>
@@ -29,6 +29,6 @@
 @foreach ($visits['pages'] as $i => $p)<div class="rank-row"><span class="rank">{{ fa($i + 1) }}</span><a class="pn" href="{{ url($p['path']) }}" target="_blank" rel="noopener" title="{{ $p['path'] }}">{{ $p['label'] }}</a><div class="bar"><i class="bg-c7" style="width:{{ round($p['n'] * 100 / $vPageMax) }}%"></i></div><b class="nowrap">{{ fa(number_format($p['n'])) }}</b></div>@endforeach
 </div>
 </div>
-<p class="hint sm">هر مرورگر یک «بازدیدکننده یکتا» حساب می‌شود. ربات‌ها و موتورهای جستجو، پیش‌نمایش لینک در پیام‌رسان‌ها و بازدید خود شما و همکاران (وقتی وارد پنل هستید) شمرده نمی‌شوند. آی‌پی کامل بازدیدکننده‌ها ذخیره نمی‌شود.</p>
+<p class="hint sm">هر مرورگر یک «بازدیدکننده یکتا» حساب می‌شود. یک بازدید فقط وقتی شمرده می‌شود که صفحه واقعاً در مرورگر باز و دیده شود؛ ربات‌ها، اسکنرها، موتورهای جستجو، پیش‌نمایش لینک در پیام‌رسان‌ها و بازدید خود شما و همکاران (وقتی وارد پنل هستید) شمرده نمی‌شوند. آی‌پی کامل بازدیدکننده‌ها ذخیره نمی‌شود.</p>
 @else{!! $empty('eye', 'در این بازه بازدیدی ثبت نشده') !!}@endif
 </div>

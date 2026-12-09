@@ -51,6 +51,7 @@ class OrderClientInfoTest extends TestCase
         // first visit comes from a Google search with a campaign tag
         $this->get('/?utm_source=instagram&utm_campaign=yalda', ['Referer' => 'https://www.google.com/search?q=it2000'])->assertOk();
         $this->get('/');
+        \App\Models\PageView::query()->update(['confirmed' => true]); // the browser script confirmed both views
         $this->post(route('cart.add', $p->id), ['qty' => 1]);
         $this->post(route('checkout.store'), $extra + [
             'address_id' => 'new', 'shipping_method_id' => $ship->id,

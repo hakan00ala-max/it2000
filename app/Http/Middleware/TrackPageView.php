@@ -11,6 +11,9 @@ class TrackPageView
 {
     public function handle(Request $r, Closure $next)
     {
+        // one-time code the page posts back from the browser (shop.js) to prove a person is looking at it
+        $beacon = Str::random(20);
+        $r->attributes->set('pv_beacon', $beacon);
         $response = $next($r);
         try {
             $ua = (string) $r->userAgent();
@@ -21,7 +24,7 @@ class TrackPageView
                 PageView::create([
                     'path' => substr('/'.ltrim($r->path(), '/'), 0, 250), 'visitor_token' => $token,
                     'referrer_source' => $ref && $ref !== $r->getHost() ? substr($ref, 0, 100) : null,
-                    'ip' => self::maskIp($r->ip()), 'created_at' => now(),
+                    'ip' => self::maskIp($r->ip()), 'created_at' => now(), 'beacon' => $beacon, 'confirmed' => false,
                     'device_type' => preg_match('/mobile|android|iphone/i', $ua) ? 'mobile' : 'desktop',
                     'browser' => preg_match('/(Edg|Chrome|Firefox|Safari)/', $ua, $m) ? $m[1] : null,
                     'os' => preg_match('/(Windows|Android|iPhone|Mac OS|Linux)/', $ua, $m) ? $m[1] : null,
