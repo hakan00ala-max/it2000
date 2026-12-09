@@ -39,7 +39,7 @@ class DashboardController extends AdminBase
             'range' => $range,
             'reminders' => $reminders,
             'remindersOpen' => $reminders === null ? 0 : Reminder::open()->count(),
-            'toProcess' => Order::whereIn('status', ['paid', 'reviewing', 'preparing'])->count(),
+            'toProcess' => Order::whereIn('status', OrderController::TO_PROCESS)->count(),
             'pendingComments' => ProductComment::where('status', 'pending')->count(),
             'abandoned' => Cart::whereHas('items')->whereNotNull('customer_id')->where('followup_status', 'none')->where('last_activity_at', '<', now()->subHour())->count(),
             'outOfStock' => Product::where('status', 'active')->where('stock_quantity', '<=', 0)->count(),

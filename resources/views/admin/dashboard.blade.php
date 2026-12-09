@@ -55,7 +55,7 @@
     }
     $blockH = 24 / DashboardStats::BLOCKS;
 @endphp
-@php($nowT = now()->setTimezone(\App\Support\Jalali::tz()))
+@php $nowT = now()->setTimezone(\App\Support\Jalali::tz()); @endphp
 <div class="page-head"><div><h1>سلام {{ auth('staff')->user()->name }}</h1><p class="sub">گزارش فروشگاه · {{ $range->label() }}</p></div>
 <div class="head-side">
 <div class="now-card" id="now-card" data-now="{{ now()->getTimestampMs() }}" data-tz="{{ \App\Support\Jalali::tz() }}" role="timer" aria-label="تاریخ و ساعت تهران">
@@ -81,20 +81,31 @@
 </div>
 
 {{-- KPI --}}
+@php
+    // a card is a link when the staff member may open the list behind it, otherwise a plain box
+    $tag = fn (?string $href, string $class, string $title = '') => $href
+        ? '<a class="'.$class.'" href="'.e($href).'"'.($title ? ' title="'.e($title).'"' : '').'>'
+        : '<div class="'.$class.'">';
+    $end = fn (?string $href, string $go = 'مشاهده') => $href ? '<span class="go">'.e($go).' ←</span></a>' : '</div>';
+    $rangeQuery = ['counted' => 1, 'range' => $range->key] + ($range->key === 'custom' ? ['from' => $range->fromInput, 'to' => $range->toInput] : []);
+    $paidLink = staff_can('orders.view') ? route('admin.orders.index', $rangeQuery) : null;
+    $openLink = staff_can('orders.view') ? route('admin.orders.index', ['status' => 'open']) : null;
+    $zeroLink = staff_can('products.view') ? route('admin.products.index', ['stock' => 'zero', 'status' => 'active']) : null;
+@endphp
 <div class="stats kpis">
-<div class="stat hero"><span class="si">@include('admin._icon', ['i' => 'wallet', 'px' => 24])</span><span class="st"><b>{{ toman($sales) }}</b><span>فروش {{ $rangeName }}</span>{!! $chip($delta($sales, $kpiPrev['sales'])) !!}</span></div>
-<div class="stat fill g-ok"><span class="si">@include('admin._icon', ['i' => 'receipt', 'px' => 24])</span><span class="st"><b>{{ fa($orders) }}</b><span>سفارش پرداخت‌شده</span>{!! $chip($delta($orders, $kpiPrev['orders'])) !!}</span></div>
-<div class="stat fill g-violet"><span class="si">@include('admin._icon', ['i' => 'trend', 'px' => 24])</span><span class="st"><b>{{ toman($avg) }}</b><span>میانگین مبلغ هر سفارش</span>{!! $chip($delta($avg, $kpiPrev['avg'])) !!}</span></div>
-<div class="stat fill g-warn"><span class="si">@include('admin._icon', ['i' => 'activity', 'px' => 24])</span><span class="st"><b>{{ $conversion === null ? '—' : fa(number_format($conversion, 1)).'٪' }}</b><span>نرخ تبدیل (خرید از هر ۱۰۰ بازدیدکننده)</span>{!! $chip($delta($conversion === null ? null : round($conversion, 1), $kpiPrev['conversion'] === null ? null : round($kpiPrev['conversion'], 1))) !!}</span></div>
+{!! $tag($paidLink, 'stat hero', 'سفارش‌های پرداخت‌شده این بازه') !!}<span class="si">@include('admin._icon', ['i' => 'wallet', 'px' => 24])</span><span class="st"><b>{{ toman($sales) }}</b><span>فروش {{ $rangeName }}</span>{!! $chip($delta($sales, $kpiPrev['sales'])) !!}</span>{!! $end($paidLink) !!}
+{!! $tag($paidLink, 'stat fill g-ok', 'سفارش‌های پرداخت‌شده این بازه') !!}<span class="si">@include('admin._icon', ['i' => 'receipt', 'px' => 24])</span><span class="st"><b>{{ fa($orders) }}</b><span>سفارش پرداخت‌شده</span>{!! $chip($delta($orders, $kpiPrev['orders'])) !!}</span>{!! $end($paidLink) !!}
+{!! $tag($paidLink, 'stat fill g-violet', 'سفارش‌های پرداخت‌شده این بازه') !!}<span class="si">@include('admin._icon', ['i' => 'trend', 'px' => 24])</span><span class="st"><b>{{ toman($avg) }}</b><span>میانگین مبلغ هر سفارش</span>{!! $chip($delta($avg, $kpiPrev['avg'])) !!}</span>{!! $end($paidLink) !!}
+{!! $tag('#funnel', 'stat fill g-warn', 'قیف فروش پایین همین صفحه') !!}<span class="si">@include('admin._icon', ['i' => 'activity', 'px' => 24])</span><span class="st"><b>{{ $conversion === null ? '—' : fa(number_format($conversion, 1)).'٪' }}</b><span>نرخ تبدیل (خرید از هر ۱۰۰ بازدیدکننده)</span>{!! $chip($delta($conversion === null ? null : round($conversion, 1), $kpiPrev['conversion'] === null ? null : round($kpiPrev['conversion'], 1))) !!}</span>{!! $end('#funnel', 'قیف') !!}
 </div>
 
 {{-- open tasks: right under the KPI row --}}
 <h2 class="sec-title tone-c8">@include('admin._icon', ['i' => 'activity'])کارهای باز فروشگاه <small class="muted">(وضعیت همین الان، مستقل از بازه)</small></h2>
 <div class="stats tasks">
-<a class="stat tint tone-c1" href="{{ route('admin.orders.index', ['status' => 'paid']) }}"><span class="si">@include('admin._icon', ['i' => 'box', 'px' => 24])</span><span class="st"><b>{{ fa($toProcess) }}</b><span>سفارش در انتظار پردازش</span></span><span class="go">مشاهده ←</span></a>
-@if (staff_can('comments.moderate'))<a class="stat tint tone-c7" href="{{ route('admin.comments.index') }}"><span class="si">@include('admin._icon', ['i' => 'chat', 'px' => 24])</span><span class="st"><b>{{ fa($pendingComments) }}</b><span>نظر در انتظار تایید</span></span><span class="go">بررسی ←</span></a>@endif
+{!! $tag($openLink, 'stat tint tone-c1') !!}<span class="si">@include('admin._icon', ['i' => 'box', 'px' => 24])</span><span class="st"><b>{{ fa($toProcess) }}</b><span>سفارش در انتظار پردازش</span></span>{!! $end($openLink) !!}
+@if (staff_can('comments.moderate'))<a class="stat tint tone-c7" href="{{ route('admin.comments.index', ['status' => 'pending']) }}"><span class="si">@include('admin._icon', ['i' => 'chat', 'px' => 24])</span><span class="st"><b>{{ fa($pendingComments) }}</b><span>نظر در انتظار تایید</span></span><span class="go">بررسی ←</span></a>@endif
 @if (staff_can('carts.view'))<a class="stat tint tone-c2" href="{{ route('admin.carts.index', ['f' => 'new']) }}"><span class="si">@include('admin._icon', ['i' => 'cart', 'px' => 24])</span><span class="st"><b>{{ fa($abandoned) }}</b><span>سبد رهاشده برای پیگیری</span></span><span class="go">پیگیری ←</span></a>@endif
-<div @class(['stat tint tone-c8', 'alert' => $outOfStock > 0])><span class="si">@include('admin._icon', ['i' => 'alert', 'px' => 24])</span><span class="st"><b>{{ fa($outOfStock) }}</b><span>محصول ناموجود</span></span></div>
+{!! $tag($zeroLink, 'stat tint tone-c8'.($outOfStock > 0 ? ' alert' : '')) !!}<span class="si">@include('admin._icon', ['i' => 'alert', 'px' => 24])</span><span class="st"><b>{{ fa($outOfStock) }}</b><span>محصول ناموجود</span></span>{!! $end($zeroLink) !!}
 </div>
 
 {{-- reminders: upcoming shop tasks by date (hosting, eNamad, domain...) --}}
@@ -128,7 +139,7 @@
 @else<div class="tw"><table><thead><tr><th>شماره</th><th class="hide-m">مشتری</th><th class="hide-m">زمان</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody>@foreach ($latest as $o)<tr><td><a class="ref ltr" href="{{ route('admin.orders.show', $o->id) }}">{{ $o->order_number }}</a></td><td class="hide-m">{{ $o->ship_receiver_name }}</td><td class="hide-m nowrap">{{ jd($o->created_at, 'm/d H:i') }}</td><td class="num nowrap">{{ toman($o->grand_total) }}</td><td><span class="b {{ $o->statusBadge() }}">{{ $o->statusTitle() }}</span></td></tr>@endforeach</tbody></table></div>@endif
 </div>
 <div class="card accent tone-c2" id="low-stock"><div class="card-head"><h2>@include('admin._icon', ['i' => 'alert'])کم‌موجودی‌ها</h2>@if (staff_can('products.view'))<a href="{{ route('admin.products.index', ['stock' => 'low']) }}">همه ←</a>@endif</div>
-@forelse ($low as $p)<div class="list-row"><span>{{ $p->name }}</span><span class="b b-warn">{{ fa($p->stock_quantity) }} عدد</span></div>
+@forelse ($low as $p)<div class="list-row">@if (staff_can('products.edit'))<a href="{{ route('admin.products.edit', $p->id) }}">{{ $p->name }}</a>@else<span>{{ $p->name }}</span>@endif<span class="b b-warn">{{ fa($p->stock_quantity) }} عدد</span></div>
 @empty<div class="empty sm"><div class="ei">@include('admin._icon', ['i' => 'check', 'px' => 24])</div><b>همه چیز مرتب است</b><p>همه محصولات موجودی کافی دارند.</p></div>@endforelse</div>
 </div>
 

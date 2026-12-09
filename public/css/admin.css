@@ -840,3 +840,12 @@ a.stat.tint:hover { border-color: var(--tone); }
 @media (max-width: 980px) { .quick { grid-template-columns: minmax(0, 1fr); } .v-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .qa { padding: var(--space-4); } .qa-btns, .qa-btns .btn { width: 100%; } .qa-btns .btn { justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .qa-state i, .live i { animation: none; } }
+
+/* ---------- Dashboard: clickable cards ---------- */
+.flash.info { background: var(--c-info-50); color: var(--c-info-700); border-color: var(--c-primary-100); }
+.flash.info a { font-weight: var(--fw-bold); margin-inline-start: var(--space-2); }
+a.stat { text-decoration: none; cursor: pointer; }
+a.stat.hero:hover, a.stat.fill:hover { color: #fff; border-color: transparent; filter: brightness(1.06); }
+.stat.hero .go, .stat.fill .go { color: #fff; }
+a.stat:focus-visible .go, a.stat:hover .go { opacity: 1; }
+@media (hover: none) { a.stat .go { opacity: .85; } }
