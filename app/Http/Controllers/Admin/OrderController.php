@@ -8,15 +8,20 @@ use App\Models\Product;
 use App\Models\Refund;
 use App\Models\Shipment;
 use App\Models\StockMovement;
+use App\Services\DashboardStats;
 use App\Services\Notifier;
 use App\Services\OrderService;
 use App\Support\Audit;
+use App\Support\DashboardRange;
 use App\Support\IpLookup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends AdminBase
 {
+    /** Paid orders still waiting for the shop to act on them (dashboard card «در انتظار پردازش»). */
+    public const TO_PROCESS = ['paid', 'reviewing', 'preparing'];
+
     protected string $perm = 'orders.view';
 
     public function callAction($method, $parameters)
@@ -31,8 +36,12 @@ class OrderController extends AdminBase
 
     public function index(Request $r)
     {
-        $q = Order::with('customer')->latest('id');
-        if ($r->filled('status')) {
+        // ?counted=1&range=..: exactly the orders the dashboard counts (paid in that range, not canceled/refunded)
+        $range = $r->boolean('counted') ? DashboardRange::fromRequest($r->query('range'), $r->query('from'), $r->query('to')) : null;
+        $q = ($range ? DashboardStats::counted($range) : Order::query())->with('customer')->latest('id');
+        if ($r->query('status') === 'open') {
+            $q->whereIn('status', self::TO_PROCESS);
+        } elseif ($r->filled('status')) {
             $q->where('status', $r->query('status'));
         }
         if ($term = trim((string) $r->query('q'))) {
@@ -40,7 +49,7 @@ class OrderController extends AdminBase
                 ->orWhereHas('customer', fn ($c) => $c->where('mobile', 'like', "%$term%")));
         }
 
-        return view('admin.orders.index', ['orders' => $q->paginate(25)->withQueryString(), 'q' => $term]);
+        return view('admin.orders.index', ['orders' => $q->paginate(25)->withQueryString(), 'q' => $term, 'range' => $range]);
     }
 
     public function show(int $id)
