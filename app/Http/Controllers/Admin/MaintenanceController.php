@@ -26,6 +26,13 @@ class MaintenanceController extends AdminBase
         return redirect()->route('staff.dashboard')->with('status', 'سایت برای مشتریان بسته شد و صفحه «در حال به‌روزرسانی» نمایش داده می‌شود. شما و همکاران واردشده همچنان سایت را می‌بینید.');
     }
 
+    /** The page customers get, for staff (who are never blocked themselves and so cannot see it on the site). */
+    public function preview()
+    {
+        return response()->view('maintenance', ['message' => Maintenance::message(), 'until' => Maintenance::until(), 'preview' => true])
+            ->header('Cache-Control', 'no-store');
+    }
+
     public function disable()
     {
         Maintenance::disable();
