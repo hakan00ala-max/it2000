@@ -58,6 +58,7 @@ $me = auth('staff')->user();
 <header class="top">
 <button class="burger" type="button" data-side-open aria-label="باز کردن منو" aria-controls="side" aria-expanded="false">@include('admin._icon', ['i' => 'menu', 'px' => 22])</button>
 <div class="top-title">@yield('title', 'پنل مدیریت')</div>
+@include('admin._clock')
 <div class="top-user">
 <span class="avatar" aria-hidden="true">{{ mb_substr($me->name, 0, 1) }}</span>
 <span class="who"><b>{{ $me->name }}</b><small>{{ $me->role->title }}</small></span>
@@ -73,6 +74,31 @@ $me = auth('staff')->user();
 @if ($errors->any())<div class="flash err" role="alert">@include('admin._icon', ['i' => 'alert'])<div>@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div></div>@endif
 @yield('content')
 </main></div></div>
+<script>
+// live clock on Tehran time; uses the server's time so a wrong clock on this computer does not matter
+(function () {
+  var box = document.getElementById('now-card'); if (!box || !window.Intl) { return; }
+  var tz = box.dataset.tz, skew = Number(box.dataset.now) - Date.now();
+  var clock = box.querySelector('[data-clock]'), wd = box.querySelector('[data-wd]'), date = box.querySelector('[data-date]'), gdate = box.querySelector('[data-gdate]');
+  var fT, fD, fG;
+  try {
+    fT = new Intl.DateTimeFormat('fa-IR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    fD = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    fG = new Intl.DateTimeFormat('fa-IR-u-ca-gregory-nu-arabext', { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' });
+  } catch (e) { return; }
+  function part(parts, t) { for (var i = 0; i < parts.length; i++) { if (parts[i].type === t) { return parts[i].value; } } return ''; }
+  function tick() {
+    var d = new Date(Date.now() + skew), p = fT.formatToParts(d), q = fD.formatToParts(d), g = fG.formatToParts(d);
+    clock.textContent = part(p, 'hour') + ':' + part(p, 'minute') + ':' + part(p, 'second');
+    var y = part(q, 'year').replace(/\s*ه\.?\s*ش\.?/, '');
+    if (y) { wd.textContent = part(q, 'weekday'); date.textContent = part(q, 'day') + ' ' + part(q, 'month') + ' ' + y; }
+    var gy = part(g, 'year').replace(/\s*م\.?$/, '');
+    if (gy) { gdate.textContent = part(g, 'day') + ' ' + part(g, 'month') + ' ' + gy; }
+    setTimeout(tick, 1000 - (Date.now() + skew) % 1000 + 5);
+  }
+  tick();
+})();
+</script>
 <script>
 (function () {
   var side = document.getElementById('side'), btn = document.querySelector('[data-side-open]');
