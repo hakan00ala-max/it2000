@@ -52,6 +52,7 @@ $me = auth('staff')->user();
 </aside>
 <div class="backdrop" data-side-close></div>
 <div class="main">
+@include('partials.sys-bars', ['inPanel' => true])
 <header class="top">
 <button class="burger" type="button" data-side-open aria-label="باز کردن منو" aria-controls="side" aria-expanded="false">@include('admin._icon', ['i' => 'menu', 'px' => 22])</button>
 <div class="top-title">@yield('title', 'پنل مدیریت')</div>

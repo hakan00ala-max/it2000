@@ -26,7 +26,7 @@
 @default{{ \Illuminate\Support\Str::limit((string) $v, 70) }}
 @endswitch</td>@endforeach
 <td class="act"><div class="actions end">
-@foreach (($c['actions'] ?? []) as $a)<form method="POST" action="{{ route($a['route'], $row->id) }}" style="display:inline">@csrf<button class="btn sm {{ $a['class'] ?? 'out' }}" type="submit">{{ $a['label'] }}</button></form>@endforeach
+@foreach (($c['actions'] ?? []) as $a)@if (! isset($a['if']) || $a['if']($row))@if (! empty($a['link']))<a class="btn sm {{ $a['class'] ?? 'out' }}" href="{{ route($a['route'], $row->id) }}">@if (! empty($a['icon']))@include('admin._icon', ['i' => $a['icon'], 'px' => 16])@endif{{ $a['label'] }}</a>@else<form method="POST" action="{{ route($a['route'], $row->id) }}" style="display:inline">@csrf<button class="btn sm {{ $a['class'] ?? 'out' }}" type="submit">{{ $a['label'] }}</button></form>@endif @endif @endforeach
 <a class="btn sm out" href="{{ route($c['route'].'.edit', $row->id) }}">@include('admin._icon', ['i' => 'edit', 'px' => 16])ویرایش</a>
 @if (($c['can_delete'] ?? true) !== false)<form method="POST" action="{{ route($c['route'].'.destroy', $row->id) }}" style="display:inline" onsubmit="return confirm('حذف شود؟')">@csrf<button class="btn sm red" type="submit" aria-label="حذف">@include('admin._icon', ['i' => 'trash', 'px' => 16])حذف</button></form>@endif</div></td></tr>
 @empty<tr><td class="empty-cell" colspan="{{ count($c['columns']) + 1 }}"><div class="empty"><div class="ei">@include('admin._icon', ['i' => request()->filled('q') ? 'search' : 'inbox', 'px' => 28])</div><b>موردی یافت نشد</b><p>@if (request()->filled('q'))برای «{{ $q }}» نتیجه‌ای نبود. عبارت دیگری را امتحان کنید.@else هنوز {{ $c['single'] ?? 'موردی' }} ثبت نشده است.@endif</p></div></td></tr>@endforelse

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Role;
 use App\Models\StaffUser;
 use App\Support\Audit;
+use App\Support\Impersonation;
 use App\Support\Mobile;
 use App\Support\StaffAccess;
 use Illuminate\Database\Eloquent\Model;
@@ -18,11 +19,16 @@ class StaffController extends CrudController
     protected function cfg(): array
     {
         return [
-            'model' => StaffUser::class, 'route' => 'admin.staff', 'title' => 'کارمندان و مدیران', 'single' => 'کارمند', 'extra_view' => 'admin.roles._staff_help', 'head_link' => ['route' => 'admin.roles.index', 'label' => 'نقش‌ها و سطح دسترسی', 'icon' => 'shield'], 'search' => ['name', 'mobile'], 'with' => ['role'], 'can_delete' => false,
+            'model' => StaffUser::class, 'route' => 'admin.staff', 'title' => 'کارمندان و مدیران', 'single' => 'کارمند', 'extra_view' => 'admin.roles._staff_help', 'head_link' => ['route' => 'admin.roles.index', 'label' => 'نقش‌ها و سطح دسترسی', 'icon' => 'shield'], 'search' => ['name', 'mobile'], 'with' => ['role.permissions'], 'can_delete' => false,
             'columns' => [['label' => 'نام', 'key' => 'name'], ['label' => 'موبایل', 'key' => 'mobile'], ['label' => 'نقش', 'key' => 'role.title'],
                 ['label' => 'وضعیت', 'key' => 'status', 'type' => 'map', 'map' => ['active' => 'فعال', 'disabled' => 'غیرفعال']], ['label' => 'آخرین ورود', 'key' => 'last_login_at', 'type' => 'date'],
                 ['label' => 'رمز دو مرحله‌ای', 'key' => 'two_factor_confirmed_at', 'type' => 'date']],
-            'actions' => [['label' => 'ریست رمز دو مرحله‌ای', 'route' => 'admin.staff.reset2fa', 'class' => 'gray']],
+            'actions' => array_values(array_filter([
+                ['label' => 'ریست رمز دو مرحله‌ای', 'route' => 'admin.staff.reset2fa', 'class' => 'gray'],
+                // view the panel as this person (admin only; never another admin) — rules in App\Support\Impersonation
+                staff_can('staff.impersonate') && ! Impersonation::staffSession() ? ['label' => 'ورود به‌جای او', 'route' => 'impersonate.staff', 'link' => true, 'icon' => 'eye',
+                    'if' => fn (StaffUser $u) => Impersonation::staffRefusal(auth('staff')->user(), $u) === null] : null,
+            ])),
             'fields' => [
                 ['name' => 'name', 'label' => 'نام و نام خانوادگی', 'rules' => 'required|max:100'],
                 ['name' => 'mobile', 'label' => 'موبایل (نام کاربری ورود)', 'dir' => 'ltr', 'rules' => 'required|max:20'],

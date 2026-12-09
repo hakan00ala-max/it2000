@@ -30,6 +30,10 @@ class EnsureStaff
             return redirect()->route('staff.login')->withErrors(['identifier' => 'حساب شما غیرفعال است.']);
         }
 
+        if (session()->has(\App\Support\Impersonation::STAFF)) {
+            return $next($request); // viewing as this staff member: their own password/2FA setup is not the admin's job
+        }
+
         $route = $request->route()?->getName();
         $free = ['staff.password', 'staff.password.update', 'staff.2fa.setup', 'staff.2fa.setup.confirm', 'staff.logout'];
 

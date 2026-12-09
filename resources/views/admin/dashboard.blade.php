@@ -58,6 +58,8 @@
 <div class="page-head"><div><h1>سلام {{ auth('staff')->user()->name }}</h1><p class="sub">گزارش فروشگاه · {{ $range->label() }}</p></div>
 @if (staff_can('orders.view'))<a class="btn out" href="{{ route('admin.orders.index') }}">@include('admin._icon', ['i' => 'receipt', 'px' => 18])همه سفارش‌ها</a>@endif</div>
 
+@if (staff_can('site.maintenance'))@include('admin._maintenance_cta')@endif
+
 <div class="card range-card" id="range">
 <div class="range-row">
 <nav class="seg" aria-label="بازه زمانی">@foreach (DashboardRange::PRESETS as $k => $t)<a href="{{ route('staff.dashboard', $k === 'today' ? [] : ['range' => $k]) }}" @class(['on' => $range->key === $k]) @if ($range->key === $k) aria-current="true" @endif>{{ $t }}</a>@endforeach</nav>

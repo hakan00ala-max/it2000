@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
+use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, ImpersonateController, MaintenanceController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +51,15 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
     Route::post('/contacts/{id}/read', [ContactAdminController::class, 'read'])->name('admin.contacts.read');
     Route::get('/reports', [ReportController::class, 'index'])->name('admin.reports');
     Route::get('/audit', [AuditController::class, 'index'])->name('admin.audit');
+
+    Route::post('/maintenance/on', [MaintenanceController::class, 'enable'])->name('admin.maintenance.on');
+    Route::post('/maintenance/off', [MaintenanceController::class, 'disable'])->name('admin.maintenance.off');
+
+    Route::get('/impersonate/staff/{id}', [ImpersonateController::class, 'showStaff'])->whereNumber('id')->name('impersonate.staff');
+    Route::post('/impersonate/staff/{id}', [ImpersonateController::class, 'startStaff'])->whereNumber('id')->middleware('throttle:10,1')->name('impersonate.staff.start');
+    Route::get('/impersonate/customer/{id}', [ImpersonateController::class, 'showCustomer'])->whereNumber('id')->name('impersonate.customer');
+    Route::post('/impersonate/customer/{id}', [ImpersonateController::class, 'startCustomer'])->whereNumber('id')->middleware('throttle:10,1')->name('impersonate.customer.start');
+    Route::post('/impersonate/stop', [ImpersonateController::class, 'stop'])->name('impersonate.stop');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
     Route::post('/settings/test-sms', [SettingsController::class, 'testSms'])->name('admin.settings.test_sms');

@@ -177,6 +177,9 @@ class StaffAuthController extends Controller
 
     public function logout(Request $request)
     {
+        if (\App\Support\Impersonation::staffSession()) {
+            return app(ImpersonateController::class)->stop($request); // "sign out" while viewing as someone = back to your own account
+        }
         Audit::log('logout', $request->user('staff')?->id);
         Auth::guard('staff')->logout();
         $request->session()->invalidate();
