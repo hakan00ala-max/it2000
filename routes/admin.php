@@ -1,19 +1,11 @@
 <?php
 
-use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, DiscountController, GatewayController, ImpersonateController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReminderController, ReportController, SettingsController, ShippingMethodController, SiteSwitchController, StaffController, UsedItemController};
+use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, ImpersonateController, MaintenanceController, SiteSwitchController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReminderController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('staff.dashboard');
-
-    // dashboard emergency buttons (each checks its own permission) and "sign in as"
-    Route::post('/switch/payments', [SiteSwitchController::class, 'payments'])->name('admin.switch.payments');
-    Route::get('/switch/maintenance/preview', [SiteSwitchController::class, 'preview'])->name('admin.switch.preview');
-    Route::post('/switch/maintenance', [SiteSwitchController::class, 'maintenance'])->name('admin.switch.maintenance');
-    Route::post('/impersonate/staff/{id}', [ImpersonateController::class, 'staff'])->whereNumber('id')->name('admin.impersonate.staff');
-    Route::post('/impersonate/customer/{id}', [ImpersonateController::class, 'customer'])->whereNumber('id')->name('admin.impersonate.customer');
-    Route::post('/impersonate/stop', [ImpersonateController::class, 'stop'])->name('admin.impersonate.stop');
 
     // generic CRUD screens: index / create / store / edit / update / destroy
     $crud = [
@@ -60,6 +52,16 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
     Route::post('/contacts/{id}/read', [ContactAdminController::class, 'read'])->name('admin.contacts.read');
     Route::get('/reports', [ReportController::class, 'index'])->name('admin.reports');
     Route::get('/audit', [AuditController::class, 'index'])->name('admin.audit');
+
+    Route::post('/switch/payments', [SiteSwitchController::class, 'payments'])->name('admin.switch.payments');
+    Route::post('/maintenance/on', [MaintenanceController::class, 'enable'])->name('admin.maintenance.on');
+    Route::post('/maintenance/off', [MaintenanceController::class, 'disable'])->name('admin.maintenance.off');
+
+    Route::get('/impersonate/staff/{id}', [ImpersonateController::class, 'showStaff'])->whereNumber('id')->name('impersonate.staff');
+    Route::post('/impersonate/staff/{id}', [ImpersonateController::class, 'startStaff'])->whereNumber('id')->middleware('throttle:10,1')->name('impersonate.staff.start');
+    Route::get('/impersonate/customer/{id}', [ImpersonateController::class, 'showCustomer'])->whereNumber('id')->name('impersonate.customer');
+    Route::post('/impersonate/customer/{id}', [ImpersonateController::class, 'startCustomer'])->whereNumber('id')->middleware('throttle:10,1')->name('impersonate.customer.start');
+    Route::post('/impersonate/stop', [ImpersonateController::class, 'stop'])->name('impersonate.stop');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings');
     Route::post('/settings/test-sms', [SettingsController::class, 'testSms'])->name('admin.settings.test_sms');

@@ -10,16 +10,13 @@ class Audit
     public const LABELS = [
         'payments_paused' => 'قطع پرداخت آنلاین', 'payments_resumed' => 'وصل دوباره پرداخت آنلاین',
         'maintenance_on' => 'بستن سایت (به‌روزرسانی)', 'maintenance_off' => 'باز کردن سایت',
-        'impersonate_start' => 'ورود به جای کاربر', 'impersonate_stop' => 'پایان ورود به جای کاربر',
+        'impersonate_staff_start' => 'ورود به‌جای کارمند', 'impersonate_staff_stop' => 'پایان ورود به‌جای کارمند',
+        'impersonate_customer_start' => 'ورود به‌جای مشتری', 'impersonate_customer_stop' => 'پایان ورود به‌جای مشتری',
+        'impersonate_denied' => 'رد ورود به‌جای کاربر', 'login_success' => 'ورود به پنل', 'login_failed' => 'ورود ناموفق', 'logout' => 'خروج',
     ];
 
     public static function log(string $action, ?int $staffId = null, ?string $subjectType = null, ?int $subjectId = null, ?array $old = null, ?array $new = null): void
     {
-        // done while an admin acts as someone else: name the real admin too
-        $imp = request()->hasSession() ? Impersonation::current() : null;
-        if ($imp && ! str_starts_with($action, 'impersonate_')) {
-            $new = ($new ?? []) + ['impersonated_by' => $imp['by_name'].' (#'.$imp['by'].')'];
-        }
         DB::table('audit_logs')->insert([
             'staff_id' => $staffId,
             'action' => $action,

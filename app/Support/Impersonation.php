@@ -4,104 +4,132 @@ namespace App\Support;
 
 use App\Models\Customer;
 use App\Models\StaffUser;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * "Sign in as" for admins: see the panel exactly as another staff member sees it, or the shop as a given customer.
- * The real admin is remembered in the session; a coloured bar on every page shows who you are acting as and
- * brings you back with one click. Starting, stopping and every audit entry made meanwhile name the real admin.
+ * An admin signing in "as" another staff member or a customer to see the site the way they do.
+ *
+ * Safeguards:
+ *  - needs the staff.impersonate permission and the admin's own 2FA code (or password when 2FA is off);
+ *  - never another admin: the target must not hold staff.impersonate and must hold nothing the admin lacks;
+ *  - view-only: every form submit (POST/PUT/DELETE) is refused while it lasts, so no order, payment,
+ *    refund, setting or customer data can be changed in someone else's name;
+ *  - start and stop are written to the activity log under the admin's own account.
+ *
+ * Staff: the staff guard switches to the target and the admin's id + session fingerprint are kept in the session.
+ * Customer: the admin stays signed in to the panel and the customer guard signs in as the customer.
  */
 class Impersonation
 {
-    public const PERM = 'staff.impersonate';
-    private const KEY = 'impersonation';
+    public const STAFF = 'imp_staff';
+    public const CUSTOMER = 'imp_customer';
 
-    /** @return array{type:string,by:int,by_name:string,by_fp:string,target:int,name:string,at:string}|null */
-    public static function current(): ?array
+    /** Why the given staff member cannot be impersonated by $admin, or null when allowed. */
+    public static function staffRefusal(StaffUser $admin, StaffUser $target): ?string
     {
-        $v = session(self::KEY);
+        $target->loadMissing('role.permissions');
+        if ($admin->id === $target->id) {
+            return 'نمی‌توانید به‌جای خودتان وارد شوید.';
+        }
+        if (! $target->isActive()) {
+            return 'حساب این کارمند غیرفعال است.';
+        }
+        if ($target->can('staff.impersonate') || ! StaffAccess::withinReach($admin->loadMissing('role.permissions'), $target->role)) {
+            return 'ورود به‌جای ادمین دیگر یا کسی که دسترسی بیشتری از شما دارد مجاز نیست.';
+        }
 
-        return is_array($v) ? $v : null;
+        return null;
     }
 
-    public static function active(string $type = null): bool
+    public static function customerRefusal(Customer $c): ?string
     {
-        $c = self::current();
-
-        return $c !== null && ($type === null || $c['type'] === $type);
+        return $c->status === 'suspended' ? 'این مشتری مسدود است؛ اول مسدودی را بردارید.' : null;
     }
 
-    /** Why the actor may not sign in as this staff member, or null when allowed. */
-    public static function staffRefusal(StaffUser $actor, StaffUser $target): ?string
+    public static function staffSession(): ?array
     {
-        return match (true) {
-            ! $actor->can(self::PERM) => 'شما اجازه ورود به جای دیگران را ندارید.',
-            self::active() => 'اول از حالت «ورود به جای کاربر» فعلی خارج شوید.',
-            $actor->id === $target->id => 'این حساب خود شماست.',
-            ! $target->isActive() => 'این کارمند غیرفعال است.',
-            $target->can(self::PERM) => 'ورود به جای مدیر کل دیگر مجاز نیست.',
-            ! StaffAccess::withinReach($actor, $target->role) => 'دسترسی‌های این کارمند از شما بیشتر است.',
-            default => null,
-        };
+        return session(self::STAFF);
     }
 
-    public static function customerRefusal(StaffUser $actor, Customer $c): ?string
+    public static function customerSession(): ?array
     {
-        return match (true) {
-            ! $actor->can(self::PERM) => 'شما اجازه ورود به جای دیگران را ندارید.',
-            self::active() => 'اول از حالت «ورود به جای کاربر» فعلی خارج شوید.',
-            $c->status === 'suspended' => 'این مشتری مسدود است؛ اول رفع مسدودی کنید.',
-            default => null,
-        };
+        return session(self::CUSTOMER);
     }
 
-    public static function startStaff(StaffUser $actor, StaffUser $target): void
+    public static function active(): bool
     {
-        self::remember('staff', $actor, $target->id, $target->name);
+        return self::staffSession() || self::customerSession();
+    }
+
+    /** The real admin behind a staff impersonation. */
+    public static function admin(): ?StaffUser
+    {
+        $s = self::staffSession();
+
+        return $s ? StaffUser::find($s['by']) : null;
+    }
+
+    public static function startStaff(Request $request, StaffUser $admin, StaffUser $target): void
+    {
+        self::stopCustomer($request);
+        Audit::log('impersonate_staff_start', $admin->id, StaffUser::class, $target->id, null, ['as' => $target->name, 'role' => $target->role?->title]);
+
         Auth::guard('staff')->login($target);
-        session()->put('staff_fp', $target->sessionFingerprint());
-        Audit::log('impersonate_start', $actor->id, StaffUser::class, $target->id, null, ['as' => 'staff', 'name' => $target->name]);
+        $request->session()->regenerate();
+        $request->session()->put([
+            'staff_fp' => $target->sessionFingerprint(),
+            self::STAFF => ['by' => $admin->id, 'by_fp' => $admin->sessionFingerprint(), 'at' => now()->timestamp],
+        ]);
     }
 
-    public static function startCustomer(StaffUser $actor, Customer $c): void
+    /** Back to the admin's own account. False when that account can no longer be restored (then everything is signed out). */
+    public static function stopStaff(Request $request): bool
     {
-        $name = trim($c->first_name.' '.$c->last_name) ?: $c->mobile;
-        self::remember('customer', $actor, $c->id, $name);
+        $s = self::staffSession();
+        if (! $s) {
+            return false;
+        }
+        $target = Auth::guard('staff')->user();
+        $admin = StaffUser::find($s['by']);
+        $request->session()->forget(self::STAFF);
+
+        if (! $admin || ! $admin->isActive() || ! hash_equals($admin->sessionFingerprint(), (string) $s['by_fp'])) {
+            // the admin's password/2FA changed or the account was disabled meanwhile: do not restore it
+            Auth::guard('staff')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return false;
+        }
+
+        Auth::guard('staff')->login($admin);
+        $request->session()->regenerate();
+        $request->session()->put('staff_fp', $admin->sessionFingerprint());
+        Audit::log('impersonate_staff_stop', $admin->id, StaffUser::class, $target?->id, null, ['as' => $target?->name]);
+
+        return true;
+    }
+
+    public static function startCustomer(Request $request, StaffUser $admin, Customer $c): void
+    {
         Auth::guard('web')->login($c);
-        Audit::log('impersonate_start', $actor->id, Customer::class, $c->id, null, ['as' => 'customer', 'name' => $name]);
+        $request->session()->put(self::CUSTOMER, ['by' => $admin->id, 'customer' => $c->id, 'at' => now()->timestamp]);
+        Audit::log('impersonate_customer_start', $admin->id, Customer::class, $c->id, null, ['as' => $c->mobile]);
     }
 
-    /** Back to the real admin. Returns the impersonation that ended (null when there was none). */
-    public static function stop(): ?array
+    public static function stopCustomer(Request $request, bool $log = true): ?int
     {
-        $c = self::current();
-        if (! $c) {
+        $s = self::customerSession();
+        if (! $s) {
             return null;
         }
-        session()->forget(self::KEY);
-        if ($c['type'] === 'staff') {
-            $admin = StaffUser::find($c['by']);
-            if ($admin) {
-                Auth::guard('staff')->login($admin);
-                // the admin's own fingerprint from before: if their password changed meanwhile, EnsureStaff signs them out
-                session()->put('staff_fp', $c['by_fp']);
-            } else {
-                Auth::guard('staff')->logout();
-            }
-            Audit::log('impersonate_stop', $c['by'], StaffUser::class, $c['target']);
-        } else {
-            Auth::guard('web')->logout();
-            Audit::log('impersonate_stop', $c['by'], Customer::class, $c['target']);
+        Auth::guard('web')->logout();
+        $request->session()->forget(self::CUSTOMER);
+        if ($log) {
+            Audit::log('impersonate_customer_stop', $s['by'], Customer::class, $s['customer']);
         }
 
-        return $c;
-    }
-
-    private static function remember(string $type, StaffUser $actor, int $target, string $name): void
-    {
-        session()->put(self::KEY, [
-            'type' => $type, 'by' => $actor->id, 'by_name' => $actor->name, 'by_fp' => (string) session('staff_fp'),
-            'target' => $target, 'name' => $name, 'at' => now()->toIso8601String(),
-        ]);
+        return $s['customer'];
     }
 }

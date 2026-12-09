@@ -34,11 +34,11 @@ class RolePermissionSeeder extends Seeder
             'staff.activity' => 'گزارش فعالیت کارمندان',
             'gateways.manage' => 'درگاه‌های پرداخت',
             'payments.pause' => 'قطع و وصل فوری پرداخت آنلاین (دکمه اضطراری داشبورد)',
-            'site.maintenance' => 'بستن موقت سایت برای به‌روزرسانی',
             'staff.manage' => 'کارمندان و دسترسی‌ها',
-            'staff.impersonate' => 'ورود به جای کارمند یا مشتری (برای بررسی)',
             'settings.manage' => 'تنظیمات فروشگاه (لوگو، ارسال، پیامک، تلگرام)',
             'backup.manage' => 'بکاپ و امنیت',
+            'site.maintenance' => 'بستن موقت سایت برای به‌روزرسانی',
+            'staff.impersonate' => 'ورود به‌جای کارمند یا مشتری (فقط مشاهده)',
         ];
         foreach ($permissions as $code => $title) {
             Permission::updateOrCreate(['code' => $code], ['title' => $title]);

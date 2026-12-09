@@ -16,7 +16,7 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-@include('partials.staff_bars')
+@include('partials.sys-bars')
 <a class="skip" href="#main">پرش به محتوای اصلی</a>
 <div class="page">
 @php

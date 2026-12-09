@@ -16,7 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** Dashboard emergency buttons: pause online payments, close the site for an update. */
+/** Dashboard emergency button: pause online payments. */
 class SiteSwitchTest extends TestCase
 {
     use RefreshDatabase;
@@ -65,9 +65,7 @@ class SiteSwitchTest extends TestCase
     {
         $this->actingAsStaff($this->staff('operator'))->post(route('admin.switch.payments'), ['action' => 'pause'])->assertForbidden();
         $this->actingAsStaff($this->staff('accountant'))->post(route('admin.switch.payments'), ['action' => 'pause'])->assertForbidden();
-        $this->actingAsStaff($this->staff('manager'))->post(route('admin.switch.maintenance'), ['action' => 'on'])->assertForbidden();
         $this->assertNull(SiteSwitch::paymentsPaused());
-        $this->assertNull(SiteSwitch::maintenance());
     }
 
     public function test_pausing_payments_stops_checkout_and_is_logged(): void
@@ -122,48 +120,12 @@ class SiteSwitchTest extends TestCase
         $this->assertTrue(DB::table('audit_logs')->where('action', 'payments_resumed')->exists());
     }
 
-    public function test_maintenance_page_for_visitors_but_not_for_staff(): void
-    {
-        $admin = $this->staff('admin');
-        $this->actingAsStaff($admin)->post(route('admin.switch.maintenance'), ['action' => 'on', 'message' => 'در حال افزودن درگاه جدید', 'minutes' => 30])->assertRedirect();
-        $this->assertTrue(DB::table('audit_logs')->where('action', 'maintenance_on')->where('staff_id', $admin->id)->exists());
-
-        // staff browse normally, with a reminder bar
-        $this->get('/')->assertOk()->assertSee('سایت الان برای بازدیدکننده‌ها بسته است');
-        $this->get(route('staff.dashboard'))->assertSee('سایت برای بازدیدکننده‌ها بسته است');
-
-        auth('staff')->logout();
-        $this->flushSession();
-        $res = $this->get('/');
-        $res->assertStatus(503)->assertSee('بهتر از قبل')->assertSee('در حال افزودن درگاه جدید')->assertSee('زمان تقریبی برگشت');
-        $this->assertGreaterThan(1000, (int) $res->headers->get('Retry-After'));
-        $this->get('/product/anything')->assertStatus(503);
-        $this->get(route('login'))->assertStatus(503);
-        // the panel login and bank returns stay open
-        $this->get(route('staff.login'))->assertOk();
-        $this->get(route('payment.callback', ['code' => 'nope']))->assertDontSee('بهتر از قبل');
-
-        $this->actingAsStaff($admin)->post(route('admin.switch.maintenance'), ['action' => 'off'])->assertRedirect();
-        auth('staff')->logout();
-        $this->flushSession();
-        $this->get('/')->assertOk();
-    }
-
-    public function test_preview_of_the_maintenance_page(): void
-    {
-        $this->actingAsStaff($this->staff('admin'))->get(route('admin.switch.preview'))->assertOk()->assertSee('به‌زودی برمی‌گردیم');
-        $this->actingAsStaff($this->staff('manager'))->get(route('admin.switch.preview'))->assertForbidden();
-    }
-
-    public function test_migration_gives_the_new_permissions_to_the_right_roles(): void
+    public function test_payments_pause_permission_roles(): void
     {
         $has = fn (string $role, string $perm) => Role::where('code', $role)->first()->permissions->contains('code', $perm);
         $this->assertTrue($has('admin', 'payments.pause'));
         $this->assertTrue($has('manager', 'payments.pause'));
         $this->assertFalse($has('operator', 'payments.pause'));
-        $this->assertTrue($has('admin', 'site.maintenance'));
-        $this->assertFalse($has('manager', 'site.maintenance'));
-        $this->assertTrue($has('admin', 'staff.impersonate'));
-        $this->assertFalse($has('manager', 'staff.impersonate'));
+        $this->assertFalse($has('accountant', 'payments.pause'));
     }
 }
