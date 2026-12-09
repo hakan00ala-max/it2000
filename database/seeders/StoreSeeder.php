@@ -62,7 +62,7 @@ class StoreSeeder extends Seeder
             ['low_stock_default', '3', 'alerts'], ['unpaid_order_alert_minutes', '60', 'alerts'],
             ['sms_enabled', '0', 'sms'], ['sms_dev_mode', app()->isProduction() ? '0' : '1', 'sms'], ['sms_sender', '', 'sms'],
             ['telegram_enabled', '0', 'telegram'], ['telegram_chat_id', '', 'telegram'], ['telegram_proxy_url', '', 'telegram'],
-            ['telegram_on_paid_order', '1', 'telegram'], ['telegram_on_new_comment', '1', 'telegram'], ['telegram_on_low_stock', '0', 'telegram'],
+            ['telegram_on_paid_order', '1', 'telegram'], ['telegram_on_new_comment', '1', 'telegram'], ['telegram_on_low_stock', '0', 'telegram'], ['telegram_on_failed_payment', '0', 'telegram'],
         ];
         foreach ($s as [$k, $v, $g]) {
             Setting::put($k, $v, $g);
