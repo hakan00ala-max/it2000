@@ -123,9 +123,24 @@ class DashboardRemindersTest extends TestCase
 
         $res = $this->actingAsStaff($this->staff('admin'))->get('/admin')->assertOk();
         // clock: Tehran time 23:30 and Jalali date with weekday
-        $res->assertSee('id="now-card"', false)->assertSee('۲۳:۳۰:۰۰')->assertSee('سه‌شنبه ۱۷ آذر ۱۴۰۵')->assertSee('data-tz="Asia/Tehran"', false);
+        $res->assertSee('id="now-card"', false)->assertSee('۲۳:۳۰:۰۰')->assertSeeInOrder(['سه‌شنبه', '۱۷ آذر ۱۴۰۵', '۸ دسامبر ۲۰۲۶'])->assertSee('data-tz="Asia/Tehran"', false);
         $res->assertSeeInOrder(['یادآورها و کارهای پیش رو', '۲ روز گذشته', 'پرداخت هزینه هاست', '۳۳ روز مانده', 'تمدید دامنه it2000.ir', 'از ایرنیک']);
         $res->assertSee('u-overdue', false)->assertDontSee('کار تمام‌شده')->assertSee(route('admin.reminders.create'));
+    }
+
+    public function test_clock_is_in_the_top_bar_of_every_admin_page(): void
+    {
+        $admin = $this->staff('admin');
+        foreach (['/admin/orders', '/admin/products', '/admin/reminders'] as $url) {
+            $this->actingAsStaff($admin)->get($url)->assertOk()
+                ->assertSeeInOrder(['class="top-title"', 'id="now-card"', '۲۳:۳۰:۰۰', '۱۷ آذر ۱۴۰۵', '۸ دسامبر ۲۰۲۶', 'class="top-user"'], false);
+        }
+    }
+
+    public function test_emergency_buttons_are_at_the_bottom_of_the_dashboard(): void
+    {
+        $this->actingAsStaff($this->staff('admin'))->get('/admin')->assertOk()
+            ->assertSeeInOrder(['id="reminders"', 'id="heatmap"', 'id="quick-actions"'], false);
     }
 
     public function test_reminders_need_their_permission(): void

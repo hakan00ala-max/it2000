@@ -55,16 +55,10 @@
     }
     $blockH = 24 / DashboardStats::BLOCKS;
 @endphp
-@php $nowT = now()->setTimezone(\App\Support\Jalali::tz()); @endphp
 <div class="page-head"><div><h1>سلام {{ auth('staff')->user()->name }}</h1><p class="sub">گزارش فروشگاه · {{ $range->label() }}</p></div>
 <div class="head-side">
-<div class="now-card" id="now-card" data-now="{{ now()->getTimestampMs() }}" data-tz="{{ \App\Support\Jalali::tz() }}" role="timer" aria-label="تاریخ و ساعت تهران">
-<span class="now-date">@include('admin._icon', ['i' => 'calendar', 'px' => 18])<b data-date>{{ \App\Support\Jalali::WEEKDAYS[$nowT->dayOfWeek] }} {{ jd($nowT, 'j F Y') }}</b></span>
-<span class="now-clock"><time data-clock dir="ltr" aria-live="off">{{ fa($nowT->format('H:i:s')) }}</time><small>به وقت تهران</small></span>
-</div>
 @if (staff_can('orders.view'))<a class="btn out" href="{{ route('admin.orders.index') }}">@include('admin._icon', ['i' => 'receipt', 'px' => 18])همه سفارش‌ها</a>@endif</div></div>
 
-@include('admin.dashboard._quick')
 
 <div class="card range-card" id="range">
 <div class="range-row">
@@ -242,26 +236,7 @@
 @else{!! $empty('clock') !!}@endif
 </div>
 
-<script>
-// live clock on Tehran time; uses the server's time so a wrong clock on this computer does not matter
-(function () {
-  var box = document.getElementById('now-card'); if (!box || !window.Intl) { return; }
-  var tz = box.dataset.tz, skew = Number(box.dataset.now) - Date.now();
-  var clock = box.querySelector('[data-clock]'), date = box.querySelector('[data-date]');
-  var fT, fD;
-  try {
-    fT = new Intl.DateTimeFormat('fa-IR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
-    fD = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  } catch (e) { return; }
-  function part(parts, t) { for (var i = 0; i < parts.length; i++) { if (parts[i].type === t) { return parts[i].value; } } return ''; }
-  function tick() {
-    var d = new Date(Date.now() + skew), p = fT.formatToParts(d), q = fD.formatToParts(d);
-    clock.textContent = part(p, 'hour') + ':' + part(p, 'minute') + ':' + part(p, 'second');
-    var y = part(q, 'year').replace(/\s*ه\.?\s*ش\.?/, '');
-    if (y) { date.textContent = part(q, 'weekday') + ' ' + part(q, 'day') + ' ' + part(q, 'month') + ' ' + y; }
-    setTimeout(tick, 1000 - (Date.now() + skew) % 1000 + 5);
-  }
-  tick();
-})();
-</script>
+{{-- emergency buttons last: important but rarely used --}}
+@include('admin.dashboard._quick')
+
 @endsection
