@@ -37,6 +37,7 @@
 <div class="sum total"><span>مبلغ قابل پرداخت</span><span>{{ toman($s['grand']) }}</span></div>
 @unless ($s['empty'])@include('shop._coupon', ['s' => $s])@endunless
 <div class="note-box" style="margin:12px 0;font-size:13px">هزینه ارسال هنگام تحویل، طبق تعرفه شرکت حمل‌کننده پرداخت می‌شود. تحویل حضوری رایگان است.</div>
+@if (! $s['empty'] && \App\Support\SiteSwitch::paymentsPaused())@include('shop._payments_paused')@endif
 @if ($s['empty'])<span class="btn gray block" aria-disabled="true">کالای قابل خرید در سبد نیست</span>@else<a class="btn lg block" href="{{ route('checkout') }}">ادامه و ثبت سفارش</a>@endif
 </aside>
 </div>

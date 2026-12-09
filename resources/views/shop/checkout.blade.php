@@ -30,8 +30,13 @@
 <div class="sum"><span>هزینه ارسال</span><b>پس‌کرایه</b></div>
 <div class="sum total"><span>مبلغ قابل پرداخت</span><span>{{ toman($s['grand']) }}</span></div>
 @include('shop._coupon', ['s' => $s, 'outside' => true])
+@if (\App\Support\SiteSwitch::paymentsPaused())
+@include('shop._payments_paused')
+<button class="btn lg block gray" style="margin-top:14px" type="button" disabled aria-disabled="true">پرداخت موقتاً غیرفعال است</button>
+@else
 <button class="btn lg block" style="margin-top:14px" type="submit">پرداخت آنلاین</button>
 <small class="muted" style="display:block;margin-top:8px">با ثبت سفارش، به درگاه امن بانکی منتقل می‌شوید.</small>
+@endif
 </aside>
 </form>
 <form id="coupon-apply" method="POST" action="{{ route('cart.coupon') }}">@csrf</form>

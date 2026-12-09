@@ -8,5 +8,5 @@
 <div class="sum total"><span>مبلغ کل</span><span>{{ toman($o->grand_total) }}</span></div>
 <p style="color:#4a5568">تحویل به: {{ $o->ship_receiver_name }}، {{ $o->ship_city }}، {{ $o->ship_address }}</p>
 @if ($o->shipment)<p>کد رهگیری: <b class="ltr">{{ $o->shipment->tracking_code }}</b></p>@endif
-@if ($o->isPayable())<form method="POST" action="{{ route('account.orders.pay', $o->order_number) }}">@csrf<button class="btn" type="submit">پرداخت سفارش</button></form>@endif</div>
+@if ($o->isPayable() && \App\Support\SiteSwitch::paymentsPaused())@include('shop._payments_paused', ['compact' => true])@elseif ($o->isPayable())<form method="POST" action="{{ route('account.orders.pay', $o->order_number) }}">@csrf<button class="btn" type="submit">پرداخت سفارش</button></form>@endif</div>
 @endsection

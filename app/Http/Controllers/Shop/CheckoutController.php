@@ -38,6 +38,10 @@ class CheckoutController extends Controller
 
     public function store(Request $r)
     {
+        // payments switched off from the dashboard: do not even create an order that cannot be paid
+        if (\App\Support\SiteSwitch::paymentsPaused()) {
+            return redirect()->route('checkout')->with('error', \App\Support\SiteSwitch::paymentsPausedText());
+        }
         $customer = auth('web')->user();
         $r->validate([
             'shipping_method_id' => 'required|exists:shipping_methods,id',

@@ -22,7 +22,8 @@ class StaffController extends CrudController
             'columns' => [['label' => 'نام', 'key' => 'name'], ['label' => 'موبایل', 'key' => 'mobile'], ['label' => 'نقش', 'key' => 'role.title'],
                 ['label' => 'وضعیت', 'key' => 'status', 'type' => 'map', 'map' => ['active' => 'فعال', 'disabled' => 'غیرفعال']], ['label' => 'آخرین ورود', 'key' => 'last_login_at', 'type' => 'date'],
                 ['label' => 'رمز دو مرحله‌ای', 'key' => 'two_factor_confirmed_at', 'type' => 'date']],
-            'actions' => [['label' => 'ریست رمز دو مرحله‌ای', 'route' => 'admin.staff.reset2fa', 'class' => 'gray']],
+            'actions' => [['label' => 'ریست رمز دو مرحله‌ای', 'route' => 'admin.staff.reset2fa', 'class' => 'gray'],
+                ['label' => '👤 ورود به جای او', 'route' => 'admin.impersonate.staff', 'class' => 'out', 'if' => fn (StaffUser $s) => \App\Support\Impersonation::staffRefusal(auth('staff')->user(), $s) === null]],
             'fields' => [
                 ['name' => 'name', 'label' => 'نام و نام خانوادگی', 'rules' => 'required|max:100'],
                 ['name' => 'mobile', 'label' => 'موبایل (نام کاربری ورود)', 'dir' => 'ltr', 'rules' => 'required|max:20'],

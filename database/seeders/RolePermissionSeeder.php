@@ -33,7 +33,10 @@ class RolePermissionSeeder extends Seeder
             'content.manage' => 'مجله و مجوزها',
             'staff.activity' => 'گزارش فعالیت کارمندان',
             'gateways.manage' => 'درگاه‌های پرداخت',
+            'payments.pause' => 'قطع و وصل فوری پرداخت آنلاین (دکمه اضطراری داشبورد)',
+            'site.maintenance' => 'بستن موقت سایت برای به‌روزرسانی',
             'staff.manage' => 'کارمندان و دسترسی‌ها',
+            'staff.impersonate' => 'ورود به جای کارمند یا مشتری (برای بررسی)',
             'settings.manage' => 'تنظیمات فروشگاه (لوگو، ارسال، پیامک، تلگرام)',
             'backup.manage' => 'بکاپ و امنیت',
         ];
@@ -44,7 +47,7 @@ class RolePermissionSeeder extends Seeder
         $roles = [
             'admin' => ['ادمین', array_keys($permissions)],
             'manager' => ['مدیریت', [
-                'dashboard.view', 'reminders.manage', 'products.view', 'products.edit', 'products.edit_price', 'products.view_cost',
+                'dashboard.view', 'reminders.manage', 'payments.pause', 'products.view', 'products.edit', 'products.edit_price', 'products.view_cost',
                 'categories.manage', 'banners.manage', 'discounts.manage', 'used_items.manage', 'comments.moderate',
                 'orders.view', 'orders.update', 'orders.cancel', 'orders.refund', 'carts.view',
                 'customers.view', 'customers.edit', 'reports.sales', 'content.manage', 'staff.activity',

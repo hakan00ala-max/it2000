@@ -42,6 +42,9 @@ class PaymentService
         if (! $order->isPayable()) {
             throw new \RuntimeException('این سفارش قابل پرداخت نیست.');
         }
+        if (\App\Support\SiteSwitch::paymentsPaused()) {
+            throw new \RuntimeException(\App\Support\SiteSwitch::paymentsPausedText());
+        }
         $this->assertStillValid($order);
         $gateway = $gatewayId
             ? PaymentGateway::where('is_active', true)->find($gatewayId)

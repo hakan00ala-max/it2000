@@ -31,6 +31,14 @@ class EnsureStaff
         }
 
         $route = $request->route()?->getName();
+        if (\App\Support\Impersonation::active('staff')) {
+            // acting as someone else: their password and 2FA stay theirs
+            if (in_array($route, ['staff.password', 'staff.password.update', 'staff.2fa.setup', 'staff.2fa.setup.confirm'], true)) {
+                return redirect()->route('staff.dashboard')->with('error', 'در حالت «ورود به جای کارمند» نمی‌توانید رمز یا ورود دومرحله‌ای او را تغییر دهید.');
+            }
+
+            return $next($request);
+        }
         $free = ['staff.password', 'staff.password.update', 'staff.2fa.setup', 'staff.2fa.setup.confirm', 'staff.logout'];
 
         if ($user->must_change_password && ! in_array($route, $free, true)) {

@@ -784,3 +784,17 @@ main.post-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(
 .link-btn{background:none;border:0;padding:0;color:var(--c-danger-600);font-size:var(--fs-xs);cursor:pointer;text-decoration:underline}
 .pin-ok{color:var(--c-success-600,#15803d)}
 @media (max-width:640px){.addr-map .map{height:260px}}
+
+/* payments switched off from the admin dashboard */
+.pay-paused{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-radius:var(--radius-md);background:var(--c-warning-50);border:1px solid #fed7aa;color:var(--c-warning-700)}
+.pay-paused b{display:block;font-size:1rem;margin-bottom:2px}
+.pay-paused p{margin:0;font-size:.875rem;line-height:1.9;color:#7c2d12}
+.pay-paused .pp-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffedd5;color:#c2410c}
+.pay-paused.compact{margin:0 0 12px}
+
+/* staff-only bars: "acting as a customer" and "site closed to visitors" */
+.staff-bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:8px 14px;font-size:.875rem;font-weight:var(--fw-semibold);color:#fff;background:linear-gradient(90deg,#7c3aed,#db2777)}
+.staff-bar.mt{background:linear-gradient(90deg,#c2410c,#d97706)}
+.staff-bar form{margin:0}
+.staff-bar button{font:inherit;font-size:.8125rem;cursor:pointer;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 14px}
+.staff-bar button:hover{background:#fff;color:#7c3aed}

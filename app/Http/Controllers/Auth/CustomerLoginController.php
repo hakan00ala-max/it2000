@@ -79,6 +79,12 @@ class CustomerLoginController extends Controller
 
     public function logout(Request $request)
     {
+        // an admin acting as this customer: leave the customer only, keep the admin's own session
+        if (\App\Support\Impersonation::active('customer')) {
+            $c = \App\Support\Impersonation::stop();
+
+            return redirect()->route('admin.customers.show', $c['target'])->with('status', 'به حساب خودتان برگشتید.');
+        }
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

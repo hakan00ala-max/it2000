@@ -64,6 +64,8 @@
 </div>
 @if (staff_can('orders.view'))<a class="btn out" href="{{ route('admin.orders.index') }}">@include('admin._icon', ['i' => 'receipt', 'px' => 18])همه سفارش‌ها</a>@endif</div></div>
 
+@include('admin.dashboard._quick')
+
 <div class="card range-card" id="range">
 <div class="range-row">
 <nav class="seg" aria-label="بازه زمانی">@foreach (DashboardRange::PRESETS as $k => $t)<a href="{{ route('staff.dashboard', $k === 'today' ? [] : ['range' => $k]) }}" @class(['on' => $range->key === $k]) @if ($range->key === $k) aria-current="true" @endif>{{ $t }}</a>@endforeach</nav>
@@ -116,6 +118,9 @@
 </div>@endif
 </div>
 @endif
+
+{{-- site visits --}}
+@include('admin.dashboard._visits')
 
 <div class="dash-grid">
 <div class="card accent tone-c1" id="latest"><div class="card-head"><h2>@include('admin._icon', ['i' => 'receipt'])آخرین سفارش‌های این بازه</h2>@if (staff_can('orders.view'))<a href="{{ route('admin.orders.index') }}">همه ←</a>@endif</div>
