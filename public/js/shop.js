@@ -30,8 +30,22 @@
     if (!navigator.share) { b.style.display = 'none'; return; }
     b.addEventListener('click', function () { navigator.share({ title: b.dataset.title, url: b.dataset.nativeShare }); });
   });
-  // click tracking (phone / map links)
   var tok = document.querySelector('meta[name=csrf-token]');
+  // confirm this page view from a real browser: bots that only download pages never run this
+  (function () {
+    var pv = document.querySelector('meta[name=pv]');
+    if (!pv || !tok || navigator.webdriver) return;
+    var sent = false;
+    function send() {
+      if (sent || document.visibilityState !== 'visible') return;
+      sent = true;
+      var fd = new FormData(); fd.append('t', pv.content); fd.append('_token', tok.content);
+      if (navigator.sendBeacon) { navigator.sendBeacon('/track/view', fd); } else { fetch('/track/view', { method: 'POST', body: fd, credentials: 'same-origin', keepalive: true }); }
+    }
+    setTimeout(send, 1500);
+    document.addEventListener('visibilitychange', function () { setTimeout(send, 1500); });
+  })();
+  // click tracking (phone / map links)
   document.querySelectorAll('[data-track]').forEach(function (a) {
     a.addEventListener('click', function () {
       if (!tok) return;

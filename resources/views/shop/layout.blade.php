@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@if ($pvBeacon = request()->attributes->get('pv_beacon'))<meta name="pv" content="{{ $pvBeacon }}">@endif
 <title>@yield('title', setting('store_name', 'IT2000')) | {{ setting('company', 'تامین اندیشه میهن') }}</title>
 <meta name="description" content="@yield('description', 'فروشگاه اینترنتی تجهیزات IT: مانیتور، کیبورد، ماوس، قطعات کامپیوتر و لوازم جانبی')">
 @if ($fav = upload_url(setting('favicon')))<link rel="icon" href="{{ $fav }}">@endif
