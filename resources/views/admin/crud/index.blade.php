@@ -20,6 +20,7 @@
 @case('bool')<span class="b {{ $v ? 'b-ok' : 'b-gray' }}">{{ $v ? 'بله' : 'خیر' }}</span>@break
 @case('money')<span class="num nowrap">{{ $v === null ? '—' : toman($v) }}</span>@break
 @case('date'){{ $v ? jd($v) : '—' }}@break
+@case('due')<span class="nowrap">{{ $row->dueText() }}</span> <span class="b {{ $row->badge() }}">{{ $row->remainText() }}</span>@break
 @case('image')@if ($v)<img src="{{ upload_url($v) }}" alt="" height="44" style="height:44px;width:auto">@endif @break
 @case('map')@if ($col['key'] === 'status')<span class="b {{ ['active' => 'b-ok', 'published' => 'b-ok', 'draft' => 'b-gray', 'archived' => 'b-warn', 'disabled' => 'b-gray', 'hidden' => 'b-gray', 'sold' => 'b-info'][$v] ?? 'b-info' }}">{{ $col['map'][$v] ?? $v }}</span>@else{{ $col['map'][$v] ?? $v }}@endif @break
 @case('num')@if ($col['key'] === 'stock_quantity' && (int) $v <= 0)<span class="b b-bad">ناموجود</span>@else<span class="num">{{ fa($v) }}</span>@endif @break

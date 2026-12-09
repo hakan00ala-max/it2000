@@ -55,8 +55,14 @@
     }
     $blockH = 24 / DashboardStats::BLOCKS;
 @endphp
+@php($nowT = now()->setTimezone(\App\Support\Jalali::tz()))
 <div class="page-head"><div><h1>سلام {{ auth('staff')->user()->name }}</h1><p class="sub">گزارش فروشگاه · {{ $range->label() }}</p></div>
-@if (staff_can('orders.view'))<a class="btn out" href="{{ route('admin.orders.index') }}">@include('admin._icon', ['i' => 'receipt', 'px' => 18])همه سفارش‌ها</a>@endif</div>
+<div class="head-side">
+<div class="now-card" id="now-card" data-now="{{ now()->getTimestampMs() }}" data-tz="{{ \App\Support\Jalali::tz() }}" role="timer" aria-label="تاریخ و ساعت تهران">
+<span class="now-date">@include('admin._icon', ['i' => 'calendar', 'px' => 18])<b data-date>{{ \App\Support\Jalali::WEEKDAYS[$nowT->dayOfWeek] }} {{ jd($nowT, 'j F Y') }}</b></span>
+<span class="now-clock"><time data-clock dir="ltr" aria-live="off">{{ fa($nowT->format('H:i:s')) }}</time><small>به وقت تهران</small></span>
+</div>
+@if (staff_can('orders.view'))<a class="btn out" href="{{ route('admin.orders.index') }}">@include('admin._icon', ['i' => 'receipt', 'px' => 18])همه سفارش‌ها</a>@endif</div></div>
 
 @if (staff_can('site.maintenance'))@include('admin._maintenance_cta')@endif
 
@@ -90,6 +96,28 @@
 @if (staff_can('carts.view'))<a class="stat tint tone-c2" href="{{ route('admin.carts.index', ['f' => 'new']) }}"><span class="si">@include('admin._icon', ['i' => 'cart', 'px' => 24])</span><span class="st"><b>{{ fa($abandoned) }}</b><span>سبد رهاشده برای پیگیری</span></span><span class="go">پیگیری ←</span></a>@endif
 <div @class(['stat tint tone-c8', 'alert' => $outOfStock > 0])><span class="si">@include('admin._icon', ['i' => 'alert', 'px' => 24])</span><span class="st"><b>{{ fa($outOfStock) }}</b><span>محصول ناموجود</span></span></div>
 </div>
+
+{{-- reminders: upcoming shop tasks by date (hosting, eNamad, domain...) --}}
+@if ($reminders !== null)
+<div class="card accent tone-c7" id="reminders"><div class="card-head"><h2>@include('admin._icon', ['i' => 'bell'])یادآورها و کارهای پیش رو @if ($remindersOpen)<span class="b b-info">{{ fa($remindersOpen) }}</span>@endif</h2>
+<span class="head-links"><a href="{{ route('admin.reminders.create') }}">+ یادآور جدید</a><a href="{{ route('admin.reminders.index') }}">همه ←</a></span></div>
+@if ($reminders->isEmpty())<div class="empty sm"><div class="ei">@include('admin._icon', ['i' => 'bell', 'px' => 24])</div><b>یادآوری ثبت نشده</b><p>تاریخ تمدید هاست، دامنه، اینماد و هر کار دیگری را اضافه کنید تا اینجا به ترتیب تاریخ ببینید.</p></div>
+@else<div class="rem-list">
+@foreach ($reminders as $rm)
+@php([$tone, $ic] = $rm->style())
+<div class="rem u-{{ $rm->urgency() }} tone-{{ $tone }}">
+<div class="rem-date"><b>{{ $rm->jdue('j') }}</b><span>{{ $rm->jdue('F') }}</span><small>{{ $rm->jdue('Y') }}</small></div>
+<div class="rem-body">
+<div class="rem-top"><span class="rem-kind">@include('admin._icon', ['i' => $ic, 'px' => 14]){{ $rm->kindTitle() }}</span><span class="rem-left">@if (in_array($rm->urgency(), ['overdue', 'today', 'soon']))@include('admin._icon', ['i' => 'alert', 'px' => 14])@endif{{ $rm->remainText() }}</span></div>
+<b class="rem-title">{{ $rm->title }}</b>
+<small class="rem-when">{{ $rm->dueText() }}@if ($rm->repeat !== 'none') · {{ \App\Models\Reminder::REPEATS[$rm->repeat] }}@endif</small>
+@if ($rm->description)<p class="rem-desc">{{ $rm->description }}</p>@endif
+<div class="rem-act"><form method="POST" action="{{ route('admin.reminders.done', $rm->id) }}">@csrf<button class="btn sm green" type="submit">@include('admin._icon', ['i' => 'check', 'px' => 14])انجام شد</button></form><a class="btn sm ghost" href="{{ route('admin.reminders.edit', $rm->id) }}">@include('admin._icon', ['i' => 'edit', 'px' => 14])ویرایش</a></div>
+</div></div>
+@endforeach
+</div>@endif
+</div>
+@endif
 
 <div class="dash-grid">
 <div class="card accent tone-c1" id="latest"><div class="card-head"><h2>@include('admin._icon', ['i' => 'receipt'])آخرین سفارش‌های این بازه</h2>@if (staff_can('orders.view'))<a href="{{ route('admin.orders.index') }}">همه ←</a>@endif</div>
@@ -200,4 +228,26 @@
 @else{!! $empty('clock') !!}@endif
 </div>
 
+<script>
+// live clock on Tehran time; uses the server's time so a wrong clock on this computer does not matter
+(function () {
+  var box = document.getElementById('now-card'); if (!box || !window.Intl) { return; }
+  var tz = box.dataset.tz, skew = Number(box.dataset.now) - Date.now();
+  var clock = box.querySelector('[data-clock]'), date = box.querySelector('[data-date]');
+  var fT, fD;
+  try {
+    fT = new Intl.DateTimeFormat('fa-IR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    fD = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  } catch (e) { return; }
+  function part(parts, t) { for (var i = 0; i < parts.length; i++) { if (parts[i].type === t) { return parts[i].value; } } return ''; }
+  function tick() {
+    var d = new Date(Date.now() + skew), p = fT.formatToParts(d), q = fD.formatToParts(d);
+    clock.textContent = part(p, 'hour') + ':' + part(p, 'minute') + ':' + part(p, 'second');
+    var y = part(q, 'year').replace(/\s*ه\.?\s*ش\.?/, '');
+    if (y) { date.textContent = part(q, 'weekday') + ' ' + part(q, 'day') + ' ' + part(q, 'month') + ' ' + y; }
+    setTimeout(tick, 1000 - (Date.now() + skew) % 1000 + 5);
+  }
+  tick();
+})();
+</script>
 @endsection

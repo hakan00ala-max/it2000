@@ -129,4 +129,55 @@ class Jalali
 
         return Carbon::create($y, $mo, $d, $h, $mi, 0, self::tz())->setTimezone(config('app.timezone'));
     }
+
+    /** Persian weekday names by Carbon dayOfWeek (0 = Sunday). */
+    public const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+
+    /** Parse a date with no time ("1405/10/01", "۱۴۰۵-۱۰-۱" or Gregorian "2026-12-22") to a Gregorian "Y-m-d" string, or null. */
+    public static function parseDate(?string $input): ?string
+    {
+        $s = trim(Mobile::digits((string) $input));
+        if (! preg_match('#^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$#', $s, $m)) {
+            return null;
+        }
+        [$y, $mo, $d] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+        if ($y < 1700) {
+            if ($mo < 1 || $mo > 12 || $d < 1 || $d > self::monthDays($y, $mo)) {
+                return null;
+            }
+            [$y, $mo, $d] = self::toGregorian($y, $mo, $d);
+        }
+
+        return checkdate($mo, $d, $y) ? sprintf('%04d-%02d-%02d', $y, $mo, $d) : null;
+    }
+
+    public static function isLeap(int $jy): bool
+    {
+        [$gy, $gm, $gd] = self::toGregorian($jy, 12, 30);
+
+        return self::toJalali($gy, $gm, $gd) === [$jy, 12, 30];
+    }
+
+    public static function monthDays(int $jy, int $jm): int
+    {
+        return $jm <= 6 ? 31 : ($jm <= 11 ? 30 : (self::isLeap($jy) ? 30 : 29));
+    }
+
+    /** Move a Gregorian "Y-m-d" date forward by whole Jalali months, keeping the day (clamped to the month's length). */
+    public static function addMonths(string $ymd, int $months): string
+    {
+        [$gy, $gm, $gd] = array_map('intval', explode('-', substr($ymd, 0, 10)));
+        [$jy, $jm, $jd] = self::toJalali($gy, $gm, $gd);
+        $idx = $jy * 12 + ($jm - 1) + $months;
+        [$jy, $jm] = [intdiv($idx, 12), $idx % 12 + 1];
+        [$gy, $gm, $gd] = self::toGregorian($jy, $jm, min($jd, self::monthDays($jy, $jm)));
+
+        return sprintf('%04d-%02d-%02d', $gy, $gm, $gd);
+    }
+
+    /** Today's date on the shop's wall clock (Tehran), as "Y-m-d". */
+    public static function today(): string
+    {
+        return Carbon::now(self::tz())->format('Y-m-d');
+    }
 }
