@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
+use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReminderController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
@@ -12,7 +12,7 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
         'products' => ProductController::class, 'categories' => CategoryController::class, 'attributes' => AttributeController::class, 'brands' => BrandController::class,
         'used' => UsedItemController::class, 'banners' => BannerController::class, 'articles' => ArticleController::class, 'licenses' => LicenseController::class,
         'gateways' => GatewayController::class, 'shipping' => ShippingMethodController::class, 'menu' => MenuItemController::class, 'templates' => MessageTemplateController::class,
-        'staff' => StaffController::class, 'discounts' => DiscountController::class,
+        'staff' => StaffController::class, 'discounts' => DiscountController::class, 'reminders' => ReminderController::class,
     ];
     foreach ($crud as $name => $ctrl) {
         Route::get("/$name", [$ctrl, 'index'])->name("admin.$name.index");
@@ -23,6 +23,7 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
         Route::post("/$name/{id}/delete", [$ctrl, 'destroy'])->whereNumber('id')->name("admin.$name.destroy");
     }
     Route::post('/discounts/{id}/toggle', [DiscountController::class, 'toggle'])->name('admin.discounts.toggle');
+    Route::post('/reminders/{id}/done', [ReminderController::class, 'done'])->whereNumber('id')->name('admin.reminders.done');
     Route::post('/banners/{id}/toggle', [BannerController::class, 'toggle'])->name('admin.banners.toggle');
     Route::get('/roles', [RoleController::class, 'index'])->name('admin.roles.index');
     Route::get('/roles/create', [RoleController::class, 'create'])->name('admin.roles.create');

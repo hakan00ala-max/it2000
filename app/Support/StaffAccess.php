@@ -22,7 +22,7 @@ class StaffAccess
 
     /** Area of the admin panel each permission belongs to, by code prefix. */
     private const AREAS = [
-        'dashboard' => 'داشبورد',
+        'dashboard' => 'داشبورد', 'reminders' => 'داشبورد',
         'orders' => 'سفارش‌ها و فروش', 'carts' => 'سفارش‌ها و فروش', 'customers' => 'مشتریان',
         'reports' => 'گزارش‌ها',
         'discounts' => 'کدهای تخفیف',

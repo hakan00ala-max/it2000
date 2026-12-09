@@ -20,13 +20,14 @@
 @case('bool')<span class="b {{ $v ? 'b-ok' : 'b-gray' }}">{{ $v ? 'بله' : 'خیر' }}</span>@break
 @case('money')<span class="num nowrap">{{ $v === null ? '—' : toman($v) }}</span>@break
 @case('date'){{ $v ? jd($v) : '—' }}@break
+@case('due')<span class="nowrap">{{ $row->dueText() }}</span> <span class="b {{ $row->badge() }}">{{ $row->remainText() }}</span>@break
 @case('image')@if ($v)<img src="{{ upload_url($v) }}" alt="" height="44" style="height:44px;width:auto">@endif @break
 @case('map')@if ($col['key'] === 'status')<span class="b {{ ['active' => 'b-ok', 'published' => 'b-ok', 'draft' => 'b-gray', 'archived' => 'b-warn', 'disabled' => 'b-gray', 'hidden' => 'b-gray', 'sold' => 'b-info'][$v] ?? 'b-info' }}">{{ $col['map'][$v] ?? $v }}</span>@else{{ $col['map'][$v] ?? $v }}@endif @break
 @case('num')@if ($col['key'] === 'stock_quantity' && (int) $v <= 0)<span class="b b-bad">ناموجود</span>@else<span class="num">{{ fa($v) }}</span>@endif @break
 @default{{ \Illuminate\Support\Str::limit((string) $v, 70) }}
 @endswitch</td>@endforeach
 <td class="act"><div class="actions end">
-@foreach (($c['actions'] ?? []) as $a)<form method="POST" action="{{ route($a['route'], $row->id) }}" style="display:inline">@csrf<button class="btn sm {{ $a['class'] ?? 'out' }}" type="submit">{{ $a['label'] }}</button></form>@endforeach
+@foreach (($c['actions'] ?? []) as $a)@continue(isset($a['if']) && ! ($a['if'])($row))<form method="POST" action="{{ route($a['route'], $row->id) }}" style="display:inline">@csrf<button class="btn sm {{ $a['class'] ?? 'out' }}" type="submit">{{ $a['label'] }}</button></form>@endforeach
 <a class="btn sm out" href="{{ route($c['route'].'.edit', $row->id) }}">@include('admin._icon', ['i' => 'edit', 'px' => 16])ویرایش</a>
 @if (($c['can_delete'] ?? true) !== false)<form method="POST" action="{{ route($c['route'].'.destroy', $row->id) }}" style="display:inline" onsubmit="return confirm('حذف شود؟')">@csrf<button class="btn sm red" type="submit" aria-label="حذف">@include('admin._icon', ['i' => 'trash', 'px' => 16])حذف</button></form>@endif</div></td></tr>
 @empty<tr><td class="empty-cell" colspan="{{ count($c['columns']) + 1 }}"><div class="empty"><div class="ei">@include('admin._icon', ['i' => request()->filled('q') ? 'search' : 'inbox', 'px' => 28])</div><b>موردی یافت نشد</b><p>@if (request()->filled('q'))برای «{{ $q }}» نتیجه‌ای نبود. عبارت دیگری را امتحان کنید.@else هنوز {{ $c['single'] ?? 'موردی' }} ثبت نشده است.@endif</p></div></td></tr>@endforelse

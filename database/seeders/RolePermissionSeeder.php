@@ -12,6 +12,7 @@ class RolePermissionSeeder extends Seeder
     {
         $permissions = [
             'dashboard.view' => 'مشاهده داشبورد',
+            'reminders.manage' => 'یادآورها (تمدید هاست، دامنه، اینماد و...)',
             'products.view' => 'مشاهده محصولات',
             'products.edit' => 'ویرایش محصولات',
             'products.edit_price' => 'تغییر قیمت',
@@ -43,7 +44,7 @@ class RolePermissionSeeder extends Seeder
         $roles = [
             'admin' => ['ادمین', array_keys($permissions)],
             'manager' => ['مدیریت', [
-                'dashboard.view', 'products.view', 'products.edit', 'products.edit_price', 'products.view_cost',
+                'dashboard.view', 'reminders.manage', 'products.view', 'products.edit', 'products.edit_price', 'products.view_cost',
                 'categories.manage', 'banners.manage', 'discounts.manage', 'used_items.manage', 'comments.moderate',
                 'orders.view', 'orders.update', 'orders.cancel', 'orders.refund', 'carts.view',
                 'customers.view', 'customers.edit', 'reports.sales', 'content.manage', 'staff.activity',
