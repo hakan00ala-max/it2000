@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, ImpersonateController, MaintenanceController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReminderController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
+use App\Http\Controllers\Admin\{ArticleController, AttributeController, AuditController, BannerController, BrandController, CartAdminController, CategoryController, CommentAdminController, ContactAdminController, CustomerAdminController, DashboardController, ImpersonateController, MaintenanceController, SiteSwitchController, DiscountController, GatewayController, LicenseController, MenuItemController, MessageTemplateController, OrderController, RoleController, ProductController, ReminderController, ReportController, SettingsController, ShippingMethodController, StaffController, UsedItemController};
 use App\Http\Middleware\EnsureStaff;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +53,7 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
     Route::get('/reports', [ReportController::class, 'index'])->name('admin.reports');
     Route::get('/audit', [AuditController::class, 'index'])->name('admin.audit');
 
+    Route::post('/switch/payments', [SiteSwitchController::class, 'payments'])->name('admin.switch.payments');
     Route::post('/maintenance/on', [MaintenanceController::class, 'enable'])->name('admin.maintenance.on');
     Route::post('/maintenance/off', [MaintenanceController::class, 'disable'])->name('admin.maintenance.off');
 

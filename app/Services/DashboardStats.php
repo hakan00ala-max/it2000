@@ -92,7 +92,82 @@ class DashboardStats
             'customers' => $this->customers($customers),
             'funnel' => $this->funnel($visitors, $orders),
             'coupons' => $this->coupons(),
+            'visits' => $this->visits($visitors, $prevVisitors),
         ];
+    }
+
+    /**
+     * Site visits in the range: page views, unique visitors (one browser = one visitor, by first-party cookie),
+     * a trend on the same buckets as the sales chart, most-viewed pages and the mobile/desktop split.
+     * Bots, staff browsing the shop and link previews are never recorded (see TrackPageView).
+     */
+    private function visits(int $visitors, int $prevVisitors): array
+    {
+        $r = $this->range;
+        $tz = Jalali::tz();
+        $trend = array_map(fn ($b) => ['label' => $b['label'], 'tip' => $b['tip'], 'v' => 0, 'u' => 0], $this->trendBuckets());
+        $seen = [];
+        $views = 0;
+        $pages = [];
+        $dev = ['mobile' => [], 'desktop' => []];
+        $q = PageView::query()->toBase()->whereBetween('created_at', [$r->start, $r->end])->select(['id', 'created_at', 'visitor_token', 'path', 'device_type']);
+        foreach ($q->lazyById(2000) as $v) {
+            $views++;
+            $key = $this->trendKey(\Illuminate\Support\Carbon::parse($v->created_at, 'UTC')->setTimezone($tz));
+            if (isset($trend[$key])) {
+                $trend[$key]['v']++;
+                if (! isset($seen[$key][$v->visitor_token])) {
+                    $seen[$key][$v->visitor_token] = true;
+                    $trend[$key]['u']++;
+                }
+            }
+            $pages[$v->path] = ($pages[$v->path] ?? 0) + 1;
+            $dev[$v->device_type === 'mobile' ? 'mobile' : 'desktop'][$v->visitor_token] = true;
+        }
+        unset($seen);
+        arsort($pages);
+
+        return [
+            'views' => $views,
+            'visitors' => $visitors,
+            'prevViews' => PageView::whereBetween('created_at', [$r->previous()->start, $r->previous()->end])->count(),
+            'prevVisitors' => $prevVisitors,
+            'online' => PageView::where('created_at', '>=', now()->subMinutes(5))->distinct()->count('visitor_token'),
+            'trend' => array_values($trend),
+            'pages' => $this->pageLabels(array_slice($pages, 0, 6, true)),
+            'mobile' => count($dev['mobile']),
+            'desktop' => count($dev['desktop']),
+        ];
+    }
+
+    /** @param array<string,int> $pages path => views  @return list<array{path:string,label:string,n:int}> */
+    private function pageLabels(array $pages): array
+    {
+        $slugs = ['product' => [], 'category' => [], 'blog' => [], 'used' => []];
+        foreach (array_keys($pages) as $path) {
+            if (preg_match('#^/(product|category|blog|used)/([^/]+)$#', $path, $m)) {
+                $slugs[$m[1]][] = urldecode($m[2]);
+            }
+        }
+        $names = [
+            'product' => $slugs['product'] ? \App\Models\Product::whereIn('slug', $slugs['product'])->pluck('name', 'slug')->all() : [],
+            'category' => $slugs['category'] ? \App\Models\Category::whereIn('slug', $slugs['category'])->pluck('name', 'slug')->all() : [],
+            'blog' => $slugs['blog'] ? \App\Models\Article::whereIn('slug', $slugs['blog'])->pluck('title', 'slug')->all() : [],
+            'used' => $slugs['used'] ? \App\Models\UsedItem::whereIn('slug', $slugs['used'])->pluck('name', 'slug')->all() : [],
+        ];
+        $fixed = ['/' => 'صفحه اصلی', '/search' => 'جستجو', '/discounts' => 'تخفیف‌ها', '/brands' => 'برندها', '/contact' => 'تماس با ما',
+            '/licenses' => 'مجوزها', '/used' => 'کالای دست دوم', '/blog' => 'مجله'];
+        $kind = ['product' => 'محصول', 'category' => 'دسته', 'blog' => 'مقاله', 'used' => 'دست دوم'];
+        $out = [];
+        foreach ($pages as $path => $n) {
+            $label = $fixed[$path] ?? null;
+            if (! $label && preg_match('#^/(product|category|blog|used)/([^/]+)$#', $path, $m)) {
+                $label = $kind[$m[1]].': '.($names[$m[1]][urldecode($m[2])] ?? urldecode($m[2]));
+            }
+            $out[] = ['path' => $path, 'label' => $label ?? $path, 'n' => $n];
+        }
+
+        return $out;
     }
 
     private function visitors(DashboardRange $r): int

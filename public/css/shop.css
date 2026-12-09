@@ -798,3 +798,10 @@ main.post-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(
 .sys-bar.imp button { background: #3b2300; color: #fff; }
 .sys-bar.maint a, .sys-bar.maint button { background: #fff; color: var(--c-ink-950); }
 .sys-ic { font-size: 18px; }
+
+/* payments switched off from the admin dashboard */
+.pay-paused{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border-radius:var(--radius-md);background:var(--c-warning-50);border:1px solid #fed7aa;color:var(--c-warning-700)}
+.pay-paused b{display:block;font-size:1rem;margin-bottom:2px}
+.pay-paused p{margin:0;font-size:.875rem;line-height:1.9;color:#7c2d12}
+.pay-paused .pp-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffedd5;color:#c2410c}
+.pay-paused.compact{margin:0 0 12px}

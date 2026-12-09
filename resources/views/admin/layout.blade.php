@@ -65,6 +65,8 @@ $me = auth('staff')->user();
 </div>
 </header>
 <main class="content" id="main" tabindex="-1">
+@php($payOff = \App\Support\SiteSwitch::paymentsPaused())
+@if ($payOff)<div class="pay-bar" role="alert">@include('admin._icon', ['i' => 'card', 'px' => 20])<div><b>پرداخت آنلاین متوقف است</b><span>از {{ jd($payOff['at'], 'j F H:i') }} توسط {{ $payOff['by_name'] ?? '—' }}@if (! empty($payOff['reason'])) · {{ $payOff['reason'] }}@endif · مشتری‌ها نمی‌توانند پرداخت کنند.</span></div>@if (staff_can(\App\Support\SiteSwitch::PERM_PAYMENTS) && ! request()->routeIs('staff.dashboard'))<a class="btn sm light" href="{{ route('staff.dashboard') }}#quick-actions">مدیریت</a>@endif</div>@endif
 @if (session('status'))<div class="flash ok" role="status">@include('admin._icon', ['i' => 'check'])<div>{{ session('status') }}</div></div>@endif
 @if (session('error'))<div class="flash err" role="alert">@include('admin._icon', ['i' => 'alert'])<div>{{ session('error') }}</div></div>@endif
 @if ($errors->any())<div class="flash err" role="alert">@include('admin._icon', ['i' => 'alert'])<div>@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div></div>@endif
