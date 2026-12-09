@@ -24,7 +24,7 @@ class SettingsController extends AdminBase
         'tax' => ['text' => ['tax_percent'], 'check' => ['tax_enabled'], 'file' => [], 'secret' => []],
         'alerts' => ['text' => ['low_stock_default', 'unpaid_order_alert_minutes'], 'check' => [], 'file' => [], 'secret' => []],
         'sms' => ['text' => ['sms_sender'], 'check' => ['sms_enabled', 'sms_dev_mode'], 'file' => [], 'secret' => ['sms_api_key']],
-        'telegram' => ['text' => ['telegram_chat_id', 'telegram_proxy_url'], 'check' => ['telegram_enabled', 'telegram_on_paid_order', 'telegram_on_new_comment', 'telegram_on_low_stock'], 'file' => [], 'secret' => ['telegram_bot_token']],
+        'telegram' => ['text' => ['telegram_chat_id', 'telegram_proxy_url'], 'check' => ['telegram_enabled', 'telegram_on_paid_order', 'telegram_on_new_comment', 'telegram_on_low_stock', 'telegram_on_failed_payment'], 'file' => [], 'secret' => ['telegram_bot_token']],
     ];
 
     public function index()

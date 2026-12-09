@@ -77,4 +77,34 @@ class Telegram
             'روش تحویل: '.optional($order->shippingMethod)->title,
         ]));
     }
+
+    /** @param array<string,int> $items product name => stock left */
+    public static function lowStock(array $items): bool
+    {
+        if (! $items || Setting::get('telegram_on_low_stock') !== '1') {
+            return false;
+        }
+        $lines = ['⚠️ موجودی این کالاها کم شد'];
+        foreach ($items as $name => $left) {
+            $lines[] = '• '.$name.': '.($left > 0 ? $left.' عدد مانده' : 'تمام شد');
+        }
+
+        return static::send(implode("\n", $lines));
+    }
+
+    public static function paymentFailed(Order $order, ?string $reason): bool
+    {
+        if (Setting::get('telegram_on_failed_payment') !== '1') {
+            return false;
+        }
+        $order->loadMissing('customer');
+
+        return static::send(implode("\n", array_filter([
+            '❌ پرداخت ناموفق',
+            'شماره سفارش: '.$order->order_number,
+            'مبلغ: '.Money::format($order->grand_total).' تومان',
+            'مشتری: '.trim(($order->customer->first_name ?? '').' '.($order->customer->last_name ?? '')).' '.($order->customer->mobile ?? ''),
+            $reason ? 'علت: '.mb_substr($reason, 0, 200) : null,
+        ])));
+    }
 }

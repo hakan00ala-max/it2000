@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\CartService;
 use App\Services\Notifier;
+use App\Support\Telegram;
 use App\Services\Payment\Gateways\TestGateway;
 use App\Services\Payment\Gateways\UnsupportedGateway;
 use App\Services\Payment\Gateways\ZarinpalGateway;
@@ -126,14 +127,22 @@ class PaymentService
             if ($order->payment_status !== 'paid') {
                 $order->update(['payment_status' => 'failed']);
             }
+            try {
+                Telegram::paymentFailed($order, $result->message);
+            } catch (\Throwable $e) {
+                Log::warning('Telegram failed: '.$e->getMessage());
+            }
 
             return [$order, false, $result->message ?? 'پرداخت ناموفق بود.'];
         }
 
-        $this->finalize($payment->id, $result);
+        $lowStock = $this->finalize($payment->id, $result);
         $order->refresh();
         try {
             app(Notifier::class)->paymentConfirmed($order);
+            if ($lowStock) {
+                Telegram::lowStock($lowStock);
+            }
         } catch (\Throwable $e) {
             Log::warning('Notifier failed: '.$e->getMessage());
         }
@@ -141,12 +150,13 @@ class PaymentService
         return [$order, true, 'پرداخت با موفقیت انجام شد.'];
     }
 
-    private function finalize(int $paymentId, VerifyResult $r): void
+    /** @return array<string,int> products that just dropped to/below their low-stock threshold (name => stock left) */
+    private function finalize(int $paymentId, VerifyResult $r): array
     {
-        DB::transaction(function () use ($paymentId, $r) {
+        return DB::transaction(function () use ($paymentId, $r) {
             $payment = Payment::lockForUpdate()->find($paymentId);
             if ($payment->status === 'success') {
-                return;
+                return [];
             }
             $payment->update(['status' => 'success', 'ref_id' => $r->refId, 'card_pan_masked' => $r->card, 'paid_at' => now(), 'verified_at' => now(), 'tracking_code' => $r->refId]);
 
@@ -154,10 +164,12 @@ class PaymentService
             if ($order->status !== 'pending_payment') {
                 OrderNote::create(['order_id' => $order->id, 'note' => 'هشدار: پرداخت موفق پس از تغییر وضعیت سفارش به «'.$order->statusTitle().'» ثبت شد. بررسی دستی لازم است.', 'created_at' => now()]);
 
-                return;
+                return [];
             }
 
             $short = [];
+            $low = [];
+            $defaultThreshold = (int) setting('low_stock_default', 3);
             foreach ($order->items as $it) {
                 if (! $it->product_id) {
                     continue;
@@ -170,6 +182,10 @@ class PaymentService
                     $short[] = $p->name;
                 }
                 $after = $p->stock_quantity - $it->quantity;
+                $threshold = $p->low_stock_threshold ?? $defaultThreshold;
+                if ($p->stock_quantity > $threshold && $after <= $threshold) {
+                    $low[$p->name] = $after; // only when it crosses the line, so one alert per product
+                }
                 $p->update(['stock_quantity' => $after]);
                 StockMovement::create(['product_id' => $p->id, 'change' => -$it->quantity, 'quantity_after' => $after, 'reason' => 'order', 'order_id' => $order->id, 'created_at' => now()]);
             }
@@ -190,6 +206,8 @@ class PaymentService
                 $cart->items()->delete();
                 $cart->update(['status' => 'converted', 'followup_status' => 'purchased']);
             }
+
+            return $low;
         });
     }
 }
