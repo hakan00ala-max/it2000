@@ -20,6 +20,8 @@ class TelegramAlertsTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PW = 'Str0ng-Passw0rd-x';
+
     private Product $monitor;
     private ShippingMethod $ship;
 
@@ -96,7 +98,7 @@ class TelegramAlertsTest extends TestCase
     {
         config(['it2000.staff.two_factor_required' => false]);
         $this->seed(\Database\Seeders\RolePermissionSeeder::class);
-        $this->actingAsStaff(\App\Models\StaffUser::create(['name' => 'admin', 'mobile' => '09120000001', 'password' => 'Secret-pass-123',
+        $this->actingAsStaff(\App\Models\StaffUser::create(['name' => 'admin', 'mobile' => '09120000001', 'password' => self::PW,
             'role_id' => \App\Models\Role::where('code', 'admin')->value('id'), 'status' => 'active', 'must_change_password' => false]));
         $this->post(route('admin.settings.save', 'telegram'), ['telegram_chat_id' => '42', 'telegram_enabled' => '1', 'telegram_on_failed_payment' => '1'])->assertRedirect(route('admin.settings'));
         $this->assertSame('1', Setting::get('telegram_on_failed_payment'));
