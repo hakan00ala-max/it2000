@@ -2,6 +2,7 @@
     // Also used by errors/503 (php artisan down during a deploy), so every value has a safe fallback.
     $message ??= \App\Support\Maintenance::DEFAULT_MESSAGE;
     $until ??= null;
+    $preview ??= false;
     $phone = setting('phone', '02141603');
     $tel = preg_replace('/\D/', '', digits_en($phone));
 @endphp
@@ -45,11 +46,13 @@ p.msg{margin:0 auto;max-width:480px;color:rgba(255,255,255,.78);font-size:16px;w
 .help a:focus-visible{outline:3px solid #8fb0fa;outline-offset:3px}
 .foot{font-size:13px;color:rgba(255,255,255,.45)}
 .ltr{direction:ltr;unicode-bidi:isolate}
+.pv{position:fixed;top:0;inset-inline:0;z-index:5;text-align:center;font-size:13px;font-weight:700;padding:6px 12px;background:#fbbf24;color:#3b2300}
 @media (max-width:520px){.card{padding:30px 20px 26px;border-radius:22px}.art{width:150px;height:125px}p.msg{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.g1,.g2,.bar span,.badge i{animation:none}.bar span{width:100%;opacity:.6}}
 </style>
 </head>
 <body>
+@if ($preview)<div class="pv">پیش‌نمایش برای مدیر: مشتریان همین صفحه را می‌بینند@if (! \App\Support\Maintenance::on()) (سایت الان باز است)@endif</div>@endif
 <div class="grid" aria-hidden="true"></div>
 <div class="wrap">
 <span class="brand" aria-label="it2000.ir">it<i>2000</i><u>.ir</u></span>

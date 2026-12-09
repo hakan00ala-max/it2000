@@ -31,6 +31,7 @@ $menu = [
  ['کارمندان و مدیران', 'admin.staff.index', 'staff.manage', 'کارمندان و دسترسی‌ها', 'badge'],
  ['نقش‌ها و سطح دسترسی', 'admin.roles.index', 'staff.manage', 'کارمندان و دسترسی‌ها', 'shield'],
  ['گزارش فعالیت‌ها', 'admin.audit', 'staff.activity', 'کارمندان و دسترسی‌ها', 'activity'],
+ ['ورود به‌جای کاربر', 'impersonate.index', 'staff.impersonate', 'کارمندان و دسترسی‌ها', 'eye'],
 ];
 $last = null;
 $me = auth('staff')->user();

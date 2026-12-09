@@ -25,6 +25,6 @@
 <div class="sys-bar maint" role="status"><div class="sys-in">
 <span class="sys-ic" aria-hidden="true">🛠</span>
 <span class="sys-t"><b>سایت برای مشتریان بسته است</b> و صفحه «در حال به‌روزرسانی» را می‌بینند. {{ $inPanel ? '' : 'شما چون وارد پنل هستید سایت را عادی می‌بینید.' }}</span>
-@if (staff_can('site.maintenance'))<a href="{{ route('staff.dashboard') }}#maintenance">باز کردن سایت</a>@endif
+@if (staff_can('site.maintenance'))<a href="{{ route('admin.maintenance.preview') }}" target="_blank" rel="noopener">صفحه مشتری</a><a href="{{ route('staff.dashboard') }}#maintenance">باز کردن سایت</a>@endif
 </div></div>
 @endif

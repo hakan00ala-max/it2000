@@ -74,6 +74,12 @@ class MaintenanceImpersonationTest extends TestCase
         $this->get('/')->assertOk();
     }
 
+    public function test_admin_can_preview_the_customer_page_while_staying_signed_in(): void
+    {
+        $this->actingAsStaff($this->staff('admin'))->get('/admin/maintenance/preview')->assertOk()->assertSee('به‌زودی با تجربه‌ای بهتر برمی‌گردیم')->assertSee('پیش‌نمایش برای مدیر');
+        $this->actingAsStaff($this->staff('operator'))->get('/admin/maintenance/preview')->assertForbidden();
+    }
+
     public function test_laravel_down_page_uses_the_same_design(): void
     {
         $this->assertStringContainsString('به‌زودی با تجربه‌ای بهتر برمی‌گردیم', view('errors.503')->render());
@@ -164,6 +170,26 @@ class MaintenanceImpersonationTest extends TestCase
         $this->assertNull(auth('web')->user());
         $this->assertSame($admin->id, auth('staff')->id());
         $this->assertDatabaseHas('audit_logs', ['action' => 'impersonate_customer_stop', 'staff_id' => $admin->id, 'subject_id' => $c->id]);
+    }
+
+    public function test_menu_page_lists_people_to_view_as_and_finds_customers(): void
+    {
+        $admin = $this->staff('admin');
+        $op = $this->staff('operator', ['name' => 'Sara operator']);
+        $c = Customer::create(['mobile' => '09121231234', 'first_name' => 'Ali', 'status' => 'active']);
+
+        $this->actingAsStaff($admin)->get('/admin')->assertSee(route('impersonate.index'))->assertSee('ورود به‌جای کاربر');
+        $this->actingAsStaff($admin)->get('/admin/impersonate')->assertOk()->assertSee(route('impersonate.staff', $op->id))->assertDontSee(route('impersonate.staff', $admin->id));
+        $this->actingAsStaff($admin)->get('/admin/impersonate?q=۱۲۳۱۲۳۴')->assertOk()->assertSee(route('impersonate.customer', $c->id));
+        $this->actingAsStaff($op)->get('/admin')->assertDontSee(route('impersonate.index'));
+        $this->actingAsStaff($op)->get('/admin/impersonate')->assertForbidden();
+    }
+
+    public function test_admin_role_has_the_new_features_even_before_the_permission_migration_ran(): void
+    {
+        \DB::table('permissions')->whereIn('code', ['site.maintenance', 'staff.impersonate'])->delete();
+        $admin = $this->staff('admin');
+        $this->actingAsStaff($admin)->get('/admin')->assertSee('بستن موقت سایت')->assertSee(route('impersonate.index'));
     }
 
     public function test_suspended_customers_cannot_be_impersonated(): void

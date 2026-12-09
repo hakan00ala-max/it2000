@@ -16,6 +16,25 @@ use Illuminate\Support\Facades\RateLimiter;
 /** "Sign in as" another staff member or a customer, view-only (rules in App\Support\Impersonation). */
 class ImpersonateController extends Controller
 {
+    /** One place to start from: staff who can be viewed as, and a customer search (menu «ورود به‌جای کاربر»). */
+    public function index(Request $r)
+    {
+        $admin = $this->admin();
+        $staff = StaffUser::with('role.permissions')->orderBy('name')->get()
+            ->map(fn (StaffUser $u) => ['u' => $u, 'why' => Impersonation::staffRefusal($admin, $u)]);
+        $q = trim((string) $r->query('q', ''));
+        $customers = $q === '' ? collect() : Customer::query()
+            ->where(function ($w) use ($q) {
+                $digits = preg_replace('/\D+/', '', digits_en($q));
+                $w->where('first_name', 'like', "%$q%")->orWhere('last_name', 'like', "%$q%");
+                if ($digits !== '') {
+                    $w->orWhere('mobile', 'like', '%'.ltrim($digits, '0').'%');
+                }
+            })->orderByDesc('id')->limit(20)->get();
+
+        return view('admin.impersonate-index', compact('staff', 'customers', 'q'));
+    }
+
     public function showStaff(Request $r, int $id)
     {
         $admin = $this->admin();

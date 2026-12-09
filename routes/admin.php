@@ -55,8 +55,10 @@ Route::prefix('admin')->middleware(EnsureStaff::class)->group(function () {
 
     Route::post('/switch/payments', [SiteSwitchController::class, 'payments'])->name('admin.switch.payments');
     Route::post('/maintenance/on', [MaintenanceController::class, 'enable'])->name('admin.maintenance.on');
+    Route::get('/maintenance/preview', [MaintenanceController::class, 'preview'])->name('admin.maintenance.preview');
     Route::post('/maintenance/off', [MaintenanceController::class, 'disable'])->name('admin.maintenance.off');
 
+    Route::get('/impersonate', [ImpersonateController::class, 'index'])->name('impersonate.index');
     Route::get('/impersonate/staff/{id}', [ImpersonateController::class, 'showStaff'])->whereNumber('id')->name('impersonate.staff');
     Route::post('/impersonate/staff/{id}', [ImpersonateController::class, 'startStaff'])->whereNumber('id')->middleware('throttle:10,1')->name('impersonate.staff.start');
     Route::get('/impersonate/customer/{id}', [ImpersonateController::class, 'showCustomer'])->whereNumber('id')->name('impersonate.customer');

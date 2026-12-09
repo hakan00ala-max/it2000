@@ -23,7 +23,12 @@ class StaffUser extends Authenticatable
 
     public function can($abilities, $arguments = []): bool
     {
-        return is_string($abilities) ? $this->role->permissions->contains('code', $abilities) : false;
+        if (! is_string($abilities) || ! $this->role) {
+            return false;
+        }
+        // the admin role always holds every permission (RoleController refuses to edit it), so a permission added
+        // by a migration that has not run on a server yet must not hide a feature from the admin
+        return $this->role->code === 'admin' || $this->role->permissions->contains('code', $abilities);
     }
 
     public function isActive(): bool { return $this->status === 'active'; }
