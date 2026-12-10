@@ -44,7 +44,9 @@ small { font-size: var(--fs-sm); color: var(--color-text-subtle); }
   border-inline-end: 1px solid rgba(255, 255, 255, .06);
 }
 .side-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-5) var(--space-4); }
-.brand { font-size: 24px; font-weight: 900; direction: ltr; color: #fff; line-height: 1; letter-spacing: -.5px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 900; direction: ltr; color: #fff; line-height: 1; letter-spacing: -.5px; }
+.brand-mark { width: 34px; height: 34px; border-radius: 22%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+.auth-art .brand-mark { width: 44px; height: 44px; }
 .brand i { font-style: normal; background: linear-gradient(90deg, #8fb0fa, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand u { text-decoration: none; color: #8a98bd; font-size: 15px; font-weight: 700; }
 .brand:hover { color: #fff; }

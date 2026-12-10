@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1636">
 <title>@yield('title', 'پنل مدیریت') | IT2000</title>
-@if ($fav = upload_url(setting('favicon')))<link rel="icon" href="{{ $fav }}">@endif
+@include('partials.favicons')
 <link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}"><link rel="stylesheet" href="{{ asset_v('css/admin.css') }}"></head><body class="admin">
 @php
 $menu = [
@@ -39,7 +39,7 @@ $me = auth('staff')->user();
 <a class="skip" href="#main">رفتن به محتوای اصلی</a>
 <div class="shell">
 <aside class="side" id="side" aria-label="منوی پنل مدیریت">
-<div class="side-head"><a class="brand" href="{{ route('staff.dashboard') }}" aria-label="داشبورد it2000">it<i>2000</i><u>.ir</u></a><span class="brand-sub">پنل مدیریت</span>
+<div class="side-head"><a class="brand" href="{{ route('staff.dashboard') }}" aria-label="داشبورد it2000"><img class="brand-mark" src="{{ asset_v('favicon.svg') }}" alt="" width="34" height="34"><span>it<i>2000</i><u>.ir</u></span></a><span class="brand-sub">پنل مدیریت</span>
 <button class="side-close" type="button" data-side-close aria-label="بستن منو">@include('admin._icon', ['i' => 'close'])</button></div>
 <nav class="side-nav">
 @foreach ($menu as [$t, $route, $perm, $grp, $ico])

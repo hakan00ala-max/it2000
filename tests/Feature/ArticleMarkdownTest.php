@@ -103,7 +103,8 @@ class ArticleMarkdownTest extends TestCase
             ->expectsOutputToContain('none.jpg')->assertSuccessful();
 
         $html = $this->get('/blog/img-test')->assertOk()->assertDontSee('none.jpg', false)->getContent();
-        $this->assertStringNotContainsString('<img', strstr($html, '<footer', true)); // the footer may hold the eNamad seal image
+        $main = strstr(strstr($html, '<main'), '<footer', true); // header has the logo mark, footer may hold the eNamad seal
+        $this->assertStringNotContainsString('<img', $main);
         @unlink($dir.'/a.md');
         @rmdir($dir);
     }

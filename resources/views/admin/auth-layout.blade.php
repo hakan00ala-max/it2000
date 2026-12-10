@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1636">
 <title>@yield('title', 'پنل مدیریت') | IT2000</title>
-@if ($fav = upload_url(setting('favicon')))<link rel="icon" href="{{ $fav }}">@endif
+@include('partials.favicons')
 <link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}"><link rel="stylesheet" href="{{ asset_v('css/admin.css') }}">
 </head>
 <body>
 <div class="auth">
 <aside class="auth-art">
-<a class="brand" href="{{ url('/') }}" aria-label="بازگشت به فروشگاه it2000">it<i>2000</i><u>.ir</u></a>
+<a class="brand" href="{{ url('/') }}" aria-label="بازگشت به فروشگاه it2000"><img class="brand-mark" src="{{ asset_v('favicon.svg') }}" alt="" width="34" height="34"><span>it<i>2000</i><u>.ir</u></span></a>
 <div>
 <h2>پنل مدیریت فروشگاه</h2>
 <p>سفارش‌ها، محصولات، موجودی انبار و گزارش فروش را از یک جا مدیریت کنید.</p>
