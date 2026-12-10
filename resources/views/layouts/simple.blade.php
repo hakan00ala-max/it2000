@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'IT2000')</title>
 <link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}">
+<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font-sans);background:radial-gradient(circle at 80% 0,var(--c-primary-100),transparent 420px),var(--color-bg);color:var(--color-text);display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;padding:16px;gap:18px;line-height:1.8}
 .brand{font-size:28px;font-weight:900;direction:ltr;color:var(--c-primary-900);text-decoration:none}.brand i{font-style:normal;color:var(--c-primary-600)}.brand u{text-decoration:none;color:var(--c-gray-500);font-size:18px}
-.card{background:#fff;border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-md);padding:32px 28px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-md);padding:32px 28px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
 h1{margin:0;font-size:var(--fs-2xl);color:var(--color-heading);line-height:1.4}
 label{font-size:var(--fs-sm);font-weight:700;color:var(--c-gray-700)}
-input{height:50px;border:1px solid var(--color-border-strong);border-radius:var(--radius-md);padding:0 14px;font-size:16px;width:100%;font-family:inherit;background:#fff;transition:border-color var(--dur),box-shadow var(--dur)}
+input{height:50px;border:1px solid var(--color-border-strong);border-radius:var(--radius-md);padding:0 14px;font-size:16px;width:100%;font-family:inherit;background:var(--color-surface);color:inherit;transition:border-color var(--dur),box-shadow var(--dur)}
 input:focus{outline:none;border-color:var(--c-primary-500);box-shadow:var(--ring)}
-button{min-height:50px;border:none;border-radius:var(--radius-md);background:var(--c-primary-600);color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;transition:background var(--dur)}
+button{min-height:50px;border:none;border-radius:var(--radius-md);background:var(--c-primary-600);color:var(--color-on-primary);font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;transition:background var(--dur)}
 button:hover{background:var(--c-primary-700)}
 :focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
 a{color:var(--color-link)}
