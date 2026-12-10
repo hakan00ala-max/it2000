@@ -61,7 +61,7 @@
 <button type="button" class="hb" aria-label="باز کردن منو" aria-controls="drawer" aria-expanded="false" data-drawer-open><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <a href="{{ route('home') }}" class="logo" aria-label="{{ setting('store_name', 'IT2000') }} - صفحه اصلی">
 @if (setting('logo') && setting('logo_in_header', '1') === '1')<img src="{{ upload_url(setting('logo')) }}" alt="{{ setting('store_name', 'IT2000') }}">
-@else<span class="logo-mark" aria-hidden="true">IT</span><span class="logo-text"><b>it<i>2000</i><u>.ir</u></b><small>{{ setting('company', 'تامین اندیشه میهن') }}</small></span>@endif
+@else<img class="logo-mark" src="{{ asset_v('favicon.svg') }}" alt="" width="42" height="42"><span class="logo-text"><b>it<i>2000</i><u>.ir</u></b><small>{{ setting('company', 'تامین اندیشه میهن') }}</small></span>@endif
 </a>
 <form class="search" action="{{ route('search') }}" method="GET" role="search">
 <label for="q" class="sr-only">جستجو در محصولات</label>
@@ -95,7 +95,7 @@
 <footer class="ftr">
 <div class="wrap ftr-main">
 <div class="ftr-brand">
-@if (setting('logo_light') && setting('logo_in_footer', '1') === '1')<img src="{{ upload_url(setting('logo_light')) }}" alt="{{ setting('store_name', 'IT2000') }}" class="ftr-logo">@else<span class="brand"><span class="logo-mark" aria-hidden="true">IT</span> it2000.ir</span>@endif
+@if (setting('logo_light') && setting('logo_in_footer', '1') === '1')<img src="{{ upload_url(setting('logo_light')) }}" alt="{{ setting('store_name', 'IT2000') }}" class="ftr-logo">@else<span class="brand"><img class="logo-mark" src="{{ asset_v('favicon.svg') }}" alt="" width="42" height="42"> it2000.ir</span>@endif
 <p class="ftr-company">{{ setting('company', 'تامین اندیشه میهن') }}</p>
 <ul class="ftr-contact">
 <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><a href="tel:{{ $tel }}" data-track="call_click"><span class="sr-only">تلفن: </span><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></li>

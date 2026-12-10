@@ -148,7 +148,8 @@ class AuthTest extends TestCase
         $this->assertStringContainsString($secret, $html); // manual fallback stays
         $this->assertStringNotContainsString('<?xml', $html);
         // the secret must never be sent to a third-party QR service
-        $this->assertDoesNotMatchRegularExpression('/<img[^>]+src="https?:/i', $html);
+        $ownHost = preg_quote(parse_url(url('/'), PHP_URL_HOST), '/'); // the site's own logo image is fine
+        $this->assertDoesNotMatchRegularExpression('/<img[^>]+src="https?:\/\/(?!'.$ownHost.'[:\/])/i', $html);
         $this->assertStringNotContainsString('otpauth', $html);
     }
 

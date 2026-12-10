@@ -39,7 +39,7 @@ $me = auth('staff')->user();
 <a class="skip" href="#main">رفتن به محتوای اصلی</a>
 <div class="shell">
 <aside class="side" id="side" aria-label="منوی پنل مدیریت">
-<div class="side-head"><a class="brand" href="{{ route('staff.dashboard') }}" aria-label="داشبورد it2000">it<i>2000</i><u>.ir</u></a><span class="brand-sub">پنل مدیریت</span>
+<div class="side-head"><a class="brand" href="{{ route('staff.dashboard') }}" aria-label="داشبورد it2000"><img class="brand-mark" src="{{ asset_v('favicon.svg') }}" alt="" width="34" height="34"><span>it<i>2000</i><u>.ir</u></span></a><span class="brand-sub">پنل مدیریت</span>
 <button class="side-close" type="button" data-side-close aria-label="بستن منو">@include('admin._icon', ['i' => 'close'])</button></div>
 <nav class="side-nav">
 @foreach ($menu as [$t, $route, $perm, $grp, $ico])

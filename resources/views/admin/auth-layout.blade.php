@@ -9,7 +9,7 @@
 <body>
 <div class="auth">
 <aside class="auth-art">
-<a class="brand" href="{{ url('/') }}" aria-label="بازگشت به فروشگاه it2000">it<i>2000</i><u>.ir</u></a>
+<a class="brand" href="{{ url('/') }}" aria-label="بازگشت به فروشگاه it2000"><img class="brand-mark" src="{{ asset_v('favicon.svg') }}" alt="" width="34" height="34"><span>it<i>2000</i><u>.ir</u></span></a>
 <div>
 <h2>پنل مدیریت فروشگاه</h2>
 <p>سفارش‌ها، محصولات، موجودی انبار و گزارش فروش را از یک جا مدیریت کنید.</p>

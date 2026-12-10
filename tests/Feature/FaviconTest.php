@@ -39,6 +39,7 @@ class FaviconTest extends TestCase
         $this->assertStringContainsString('favicon.ico', $html);
         $this->assertStringContainsString('rel="apple-touch-icon"', $html);
         $this->assertStringContainsString('rel="manifest"', $html);
+        $this->assertMatchesRegularExpression('/<img class="logo-mark" src="[^"]*favicon\.svg/', $html); // header + footer logo mark
     }
 
     public function test_admin_pages_link_the_icons(): void
@@ -49,7 +50,7 @@ class FaviconTest extends TestCase
             'role_id' => Role::where('code', 'admin')->value('id'), 'status' => 'active', 'must_change_password' => false]);
 
         $this->get(route('staff.login'))->assertOk()->assertSee('favicon-32x32.png', false);
-        $this->actingAsStaff($admin)->get(route('staff.dashboard'))->assertOk()->assertSee('favicon-32x32.png', false);
+        $this->actingAsStaff($admin)->get(route('staff.dashboard'))->assertOk()->assertSee('favicon-32x32.png', false)->assertSee('class="brand-mark"', false);
     }
 
     public function test_uploaded_favicon_overrides_the_built_in_one(): void

@@ -25,7 +25,7 @@ body{margin:0;font-family:var(--font-sans);color:#fff;line-height:1.9;background
   background-image:radial-gradient(900px 520px at 85% -10%,rgba(58,108,240,.55),transparent 60%),radial-gradient(700px 480px at -10% 110%,rgba(124,58,237,.45),transparent 60%),linear-gradient(160deg,#0d2152 0%,#070d24 70%)}
 .grid{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 50% 40%,#000,transparent 75%);pointer-events:none}
 .wrap{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 18px;gap:28px;text-align:center}
-.brand{font-size:30px;font-weight:900;direction:ltr;color:#fff;text-decoration:none;letter-spacing:-.5px}.brand i{font-style:normal;color:#8fb0fa}.brand u{text-decoration:none;color:rgba(255,255,255,.55);font-size:19px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:30px;font-weight:900;direction:ltr;color:#fff;text-decoration:none;letter-spacing:-.5px}.brand i{font-style:normal;color:#8fb0fa}.brand u{text-decoration:none;color:rgba(255,255,255,.55);font-size:19px}
 .card{width:100%;max-width:620px;padding:40px 34px 34px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .art{width:180px;height:150px;margin:0 auto 10px;display:block}
 .g1{transform-origin:62px 92px;animation:spin 9s linear infinite}
@@ -50,13 +50,14 @@ p.msg{margin:0 auto;max-width:480px;color:rgba(255,255,255,.78);font-size:16px;w
 .pv{position:fixed;top:0;inset-inline:0;z-index:5;text-align:center;font-size:13px;font-weight:700;padding:6px 12px;background:#fbbf24;color:#3b2300}
 @media (max-width:520px){.card{padding:30px 20px 26px;border-radius:22px}.art{width:150px;height:125px}p.msg{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.g1,.g2,.bar span,.badge i{animation:none}.bar span{width:100%;opacity:.6}}
+.brand-mark{width:38px;height:38px;border-radius:22%}
 </style>
 </head>
 <body>
 @if ($preview)<div class="pv">پیش‌نمایش برای مدیر: مشتریان همین صفحه را می‌بینند@if (! \App\Support\Maintenance::on()) (سایت الان باز است)@endif</div>@endif
 <div class="grid" aria-hidden="true"></div>
 <div class="wrap">
-<span class="brand" aria-label="it2000.ir">it<i>2000</i><u>.ir</u></span>
+<span class="brand" aria-label="it2000.ir"><img class="brand-mark" src="/favicon.svg" alt="" width="38" height="38"><span>it<i>2000</i><u>.ir</u></span></span>
 <main class="card">
 <svg class="art" viewBox="0 0 180 150" aria-hidden="true">
 <defs><linearGradient id="gA" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#8fb0fa"/><stop offset="1" stop-color="#3a6cf0"/></linearGradient>
