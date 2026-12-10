@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'IT2000')</title>
+@include('partials.favicons')
 <link rel="stylesheet" href="{{ asset_v('css/tokens.css') }}">
 <style>
 *{box-sizing:border-box}
