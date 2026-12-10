@@ -6,7 +6,7 @@
 @if ($o->coupon_amount)<div class="sum"><span>کد تخفیف <span class="ltr">{{ $o->discount_code }}</span></span><b class="neg">−{{ toman($o->coupon_amount) }}</b></div>@endif
 @if ($o->tax_total)<div class="sum"><span>مالیات بر ارزش افزوده</span><b>{{ toman($o->tax_total) }}</b></div>@endif
 <div class="sum total"><span>مبلغ کل</span><span>{{ toman($o->grand_total) }}</span></div>
-<p style="color:#4a5568">تحویل به: {{ $o->ship_receiver_name }}، {{ $o->ship_city }}، {{ $o->ship_address }}</p>
+<p style="color:var(--color-text-muted)">تحویل به: {{ $o->ship_receiver_name }}، {{ $o->ship_city }}، {{ $o->ship_address }}</p>
 @if ($o->shipment)<p>کد رهگیری: <b class="ltr">{{ $o->shipment->tracking_code }}</b></p>@endif
 @if ($o->isPayable() && \App\Support\SiteSwitch::paymentsPaused())@include('shop._payments_paused', ['compact' => true])@elseif ($o->isPayable())<form method="POST" action="{{ route('account.orders.pay', $o->order_number) }}">@csrf<button class="btn" type="submit">پرداخت سفارش</button></form>@endif</div>
 @endsection
