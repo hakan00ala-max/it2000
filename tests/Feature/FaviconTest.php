@@ -35,7 +35,7 @@ class FaviconTest extends TestCase
     public function test_shop_links_the_built_in_icons(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('favicon.svg', $html);
+        $this->assertStringContainsString('favicon-32x32.png', $html);
         $this->assertStringContainsString('favicon.ico', $html);
         $this->assertStringContainsString('rel="apple-touch-icon"', $html);
         $this->assertStringContainsString('rel="manifest"', $html);
@@ -48,8 +48,8 @@ class FaviconTest extends TestCase
         $admin = StaffUser::create(['name' => 'admin', 'mobile' => '09120000001', 'password' => 'Str0ng-Passw0rd-x',
             'role_id' => Role::where('code', 'admin')->value('id'), 'status' => 'active', 'must_change_password' => false]);
 
-        $this->get(route('staff.login'))->assertOk()->assertSee('favicon.svg', false);
-        $this->actingAsStaff($admin)->get(route('staff.dashboard'))->assertOk()->assertSee('favicon.svg', false);
+        $this->get(route('staff.login'))->assertOk()->assertSee('favicon-32x32.png', false);
+        $this->actingAsStaff($admin)->get(route('staff.dashboard'))->assertOk()->assertSee('favicon-32x32.png', false);
     }
 
     public function test_uploaded_favicon_overrides_the_built_in_one(): void
@@ -57,7 +57,7 @@ class FaviconTest extends TestCase
         Setting::put('favicon', 'branding/my-icon.png', 'branding');
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('branding/my-icon.png', $html);
-        $this->assertStringNotContainsString('favicon.svg', $html);
+        $this->assertStringNotContainsString('favicon-32x32.png', $html);
         $this->assertStringContainsString('rel="apple-touch-icon"', $html);
     }
 }
