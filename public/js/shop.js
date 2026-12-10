@@ -153,3 +153,24 @@
     update();
   });
 })();
+
+// theme toggle (light <-> dark neon). The saved choice is applied early by an inline script in the layout <head>.
+(function () {
+  var root = document.documentElement;
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+    var sync = function () {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      b.setAttribute('aria-label', dark ? 'تم روشن' : 'تم تیره');
+      b.title = dark ? 'تم روشن' : 'تم تیره';
+    };
+    sync();
+    b.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') !== 'dark';
+      if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+      document.querySelectorAll('[data-theme-toggle]').forEach(function (x) { x.dispatchEvent(new Event('theme:sync')); });
+    });
+    b.addEventListener('theme:sync', sync);
+  });
+})();

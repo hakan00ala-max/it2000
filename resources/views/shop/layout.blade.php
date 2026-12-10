@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="{{ asset_v('css/shop.css') }}">
 @stack('head')
 <meta name="theme-color" content="#0d2152">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 </head>
 <body>
 @include('partials.sys-bars')
@@ -69,6 +69,7 @@
 <button type="submit" aria-label="جستجو"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 </form>
 <div class="hdr-end">
+<button type="button" class="hdr-btn theme-btn" data-theme-toggle aria-pressed="false" aria-label="تم تیره" title="تم تیره"><svg class="i-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg><svg class="i-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg></button>
 <a class="hdr-btn" href="{{ $accountUrl }}" aria-label="{{ $accountLabel }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="hide-m">{{ $accountLabel }}</span></a>
 <a class="hdr-btn" href="{{ route('cart') }}" aria-label="سبد خرید{{ $cartCount ? ' ('.fa($cartCount).' کالا)' : '' }}"><span class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/></svg>@if ($cartCount)<span class="badge" aria-hidden="true">{{ fa($cartCount) }}</span>@endif</span><span class="hide-m">سبد خرید</span></a>
 </div>
