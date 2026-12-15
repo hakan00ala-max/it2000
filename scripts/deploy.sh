@@ -7,7 +7,8 @@
 #
 #  composer خودکار پیدا می‌شود: دستور composer، یا فایل ~/composer.phar یا composer.phar در پوشه پروژه.
 #  اگر php یا composer جای دیگری است:
-#      PHP=/usr/local/bin/ea-php83 COMPOSER="php $HOME/bin/composer.phar" bash scripts/deploy.sh
+#      PHP=/usr/local/bin/ea-php83 COMPOSER_BIN="php $HOME/bin/composer.phar" bash scripts/deploy.sh
+#  (نام متغیر COMPOSER_BIN است، نه COMPOSER: خود Composer متغیر COMPOSER را نام فایل composer.json می‌داند.)
 #
 #  قبل از بستن سایت و گرفتن کد، اول بررسی می‌کند php و composer کار می‌کنند؛
 #  پس اگر چیزی کم باشد، سایت دست نمی‌خورد.
@@ -25,23 +26,30 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 PHP="${PHP:-php}"
-COMPOSER="${COMPOSER:-}"
+COMPOSER_BIN="${COMPOSER_BIN:-}"
 BRANCH="${BRANCH:-main}"
 
 say() { printf '\n\033[36m▶ %s\033[0m\n' "$1"; }
 
+# Composer itself reads the COMPOSER environment variable as the name of composer.json. Older versions of this
+# script (and its docs) used COMPOSER for the command: accept that once, then remove it so composer never sees it.
+if [ -z "$COMPOSER_BIN" ] && [ -n "${COMPOSER:-}" ] && [[ "$COMPOSER" != *.json ]]; then
+  COMPOSER_BIN="$COMPOSER"
+fi
+unset COMPOSER
+
 # composer.phar on shared hosts: allow_url_fopen is often off in php.ini, so turn it on for composer only
-if [ -z "$COMPOSER" ]; then
+if [ -z "$COMPOSER_BIN" ]; then
   if command -v composer >/dev/null 2>&1; then
-    COMPOSER="composer"
+    COMPOSER_BIN="composer"
   elif [ -f "$HOME/composer.phar" ]; then
-    COMPOSER="$PHP -d allow_url_fopen=On $HOME/composer.phar"
+    COMPOSER_BIN="$PHP -d allow_url_fopen=On $HOME/composer.phar"
   elif [ -f composer.phar ]; then
-    COMPOSER="$PHP -d allow_url_fopen=On $(pwd)/composer.phar"
+    COMPOSER_BIN="$PHP -d allow_url_fopen=On $(pwd)/composer.phar"
   fi
 else
-  # "~" inside quotes is not expanded by bash: COMPOSER="php ~/composer.phar" would otherwise fail
-  COMPOSER="${COMPOSER//\~\//$HOME/}"
+  # "~" inside quotes is not expanded by bash: COMPOSER_BIN="php ~/composer.phar" would otherwise fail
+  COMPOSER_BIN="${COMPOSER_BIN//\~\//$HOME/}"
 fi
 
 if [ ! -f .env ]; then
@@ -54,13 +62,14 @@ if ! $PHP -v >/dev/null 2>&1; then
   echo "✘ php اجرا نشد. مسیرش را بدهید، مثلاً:  PHP=/usr/local/bin/ea-php83 bash scripts/deploy.sh"
   exit 1
 fi
-if [ -z "$COMPOSER" ] || ! $COMPOSER --version >/dev/null 2>&1; then
-  echo "✘ composer پیدا نشد یا اجرا نشد${COMPOSER:+ ($COMPOSER)}. سایت تغییری نکرد."
+# "validate" reads this project's composer.json, so a wrong setting fails here and not after the site is down
+if [ -z "$COMPOSER_BIN" ] || ! $COMPOSER_BIN --version >/dev/null 2>&1 || ! $COMPOSER_BIN validate --no-check-publish --no-check-all --no-interaction >/dev/null 2>&1; then
+  echo "✘ composer پیدا نشد یا اجرا نشد${COMPOSER_BIN:+ ($COMPOSER_BIN)}. سایت تغییری نکرد."
   echo "  نصب در پوشه خانه:  cd ~ && php -d allow_url_fopen=On -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\" && php -d allow_url_fopen=On composer-setup.php && rm composer-setup.php"
-  echo "  یا مسیرش را بدهید:  COMPOSER=\"php \$HOME/composer.phar\" bash scripts/deploy.sh"
+  echo "  یا مسیرش را بدهید:  COMPOSER_BIN=\"php \$HOME/composer.phar\" bash scripts/deploy.sh"
   exit 1
 fi
-echo "php: $($PHP -r 'echo PHP_VERSION;')  ·  composer: $COMPOSER"
+echo "php: $($PHP -r 'echo PHP_VERSION;')  ·  composer: $COMPOSER_BIN"
 
 went_down=0
 on_error() {
@@ -79,7 +88,7 @@ say "۲. گرفتن آخرین نسخه از GitHub (شاخه $BRANCH)"
 git pull --ff-only origin "$BRANCH"
 
 say "۳. نصب کتابخانه‌ها"
-$COMPOSER install --no-dev --optimize-autoloader --no-interaction --no-progress
+$COMPOSER_BIN install --no-dev --optimize-autoloader --no-interaction --no-progress
 
 say "۴. نسخه پشتیبان دیتابیس قبل از تغییر"
 bash scripts/backup.sh db

@@ -313,8 +313,9 @@ PHP=/usr/local/bin/ea-php83 bash scripts/deploy.sh
 
 **composer:** اسکریپت خودش آن را پیدا می‌کند: دستور `composer`، یا فایل `~/composer.phar`، یا `composer.phar` در پوشه پروژه. اگر `composer.phar` باشد، تنظیم `allow_url_fopen` را فقط برای همان اجرا روشن می‌کند (روی بیشتر هاست‌های اشتراکی در `php.ini` خاموش است). اگر php یا composer پیدا نشود، اسکریپت **قبل از** بستن سایت و گرفتن کد متوقف می‌شود و سایت دست نمی‌خورد. composer جای دیگری است؟
 ```bash
-COMPOSER="php $HOME/bin/composer.phar" bash scripts/deploy.sh
+COMPOSER_BIN="php $HOME/bin/composer.phar" bash scripts/deploy.sh
 ```
+> نام متغیر **`COMPOSER_BIN`** است، نه `COMPOSER`. خود Composer متغیر `COMPOSER` را نام فایل `composer.json` می‌داند و با آن خطای «Composer could not find the config file» می‌دهد. اسکریپت شکل قدیمی را هم می‌پذیرد و قبل از اجرای composer پاکش می‌کند.
 
 > هرگز فایل‌ها را مستقیم روی سرور ویرایش نکنید. تغییر همیشه از GitHub بیاید، وگرنه دفعه بعد `git pull` خطا می‌دهد.
 
