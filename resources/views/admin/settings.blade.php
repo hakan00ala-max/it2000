@@ -6,16 +6,21 @@
 $chk = fn ($k, $label) => '<div class="f chk"><input type="checkbox" name="'.$k.'" value="1" id="c_'.$k.'" '.(($v[$k] ?? '') === '1' ? 'checked' : '').'><label for="c_'.$k.'">'.$label.'</label></div>';
 @endphp
 <form method="POST" action="{{ route('admin.settings.save', 'general') }}" class="card">@csrf<h2>@include('admin._icon', ['i' => 'home'])اطلاعات فروشگاه و تماس</h2><div class="grid2">
-<div class="f"><label>نام فروشگاه</label><input name="store_name" value="{{ $v['store_name'] }}"></div>
-<div class="f"><label>نام شرکت</label><input name="company" value="{{ $v['company'] }}"></div>
-<div class="f"><label>تلفن</label><input name="phone" value="{{ $v['phone'] }}"></div>
-<div class="f"><label for="whatsapp">شماره واتس‌اپ</label><input id="whatsapp" class="ltr" name="whatsapp" value="{{ $v['whatsapp'] }}" placeholder="09121234567" aria-describedby="whatsapp_help"><small id="whatsapp_help" class="muted">اگر پر شود، دکمه «مشاوره در واتس‌اپ» پایین مقاله‌ها نشان داده می‌شود.</small></div>
-<div class="f"><label>ساعت کاری</label><input name="working_hours" value="{{ $v['working_hours'] }}"></div>
-<div class="f" style="grid-column:1/-1"><label>آدرس</label><input name="address" value="{{ $v['address'] }}"></div>
-<div class="f"><label>لینک گوگل‌مپ</label><input class="ltr" name="map_google" value="{{ $v['map_google'] }}"></div>
-<div class="f"><label>لینک نشان</label><input class="ltr" name="map_neshan" value="{{ $v['map_neshan'] }}"></div>
-<div class="f"><label>لینک بلد</label><input class="ltr" name="map_balad" value="{{ $v['map_balad'] }}"></div>
-<div class="f" style="grid-column:1/-1"><label for="map_embed">نقشه صفحه تماس با ما</label><input id="map_embed" class="ltr" name="map_embed" value="{{ $v['map_embed'] }}" placeholder="35.7006, 51.4100" aria-describedby="map_embed_help"><small id="map_embed_help" class="muted">مختصات (عرض، طول)، نام محل، یا لینک «Embed a map» از گوگل‌مپ (https://www.google.com/maps/embed?pb=...). اگر خالی باشد، نقشه بر اساس آدرس بالا نشان داده می‌شود.</small></div></div><div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
+<div class="f"><label for="store_name">نام فروشگاه</label><input id="store_name" name="store_name" value="{{ $v['store_name'] }}"></div>
+<div class="f"><label for="company">نام شرکت</label><input id="company" name="company" value="{{ $v['company'] }}"></div>
+<div class="f"><label for="whatsapp">شماره واتس‌اپ</label><input id="whatsapp" class="ltr" name="whatsapp" value="{{ $v['whatsapp'] }}" placeholder="09121234567" aria-describedby="whatsapp_help"><small id="whatsapp_help" class="muted">اگر پر شود، دکمه «مشاوره در واتس‌اپ» پایین مقاله‌ها نشان داده می‌شود.</small></div></div>
+@foreach ([['', '', 'آدرس اول', 'مثلاً: دفتر مرکزی', 'تلفن این آدرس، شماره اصلی سایت هم هست (بالای صفحه، فوتر و دکمه‌های تماس).'], ['2', '2', 'آدرس دوم (اختیاری)', 'مثلاً: انبار تحویل کالا', 'اگر آدرس و تلفن خالی باشند، آدرس دوم در سایت نشان داده نمی‌شود.']] as [$a, $m, $legend, $ph, $help])
+<fieldset class="card loc-set"><legend>{{ $legend }}</legend><p class="muted">{{ $help }}</p><div class="grid2">
+<div class="f"><label for="address{{ $a }}_title">عنوان</label><input id="address{{ $a }}_title" name="address{{ $a }}_title" value="{{ $v['address'.$a.'_title'] }}" placeholder="{{ $ph }}" maxlength="60"></div>
+<div class="f"><label for="phone{{ $a }}">تلفن</label><input id="phone{{ $a }}" name="phone{{ $a }}" value="{{ $v['phone'.$a] }}"></div>
+<div class="f"><label for="working_hours{{ $a }}">ساعت کاری</label><input id="working_hours{{ $a }}" name="working_hours{{ $a }}" value="{{ $v['working_hours'.$a] }}" placeholder="شنبه تا چهارشنبه ۹ تا ۱۸"></div>
+<div class="f" style="grid-column:1/-1"><label for="address{{ $a }}">آدرس</label><input id="address{{ $a }}" name="address{{ $a }}" value="{{ $v['address'.$a] }}"></div>
+<div class="f"><label for="map{{ $m }}_google">لینک گوگل‌مپ</label><input id="map{{ $m }}_google" class="ltr" name="map{{ $m }}_google" value="{{ $v['map'.$m.'_google'] }}"></div>
+<div class="f"><label for="map{{ $m }}_neshan">لینک نشان</label><input id="map{{ $m }}_neshan" class="ltr" name="map{{ $m }}_neshan" value="{{ $v['map'.$m.'_neshan'] }}"></div>
+<div class="f"><label for="map{{ $m }}_balad">لینک بلد</label><input id="map{{ $m }}_balad" class="ltr" name="map{{ $m }}_balad" value="{{ $v['map'.$m.'_balad'] }}"></div>
+<div class="f" style="grid-column:1/-1"><label for="map{{ $m }}_embed">نقشه صفحه تماس با ما</label><input id="map{{ $m }}_embed" class="ltr" name="map{{ $m }}_embed" value="{{ $v['map'.$m.'_embed'] }}" placeholder="35.7006, 51.4100" aria-describedby="map{{ $m }}_embed_help"><small id="map{{ $m }}_embed_help" class="muted">مختصات (عرض، طول)، نام محل، یا لینک «Embed a map» از گوگل‌مپ (https://www.google.com/maps/embed?pb=...). اگر خالی باشد، نقشه بر اساس آدرس بالا نشان داده می‌شود.</small></div></div></fieldset>
+@endforeach
+<div class="form-foot"><button class="btn">@include('admin._icon', ['i' => 'check', 'px' => 18])ذخیره</button></div></form>
 
 <form method="POST" action="{{ route('admin.settings.save', 'blog') }}" class="card">@csrf<h2>@include('admin._icon', ['i' => 'book'])کادر دعوت به اقدام پایین مقاله‌ها</h2>
 <p class="muted">این کادر پایین همه مقاله‌های مجله نشان داده می‌شود. خانه‌های خالی متن پیش‌فرض را نشان می‌دهند. دکمه تماس از «تلفن» و دکمه واتس‌اپ از «شماره واتس‌اپ» بالا ساخته می‌شود.</p>

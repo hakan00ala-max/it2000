@@ -97,10 +97,14 @@
 <div class="ftr-brand">
 @if (setting('logo_light') && setting('logo_in_footer', '1') === '1')<img src="{{ upload_url(setting('logo_light')) }}" alt="{{ setting('store_name', 'IT2000') }}" class="ftr-logo">@else<span class="brand"><img class="logo-mark" src="{{ asset_v('favicon.svg') }}" alt="" width="42" height="42"> it2000.ir</span>@endif
 <p class="ftr-company">{{ setting('company', 'تامین اندیشه میهن') }}</p>
+@php($ftrLocs = \App\Support\StoreLocations::all())
 <ul class="ftr-contact">
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><a href="tel:{{ $tel }}" data-track="call_click"><span class="sr-only">تلفن: </span><span class="ltr">{{ fa(setting('phone', '021-41603')) }}</span></a></li>
-@if (setting('address'))<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><span class="sr-only">آدرس: </span>{{ setting('address') }}</span></li>@endif
-@if (setting('working_hours'))<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{{ setting('working_hours') }}</span></li>@endif
+@foreach ($ftrLocs as $loc)
+@if ($loc['title'] && count($ftrLocs) > 1)<li class="ftr-loc-title">{{ $loc['title'] }}</li>@endif
+@if ($loc['phone'])<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><a href="tel:{{ $loc['n'] === 1 ? $tel : \App\Support\StoreLocations::tel($loc['phone']) }}" data-track="call_click"><span class="sr-only">تلفن: </span><span class="ltr">{{ fa($loc['phone']) }}</span></a></li>@endif
+@if ($loc['address'])<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><span class="sr-only">آدرس: </span>{{ $loc['address'] }}</span></li>@endif
+@if ($loc['hours'])<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><span class="sr-only">ساعت کاری: </span>{{ $loc['hours'] }}</span></li>@endif
+@endforeach
 </ul>
 </div>
 @if ($navCategories->count())<nav class="ftr-col" aria-labelledby="ftr-cats"><h2 id="ftr-cats">دسته‌بندی‌ها</h2><ul class="two">@foreach ($navCategories->take(8) as $c)<li><a href="{{ route('category.show', $c->slug) }}">{{ $c->name }}</a></li>@endforeach</ul></nav>@endif
