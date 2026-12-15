@@ -75,7 +75,7 @@ class CartService
         $cart = $this->current(true);
         $item = $cart->items()->where('product_id', $product->id)->first();
         $new = ($item?->quantity ?? 0) + max(1, $qty);
-        $this->setItem($cart, $product, min($new, $product->stock_quantity));
+        $this->setItem($cart, $product, min($new, $this->sellable($product)));
     }
 
     public function setQty(Product $product, int $qty): void
@@ -87,7 +87,7 @@ class CartService
             return;
         }
         $this->guard($product);
-        $this->setItem($cart, $product, min($qty, $product->stock_quantity));
+        $this->setItem($cart, $product, min($qty, $this->sellable($product)));
     }
 
     public function remove(Product $product): void
@@ -115,6 +115,15 @@ class CartService
         if ($p->stock_quantity < 1) {
             throw new \RuntimeException('موجودی این کالا تمام شده است.');
         }
+        if ($this->sellable($p) < 1) {
+            throw new \RuntimeException('موجودی این کالا فعلاً برای مشتری دیگری که در حال پرداخت است رزرو شده است. چند دقیقه دیگر دوباره سر بزنید.');
+        }
+    }
+
+    /** Stock minus other customers' active payment reservations (the cart itself reserves nothing). */
+    private function sellable(Product $p): int
+    {
+        return app(StockService::class)->available($p, auth('web')->id());
     }
 
     private function setItem(Cart $cart, Product $p, int $qty): void
@@ -135,8 +144,9 @@ class CartService
                 if (! $p || $p->trashed()) {
                     continue;
                 }
-                $available = $p->status === 'active' && $p->is_sellable && $p->stock_quantity > 0;
-                $qty = $available ? min($it->quantity, $p->stock_quantity) : $it->quantity;
+                $left = $p->availableStock(); // stock minus other customers' active reservations
+                $available = $p->status === 'active' && $p->is_sellable && $left > 0;
+                $qty = $available ? min($it->quantity, $left) : $it->quantity;
                 $unit = $p->currentPrice();
                 $lines->push([
                     'product' => $p, 'qty' => $qty, 'unit' => $unit, 'list' => (int) $p->price,

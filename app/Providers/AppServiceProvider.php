@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     {
         require_once app_path('Support/helpers.php');
         $this->app->singleton(CartService::class);
+        $this->app->scoped(\App\Services\StockService::class);
     }
 
     public function boot(): void

@@ -12,6 +12,10 @@ Schedule::call(function () {
         ->update(['status' => 'abandoned']);
 })->hourly()->name('abandon-carts');
 
+// unpaid orders past their payment deadline are canceled. Only for tidiness: an expired order is already
+// refused by Order::isPayable() and an expired stock reservation stops counting by itself.
+Schedule::call(fn () => app(\App\Services\OrderService::class)->expireUnpaid())->everyTenMinutes()->name('expire-unpaid-orders')->withoutOverlapping();
+
 Schedule::call(function () {
     DB::table('otp_codes')->where('created_at', '<', now()->subDay())->delete();
     DB::table('login_attempts')->where('created_at', '<', now()->subDays(90))->delete();

@@ -102,9 +102,21 @@ class Product extends Model
         return $this->hasActiveSale() && $this->show_sale_timer && $this->sale_ends_at !== null;
     }
 
+    /** Quantity a customer can buy now: stock minus other customers' active payment reservations. */
+    public function availableStock(): int
+    {
+        return max(0, (int) $this->stock_quantity - app(\App\Services\StockService::class)->reservedForDisplay((int) $this->id));
+    }
+
+    /** Products with sellable stock left (stock minus active reservations), in SQL. */
+    public function scopeHasSellableStock($q)
+    {
+        return $q->whereRaw('products.stock_quantity > '.\App\Services\StockService::reservedSql(), \App\Services\StockService::reservedBindings());
+    }
+
     public function inStock(): bool
     {
-        return $this->is_sellable && $this->status === 'active' && $this->stock_quantity > 0;
+        return $this->is_sellable && $this->status === 'active' && $this->stock_quantity > 0 && $this->availableStock() > 0;
     }
 
     /** Warranty lines for the product page (one item per line). */

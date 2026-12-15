@@ -3,6 +3,8 @@
 @section('content')
 <div class="page-head"><div><h1>سفارش <span class="ltr">{{ $o->order_number }}</span> <span class="b {{ $o->statusBadge() }}">{{ $o->statusTitle() }}</span></h1><p class="sub">ثبت: {{ jd($o->created_at) }} @if ($o->paid_at)· پرداخت: {{ jd($o->paid_at) }}@endif</p></div>
 <a class="btn ghost" href="{{ route('admin.orders.index') }}">→ بازگشت به سفارش‌ها</a></div>
+@if ($o->payment_issue)<div class="flash err" role="alert">@include('admin._icon', ['i' => 'alert'])<div><b>{{ $o->paymentIssueTitle() }}</b> — برای این پرداخت از موجودی انبار چیزی کم نشده است. مبلغ را از بخش «ثبت بازپرداخت» برگردانید یا با مشتری هماهنگ کنید.</div></div>@endif
+@if ($o->hasActiveReservation())<div class="flash ok" role="status">@include('admin._icon', ['i' => 'clock'])<div>مشتری در حال پرداخت است؛ کالاهای این سفارش تا ساعت {{ jd($o->stock_reserved_until, 'H:i') }} برایش رزرو شده‌اند.</div></div>@elseif ($o->status === 'pending_payment' && $o->paymentDeadline())<p class="hint">مهلت پرداخت مشتری: {{ jd($o->paymentDeadline()) }}@if ($o->isPaymentExpired()) (تمام شده؛ به‌زودی خودکار لغو می‌شود)@endif</p>@endif
 <div class="grid2">
 <div class="card"><h2>@include('admin._icon', ['i' => 'users'])مشتری و آدرس</h2>
 <dl class="kv"><dt>گیرنده</dt><dd>{{ $o->ship_receiver_name }} · <span class="ltr">{{ fa($o->ship_receiver_mobile) }}</span></dd>

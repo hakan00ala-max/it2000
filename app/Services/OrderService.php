@@ -19,7 +19,9 @@ class OrderService
 
     /**
      * Creates a pending order from the current cart. Prices are re-read from the database inside the transaction.
-     * Shipping is post-paid and never part of the totals. Stock is reduced only after verified payment.
+     * Shipping is post-paid and never part of the totals. Nothing is reserved here: the items are reserved
+     * only when the customer is sent to the bank (StockService::reserve) and stock is reduced only after a
+     * verified payment. The check below uses sellable stock (stock minus other customers' reservations).
      */
     public function place(Customer $customer, array $addr, ShippingMethod $ship, ?string $note = null, ?string $couponCode = null, array $client = []): Order
     {
@@ -33,7 +35,8 @@ class OrderService
 
         return DB::transaction(function () use ($cart, $customer, $addr, $ship, $note, $couponCode, $client) {
             $items = $cart->items()->get();
-            $products = Product::whereIn('id', $items->pluck('product_id'))->lockForUpdate()->get()->keyBy('id');
+            $products = Product::whereIn('id', $items->pluck('product_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $held = app(StockService::class)->reserved($products->keys()->all(), $customer->id);
 
             $subtotal = 0;
             $total = 0;
@@ -44,8 +47,9 @@ class OrderService
                 if (! $p || $p->status !== 'active' || ! $p->is_sellable) {
                     throw new \RuntimeException('کالای «'.($p->name ?? '؟').'» دیگر قابل خرید نیست. سبد را بررسی کنید.');
                 }
-                if ($p->stock_quantity < $it->quantity) {
-                    throw new \RuntimeException('موجودی «'.$p->name.'» کافی نیست (موجود: '.fa($p->stock_quantity).').');
+                $left = max(0, (int) $p->stock_quantity - ($held[$p->id] ?? 0));
+                if ($left < $it->quantity) {
+                    throw new \RuntimeException(StockService::shortText($p, $left, $held[$p->id] ?? 0));
                 }
                 $unit = $p->currentPrice();
                 $subtotal += $p->price * $it->quantity;
@@ -124,6 +128,7 @@ class OrderService
     {
         $order = Order::with('items')->where('customer_id', $customer->id)
             ->where('status', 'pending_payment')->where('payment_status', '!=', 'paid')
+            ->where('created_at', '>', now()->subHours(Order::payWithinHours())->addMinutes(30)) // not about to expire
             ->whereDoesntHave('payments', fn ($q) => $q->where('status', 'success'))
             ->latest('id')->lockForUpdate()->first();
         if (! $order) {
@@ -135,6 +140,37 @@ class OrderService
         $have = $order->items->map(fn ($i) => $key($i->only(['product_id', 'quantity', 'unit_price', 'unit_sale_price'])))->sort()->values()->all();
 
         return $want === $have ? $order : null;
+    }
+
+    /**
+     * Cancels unpaid orders whose payment deadline (Order::payWithinHours after placing) has passed and that
+     * are not being paid right now. Run by the scheduler; correctness does not depend on it (isPayable()
+     * already refuses an expired order and an expired reservation no longer holds stock).
+     * A payment that still arrives later is handled by PaymentService (order_canceled issue + refund).
+     */
+    public function expireUnpaid(): int
+    {
+        $ids = Order::where('status', 'pending_payment')->where('payment_status', '!=', 'paid')
+            ->where('created_at', '<=', now()->subHours(Order::payWithinHours()))
+            ->where(fn ($q) => $q->whereNull('stock_reserved_until')->orWhere('stock_reserved_until', '<=', now()))
+            ->pluck('id');
+        $done = 0;
+        foreach ($ids as $id) {
+            $done += DB::transaction(function () use ($id) {
+                $o = Order::lockForUpdate()->find($id);
+                if (! $o || $o->status !== 'pending_payment' || $o->payment_status === 'paid' || ! $o->isPaymentExpired()
+                    || ($o->stock_reserved_until && $o->stock_reserved_until->isFuture())) {
+                    return 0;
+                }
+                $o->update(['stock_reserved_until' => null]);
+                app(DiscountService::class)->releaseUse($o);
+                $this->changeStatus($o, 'canceled', null, 'لغو خودکار: مهلت پرداخت تمام شد');
+
+                return 1;
+            });
+        }
+
+        return $done;
     }
 
     /** Staff status change with history. */
