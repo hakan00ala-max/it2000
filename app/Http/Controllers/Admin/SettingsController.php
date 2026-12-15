@@ -17,7 +17,8 @@ class SettingsController extends AdminBase
 
     /** section => [text keys, checkbox keys, file keys, secret keys] */
     private const SECTIONS = [
-        'general' => ['text' => ['store_name', 'company', 'phone', 'whatsapp', 'address', 'working_hours', 'map_google', 'map_neshan', 'map_balad', 'map_embed'], 'check' => [], 'file' => [], 'secret' => []],
+        'general' => ['text' => ['store_name', 'company', 'phone', 'whatsapp', 'address_title', 'address', 'working_hours', 'map_google', 'map_neshan', 'map_balad', 'map_embed',
+            'address2_title', 'address2', 'phone2', 'working_hours2', 'map2_google', 'map2_neshan', 'map2_balad', 'map2_embed'], 'check' => [], 'file' => [], 'secret' => []],
         'blog' => ['text' => ['blog_cta_title', 'blog_cta_text', 'blog_cta_button', 'blog_cta_link'], 'check' => ['blog_cta_enabled'], 'file' => [], 'secret' => []],
         'branding' => ['text' => [], 'check' => ['logo_in_header', 'logo_in_footer', 'logo_in_invoice'], 'file' => ['logo', 'logo_light', 'favicon'], 'secret' => []],
         'trust' => ['text' => [], 'check' => [], 'file' => [], 'secret' => []], // eNamad seal: handled in saveTrust()
@@ -51,11 +52,15 @@ class SettingsController extends AdminBase
             return $this->saveTrust($r);
         }
         // staff often paste Google's whole <iframe ...> code: keep only its src
-        if (preg_match('~<iframe[^>]*\ssrc=["\']([^"\']+)~i', (string) $r->input('map_embed'), $m)) {
-            $r->merge(['map_embed' => html_entity_decode($m[1])]);
+        foreach (['map_embed', 'map2_embed'] as $k) {
+            if (preg_match('~<iframe[^>]*\ssrc=["\']([^"\']+)~i', (string) $r->input($k), $m)) {
+                $r->merge([$k => html_entity_decode($m[1])]);
+            }
         }
         $r->validate(['logo' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', 'logo_light' => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048', 'favicon' => 'nullable|file|mimes:png,ico,jpg,jpeg|max:512',
             'telegram_proxy_url' => 'nullable|url:http,https,socks5|max:250', 'tax_percent' => 'nullable|numeric|between:0,100', 'map_google' => 'nullable|url:http,https|max:500|safe_link', 'map_neshan' => 'nullable|url:http,https|max:500|safe_link', 'map_balad' => 'nullable|url:http,https|max:500|safe_link', 'map_embed' => 'nullable|string|max:1000',
+            'map2_google' => 'nullable|url:http,https|max:500|safe_link', 'map2_neshan' => 'nullable|url:http,https|max:500|safe_link', 'map2_balad' => 'nullable|url:http,https|max:500|safe_link', 'map2_embed' => 'nullable|string|max:1000',
+            'address_title' => 'nullable|string|max:60', 'address2_title' => 'nullable|string|max:60', 'address' => 'nullable|string|max:500', 'address2' => 'nullable|string|max:500', 'phone2' => 'nullable|string|max:40', 'working_hours2' => 'nullable|string|max:150',
             'whatsapp' => 'nullable|string|max:40', 'blog_cta_title' => 'nullable|string|max:150', 'blog_cta_text' => 'nullable|string|max:500', 'blog_cta_button' => 'nullable|string|max:60', 'blog_cta_link' => 'nullable|string|max:500|safe_link']);
 
         foreach ($s['text'] as $k) {

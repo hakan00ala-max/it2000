@@ -509,6 +509,10 @@ a.pname:hover{color:var(--c-primary-700)}
 
 /* ---- contact map ---- */
 /* contact: large map section with floating info card (stacks under the map on mobile) */
+.contact-locs{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:var(--space-4)}
+.contact-loc{line-height:2.2}
+.loc-company{margin:0;font-size:var(--fs-sm,14px);color:var(--color-text-muted)}
+.loc-maps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .map-sec{position:relative;margin-top:var(--space-6);border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--color-border);box-shadow:var(--shadow-md);background:var(--c-gray-50)}
 .map-frame{position:relative;height:clamp(420px,42vw,620px)}
 .map-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -536,6 +540,8 @@ a.pname:hover{color:var(--c-primary-700)}
 .ftr-logo{max-height:40px;width:auto}
 .ftr-company{margin:0;color:#dbe3f7;font-weight:var(--fw-semibold)}
 .ftr-contact li{display:flex;gap:8px;align-items:flex-start;line-height:1.8}
+.ftr-contact .ftr-loc-title{font-weight:var(--fw-bold,700);color:#fff;margin-top:var(--space-2)}
+.ftr-contact .ftr-loc-title:first-child{margin-top:0}
 .ftr-contact svg{margin-top:4px;color:#8fb0fa}
 .ftr-col{flex:0 1 auto;min-width:140px}
 .ftr .lic{display:flex;gap:6px;flex-wrap:wrap;max-width:280px}
