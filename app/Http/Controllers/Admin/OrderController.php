@@ -41,6 +41,8 @@ class OrderController extends AdminBase
         $q = ($range ? DashboardStats::counted($range) : Order::query())->with('customer')->latest('id');
         if ($r->query('status') === 'open') {
             $q->whereIn('status', self::TO_PROCESS);
+        } elseif ($r->query('status') === 'issue') { // verified payments that need a refund or a call
+            $q->whereNotNull('payment_issue');
         } elseif ($r->filled('status')) {
             $q->where('status', $r->query('status'));
         }
@@ -127,21 +129,27 @@ class OrderController extends AdminBase
         $o = Order::with('items')->findOrFail($id);
         abort_if(in_array($o->status, ['canceled', 'refunded', 'delivered'], true), 422, 'این سفارش قابل لغو نیست.');
         $r->validate(['note' => 'required|string|max:250']);
-        DB::transaction(function () use ($o, $svc, $r) {
-            if ($o->payment_status === 'paid') { // stock was decremented after payment, put it back
-                foreach ($o->items as $it) {
-                    if ($it->product_id && ($p = Product::lockForUpdate()->find($it->product_id))) {
-                        $p->update(['stock_quantity' => $p->stock_quantity + $it->quantity]);
-                        StockMovement::create(['product_id' => $p->id, 'change' => $it->quantity, 'quantity_after' => $p->stock_quantity, 'reason' => 'return', 'order_id' => $o->id, 'staff_id' => $this->staffId(), 'created_at' => now()]);
-                    }
+        $returned = 0;
+        DB::transaction(function () use ($o, $svc, $r, &$returned) {
+            $o = Order::lockForUpdate()->find($o->id);
+            // put back exactly what this order took from stock (a late payment without stock took nothing)
+            $taken = StockMovement::where('order_id', $o->id)->whereIn('reason', ['order', 'return'])
+                ->selectRaw('product_id, SUM(`change`) AS net')->groupBy('product_id')->pluck('net', 'product_id');
+            foreach ($taken as $pid => $net) {
+                $qty = -(int) $net;
+                if ($qty > 0 && ($p = Product::lockForUpdate()->find($pid))) {
+                    $p->update(['stock_quantity' => $p->stock_quantity + $qty]);
+                    StockMovement::create(['product_id' => $p->id, 'change' => $qty, 'quantity_after' => $p->stock_quantity, 'reason' => 'return', 'order_id' => $o->id, 'staff_id' => $this->staffId(), 'created_at' => now()]);
+                    $returned += $qty;
                 }
             }
+            $o->update(['stock_reserved_until' => null]); // an unpaid order's reservation is freed at once
             app(\App\Services\DiscountService::class)->releaseUse($o); // the code can be used again
             $svc->changeStatus($o, 'canceled', $this->staffId(), strip_tags((string) $r->input('note')));
         });
         Audit::log('order.cancel', $this->staffId(), Order::class, $o->id);
 
-        return back()->with('status', 'سفارش لغو شد'.($o->payment_status === 'paid' ? ' و موجودی به انبار برگشت. بازپرداخت وجه را جداگانه ثبت کنید.' : '.'));
+        return back()->with('status', 'سفارش لغو شد'.($returned ? ' و موجودی به انبار برگشت' : '').($o->payment_status === 'paid' ? '. بازپرداخت وجه را جداگانه ثبت کنید.' : '.'));
     }
 
     public function refund(Request $r, int $id, OrderService $svc)

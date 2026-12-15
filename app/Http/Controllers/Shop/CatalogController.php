@@ -76,7 +76,7 @@ class CatalogController extends Controller
             }
         }
         if ($r->boolean('stock')) {
-            $q->where('stock_quantity', '>', 0)->where('is_sellable', true);
+            $q->hasSellableStock()->where('is_sellable', true);
         }
 
         $sort = in_array($r->input('sort'), ['discount', 'newest', 'popular', 'cheap', 'expensive'], true) ? $r->input('sort') : 'discount';

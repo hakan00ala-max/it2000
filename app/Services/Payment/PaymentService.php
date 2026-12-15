@@ -3,6 +3,7 @@
 namespace App\Services\Payment;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderNote;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
@@ -11,6 +12,8 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Services\CartService;
 use App\Services\Notifier;
+use App\Services\StockService;
+use App\Support\Money;
 use App\Support\Telegram;
 use App\Services\Payment\Gateways\TestGateway;
 use App\Services\Payment\Gateways\UnsupportedGateway;
@@ -37,11 +40,15 @@ class PaymentService
             ->orderByDesc('is_default')->orderBy('sort_order')->get();
     }
 
-    /** Creates a payment row, asks the bank for a token and returns the redirect URL. */
+    /**
+     * Reserves the order's items (StockService::reserve, inside a transaction with the products locked),
+     * creates a payment row, asks the bank for a token and returns the redirect URL.
+     * Used both right after checkout and from "my orders".
+     */
     public function start(Order $order, ?int $gatewayId = null): string
     {
         if (! $order->isPayable()) {
-            throw new \RuntimeException('این سفارش قابل پرداخت نیست.');
+            throw new \RuntimeException($order->status === 'pending_payment' && $order->isPaymentExpired() ? Order::EXPIRED_TEXT : 'این سفارش قابل پرداخت نیست.');
         }
         if (\App\Support\SiteSwitch::paymentsPaused()) {
             throw new \RuntimeException(\App\Support\SiteSwitch::paymentsPausedText());
@@ -55,15 +62,20 @@ class PaymentService
         }
 
         $driver = $this->driver($gateway);
-        $payment = Payment::create([
-            'order_id' => $order->id, 'gateway_id' => $gateway->id, 'amount_toman' => $order->grand_total,
-            'amount_sent_to_gateway' => $driver->amount($order->grand_total), 'status' => 'initiated', 'created_at' => now(),
-        ]);
+        $payment = DB::transaction(function () use ($order, $gateway, $driver) {
+            $order = app(StockService::class)->reserve($order, StockService::reservationMinutes($gateway->code));
+
+            return Payment::create([
+                'order_id' => $order->id, 'gateway_id' => $gateway->id, 'amount_toman' => $order->grand_total,
+                'amount_sent_to_gateway' => $driver->amount($order->grand_total), 'status' => 'initiated', 'created_at' => now(),
+            ]);
+        });
 
         try {
             return $driver->request($payment, $gateway, route('payment.callback', ['code' => $gateway->code]));
         } catch (\Throwable $e) {
             $payment->update(['status' => 'failed']);
+            app(StockService::class)->releaseAfterAttempt($payment);
             DB::table('payment_errors')->insert(['payment_id' => $payment->id, 'gateway_id' => $gateway->id, 'error_code' => 'request', 'message' => mb_substr($e->getMessage(), 0, 250), 'created_at' => now()]);
             throw new \RuntimeException($e instanceof \RuntimeException ? $e->getMessage() : 'اتصال به درگاه ناموفق بود. دوباره تلاش کنید.');
         }
@@ -73,6 +85,8 @@ class PaymentService
      * An unpaid order can be paid later from "my orders". Its prices were fixed when it was placed,
      * so refuse it when a price, a product or the discount code has changed since then; otherwise an
      * old order would sell at a price (or a finished sale/discount) the shop no longer offers.
+     * Also refuses it when other customers' purchases/reservations left too little stock (a quick check
+     * for a clear message; the binding check runs with the products locked in StockService::reserve).
      */
     public function assertStillValid(Order $order): void
     {
@@ -87,6 +101,16 @@ class PaymentService
                 throw $stale;
             }
         }
+        $stock = app(StockService::class);
+        $need = $order->items->whereNotNull('product_id')->groupBy('product_id')->map(fn ($g) => (int) $g->sum('quantity'));
+        $held = $stock->reserved($need->keys()->all(), $order->customer_id);
+        foreach ($need as $pid => $qty) {
+            $p = Product::find($pid);
+            $left = max(0, (int) $p->stock_quantity - ($held[$pid] ?? 0));
+            if ($left < $qty) {
+                throw new \RuntimeException(StockService::shortText($p, $left, $held[$pid] ?? 0).' لطفاً سبد خرید را بررسی کنید.');
+            }
+        }
         if ($order->discount_id) {
             $d = \App\Models\Discount::find($order->discount_id);
             if (! $d || ! $d->is_active || ($d->ends_at && $d->ends_at->isPast())) {
@@ -95,7 +119,12 @@ class PaymentService
         }
     }
 
-    /** Bank callback. Returns [Order|null, bool paid, string message]. Safe to call twice. */
+    /**
+     * Bank callback. Returns [Order|null, bool ok, string message]; ok = the payment went through AND became a
+     * normal paid order (false for a failed payment and for a verified payment with a payment issue, whose
+     * message then tells the customer what happens to the money). Safe to call twice: a payment that is
+     * already "success" is never finalized again, so stock is reduced at most once.
+     */
     public function handleCallback(string $code, array $input): array
     {
         $gateway = PaymentGateway::where('code', $code)->first();
@@ -111,7 +140,9 @@ class PaymentService
         $order = $payment->order;
 
         if ($payment->status === 'success') {
-            return [$order, true, 'پرداخت قبلاً تایید شده است.'];
+            $issue = $this->issueFor($payment, $order);
+
+            return [$order, $issue === null, $issue ?? 'پرداخت قبلاً تایید شده است.'];
         }
 
         try {
@@ -127,6 +158,7 @@ class PaymentService
             if ($order->payment_status !== 'paid') {
                 $order->update(['payment_status' => 'failed']);
             }
+            app(StockService::class)->releaseAfterAttempt($payment); // the items go back on sale for others
             try {
                 Telegram::paymentFailed($order, $result->message);
             } catch (\Throwable $e) {
@@ -136,8 +168,19 @@ class PaymentService
             return [$order, false, $result->message ?? 'پرداخت ناموفق بود.'];
         }
 
-        $lowStock = $this->finalize($payment->id, $result);
+        [$issue, $lowStock] = $this->finalize($payment->id, $result);
         $order->refresh();
+        $payment->refresh();
+        if ($issue) {
+            Log::warning('Payment issue '.$issue.' on order '.$order->order_number.' (payment '.$payment->id.', ref '.$payment->ref_id.')');
+            try {
+                Telegram::paymentIssue($order, $payment, $issue);
+            } catch (\Throwable $e) {
+                Log::warning('Telegram failed: '.$e->getMessage());
+            }
+
+            return [$order, false, Order::PAYMENT_ISSUES[$issue][1]];
+        }
         try {
             app(Notifier::class)->paymentConfirmed($order);
             if ($lowStock) {
@@ -150,55 +193,103 @@ class PaymentService
         return [$order, true, 'پرداخت با موفقیت انجام شد.'];
     }
 
-    /** @return array<string,int> products that just dropped to/below their low-stock threshold (name => stock left) */
+    /** Customer text for a repeated callback of a payment that already succeeded with a problem, or null. */
+    private function issueFor(Payment $payment, Order $order): ?string
+    {
+        if (! $order->payment_issue) {
+            return null;
+        }
+        if ($order->payment_issue === 'duplicate_payment') {
+            $first = Payment::where('order_id', $order->id)->where('status', 'success')->orderBy('paid_at')->orderBy('id')->value('id');
+
+            return (int) $first === (int) $payment->id ? null : Order::PAYMENT_ISSUES['duplicate_payment'][1];
+        }
+
+        return $order->paymentIssueText();
+    }
+
+    /**
+     * Turns a verified payment into a paid order, inside one transaction. Lock order: payment, products, order
+     * (products before the order, like OrderService::place and StockService::reserve).
+     *
+     * - normal: stock is reduced once, the reservation is released, the cart is closed.
+     * - the order was canceled/expired before the money arrived: payment_status becomes "paid" (so staff can
+     *   refund it from the panel), stock is NOT touched, issue "order_canceled".
+     * - not enough sellable stock any more (stock minus other customers' active reservations): nothing is
+     *   taken from stock (it never goes negative), the order goes to "reviewing", issue "out_of_stock".
+     * - a second successful payment for an order that is already paid: issue "duplicate_payment", stock untouched.
+     *
+     * @return array{0: ?string, 1: array<string,int>} [payment issue code or null, products that just crossed their low-stock threshold]
+     */
     private function finalize(int $paymentId, VerifyResult $r): array
     {
         return DB::transaction(function () use ($paymentId, $r) {
             $payment = Payment::lockForUpdate()->find($paymentId);
             if ($payment->status === 'success') {
-                return [];
+                return [null, []];
             }
-            $payment->update(['status' => 'success', 'ref_id' => $r->refId, 'card_pan_masked' => $r->card, 'paid_at' => now(), 'verified_at' => now(), 'tracking_code' => $r->refId]);
-
+            $items = OrderItem::where('order_id', $payment->order_id)->get();
+            $need = [];
+            foreach ($items as $it) {
+                $need[$it->product_id ?? 0] = ($need[$it->product_id ?? 0] ?? 0) + (int) $it->quantity;
+            }
+            ksort($need);
+            $products = Product::whereIn('id', array_keys($need))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $order = Order::lockForUpdate()->find($payment->order_id);
-            if ($order->status !== 'pending_payment') {
-                OrderNote::create(['order_id' => $order->id, 'note' => 'هشدار: پرداخت موفق پس از تغییر وضعیت سفارش به «'.$order->statusTitle().'» ثبت شد. بررسی دستی لازم است.', 'created_at' => now()]);
 
-                return [];
+            $payment->update(['status' => 'success', 'ref_id' => $r->refId, 'card_pan_masked' => $r->card, 'paid_at' => now(), 'verified_at' => now(), 'tracking_code' => $r->refId]);
+            $note = fn (string $text) => OrderNote::create(['order_id' => $order->id, 'note' => $text, 'created_at' => now()]);
+            $refText = 'مرجع '.$r->refId.'، مبلغ '.Money::format($payment->amount_toman).' تومان';
+
+            if ($order->payment_status === 'paid') {
+                $order->update(['payment_issue' => $order->payment_issue ?? 'duplicate_payment']);
+                $note('هشدار: پرداخت دوم برای سفارشی که قبلاً پرداخت شده بود رسید ('.$refText.'). از موجودی کم نشد؛ مبلغ اضافه را بازپرداخت کنید.');
+
+                return ['duplicate_payment', []];
             }
 
+            if ($order->status !== 'pending_payment') {
+                $order->update(['payment_status' => 'paid', 'paid_at' => now(), 'payment_issue' => 'order_canceled', 'stock_reserved_until' => null]);
+                $note('هشدار: پرداخت موفق پس از تغییر وضعیت سفارش به «'.$order->statusTitle().'» رسید ('.$refText.'). از موجودی کم نشد. مبلغ را از بخش «ثبت بازپرداخت» برگردانید یا با مشتری هماهنگ کنید.');
+
+                return ['order_canceled', []];
+            }
+
+            // other customers' active reservations come first; this order's own reservation (if still active) is ignored
+            $held = app(StockService::class)->reserved(array_keys($need), null, $order->id);
             $short = [];
+            foreach ($need as $pid => $qty) {
+                $p = $products->get($pid);
+                if (! $p || (int) $p->stock_quantity - ($held[$pid] ?? 0) < $qty) {
+                    $short[] = $p->name ?? $items->firstWhere('product_id', $pid ?: null)?->product_name ?? '؟';
+                }
+            }
+
+            if ($short) {
+                $order->update(['status' => 'reviewing', 'payment_status' => 'paid', 'paid_at' => now(), 'payment_issue' => 'out_of_stock', 'stock_reserved_until' => null]);
+                app(\App\Services\DiscountService::class)->recordUse($order);
+                OrderStatusHistory::create(['order_id' => $order->id, 'from_status' => 'pending_payment', 'to_status' => 'reviewing', 'note' => 'پرداخت تایید شد، '.$refText.'؛ موجودی کافی نبود: '.implode('، ', $short), 'created_at' => now()]);
+                $note('هشدار: پرداخت رسید ولی موجودی این کالاها کافی نبود: '.implode('، ', $short).'. از موجودی چیزی کم نشد. با مشتری هماهنگ کنید یا سفارش را لغو و مبلغ را بازپرداخت کنید.');
+
+                return ['out_of_stock', []];
+            }
+
             $low = [];
             $defaultThreshold = (int) setting('low_stock_default', 3);
-            foreach ($order->items as $it) {
-                if (! $it->product_id) {
-                    continue;
-                }
-                $p = Product::lockForUpdate()->find($it->product_id);
-                if (! $p) {
-                    continue;
-                }
-                if ($p->stock_quantity < $it->quantity) {
-                    $short[] = $p->name;
-                }
-                $after = $p->stock_quantity - $it->quantity;
+            foreach ($need as $pid => $qty) {
+                $p = $products->get($pid);
+                $after = (int) $p->stock_quantity - $qty;
                 $threshold = $p->low_stock_threshold ?? $defaultThreshold;
                 if ($p->stock_quantity > $threshold && $after <= $threshold) {
                     $low[$p->name] = $after; // only when it crosses the line, so one alert per product
                 }
                 $p->update(['stock_quantity' => $after]);
-                StockMovement::create(['product_id' => $p->id, 'change' => -$it->quantity, 'quantity_after' => $after, 'reason' => 'order', 'order_id' => $order->id, 'created_at' => now()]);
+                StockMovement::create(['product_id' => $p->id, 'change' => -$qty, 'quantity_after' => $after, 'reason' => 'order', 'order_id' => $order->id, 'created_at' => now()]);
             }
 
-            $order->update(['status' => 'paid', 'payment_status' => 'paid', 'paid_at' => now()]);
+            $order->update(['status' => 'paid', 'payment_status' => 'paid', 'paid_at' => now(), 'stock_reserved_until' => null]);
             app(\App\Services\DiscountService::class)->recordUse($order);
             OrderStatusHistory::create(['order_id' => $order->id, 'from_status' => 'pending_payment', 'to_status' => 'paid', 'note' => 'پرداخت تایید شد، مرجع '.$r->refId, 'created_at' => now()]);
-
-            if ($short) {
-                $order->update(['status' => 'reviewing']);
-                OrderStatusHistory::create(['order_id' => $order->id, 'from_status' => 'paid', 'to_status' => 'reviewing', 'note' => 'موجودی کافی نبود: '.implode('، ', $short), 'created_at' => now()]);
-                OrderNote::create(['order_id' => $order->id, 'note' => 'موجودی این کالاها کافی نبود: '.implode('، ', $short).' — با مشتری هماهنگ شود.', 'created_at' => now()]);
-            }
 
             // close the customer's cart
             $cart = \App\Models\Cart::where('customer_id', $order->customer_id)->where('status', '!=', 'converted')->latest('id')->first();
@@ -207,7 +298,7 @@ class PaymentService
                 $cart->update(['status' => 'converted', 'followup_status' => 'purchased']);
             }
 
-            return $low;
+            return [null, $low];
         });
     }
 }

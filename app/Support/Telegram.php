@@ -107,4 +107,21 @@ class Telegram
             $reason ? 'علت: '.mb_substr($reason, 0, 200) : null,
         ])));
     }
+
+    /**
+     * A verified payment that could not become a normal paid order (canceled order, no stock, double payment).
+     * Sent whenever Telegram is on, whatever the other alert switches say: money has to go back to someone.
+     */
+    public static function paymentIssue(Order $order, \App\Models\Payment $payment, string $issue): bool
+    {
+        $order->loadMissing('customer');
+
+        return static::send(implode("\n", array_filter([
+            '🚨 پرداخت نیاز به بررسی دارد: '.(Order::PAYMENT_ISSUES[$issue][0] ?? $issue),
+            'شماره سفارش: '.$order->order_number.' (وضعیت: '.$order->statusTitle().')',
+            'مبلغ پرداخت: '.Money::format($payment->amount_toman).' تومان، مرجع '.($payment->ref_id ?? '-'),
+            'مشتری: '.trim(($order->customer->first_name ?? '').' '.($order->customer->last_name ?? '')).' '.($order->customer->mobile ?? ''),
+            'از موجودی انبار چیزی کم نشد. از پنل، صفحه سفارش، بازپرداخت را ثبت کنید یا با مشتری هماهنگ کنید.',
+        ])));
+    }
 }

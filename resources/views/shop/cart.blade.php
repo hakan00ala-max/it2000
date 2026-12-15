@@ -20,7 +20,7 @@
 <div class="cart-actions">
 @if ($l['available'])
 <form method="POST" action="{{ route('cart.update', $p->id) }}">@csrf
-<label class="sr-only" for="qty-{{ $p->id }}">تعداد {{ $p->name }}</label><input id="qty-{{ $p->id }}" class="qty-in" type="number" name="qty" value="{{ $l['qty'] }}" min="0" max="{{ $p->stock_quantity }}" inputmode="numeric"><button class="btn sm out" type="submit">بروزرسانی</button></form>
+<label class="sr-only" for="qty-{{ $p->id }}">تعداد {{ $p->name }}</label><input id="qty-{{ $p->id }}" class="qty-in" type="number" name="qty" value="{{ $l['qty'] }}" min="0" max="{{ max($l['qty'], $p->availableStock()) }}" inputmode="numeric"><button class="btn sm out" type="submit">بروزرسانی</button></form>
 @endif
 <form method="POST" action="{{ route('cart.remove', $p->id) }}">@csrf<button class="btn sm red" type="submit" aria-label="حذف {{ $p->name }} از سبد">حذف</button></form>
 </div>

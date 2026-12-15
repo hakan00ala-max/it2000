@@ -49,7 +49,7 @@
 
 @if ($p->inStock())
 <form method="POST" action="{{ route('cart.add', $p->id) }}" class="buy">@csrf
-<label for="qty" class="sr-only">تعداد</label><input id="qty" class="qty-in" type="number" name="qty" value="1" min="1" max="{{ $p->stock_quantity }}" inputmode="numeric">
+<label for="qty" class="sr-only">تعداد</label><input id="qty" class="qty-in" type="number" name="qty" value="1" min="1" max="{{ $p->availableStock() }}" inputmode="numeric">
 <button class="btn lg" type="submit">افزودن به سبد خرید</button>
 </form>
 @endif
