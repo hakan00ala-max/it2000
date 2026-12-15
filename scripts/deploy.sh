@@ -5,8 +5,12 @@
 #  اجرا از پوشه پروژه روی سرور:
 #      bash scripts/deploy.sh
 #
-#  اگر روی هاست، php یا composer با نام دیگری هستند:
-#      PHP=/usr/local/bin/ea-php83 COMPOSER="php ~/composer.phar" bash scripts/deploy.sh
+#  composer خودکار پیدا می‌شود: دستور composer، یا فایل ~/composer.phar یا composer.phar در پوشه پروژه.
+#  اگر php یا composer جای دیگری است:
+#      PHP=/usr/local/bin/ea-php83 COMPOSER="php $HOME/bin/composer.phar" bash scripts/deploy.sh
+#
+#  قبل از بستن سایت و گرفتن کد، اول بررسی می‌کند php و composer کار می‌کنند؛
+#  پس اگر چیزی کم باشد، سایت دست نمی‌خورد.
 #
 #  کارهایی که می‌کند (به ترتیب):
 #   ۱. سایت را موقتاً در حالت «در حال به‌روزرسانی» می‌برد
@@ -21,15 +25,42 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 PHP="${PHP:-php}"
-COMPOSER="${COMPOSER:-composer}"
+COMPOSER="${COMPOSER:-}"
 BRANCH="${BRANCH:-main}"
 
 say() { printf '\n\033[36m▶ %s\033[0m\n' "$1"; }
+
+# composer.phar on shared hosts: allow_url_fopen is often off in php.ini, so turn it on for composer only
+if [ -z "$COMPOSER" ]; then
+  if command -v composer >/dev/null 2>&1; then
+    COMPOSER="composer"
+  elif [ -f "$HOME/composer.phar" ]; then
+    COMPOSER="$PHP -d allow_url_fopen=On $HOME/composer.phar"
+  elif [ -f composer.phar ]; then
+    COMPOSER="$PHP -d allow_url_fopen=On $(pwd)/composer.phar"
+  fi
+else
+  # "~" inside quotes is not expanded by bash: COMPOSER="php ~/composer.phar" would otherwise fail
+  COMPOSER="${COMPOSER//\~\//$HOME/}"
+fi
 
 if [ ! -f .env ]; then
   echo "فایل .env پیدا نشد. اول طبق docs/deployment-guide.md آن را بسازید:  cp deploy/env.production.example .env"
   exit 1
 fi
+
+say "۰. بررسی ابزارها (سایت هنوز دست نخورده)"
+if ! $PHP -v >/dev/null 2>&1; then
+  echo "✘ php اجرا نشد. مسیرش را بدهید، مثلاً:  PHP=/usr/local/bin/ea-php83 bash scripts/deploy.sh"
+  exit 1
+fi
+if [ -z "$COMPOSER" ] || ! $COMPOSER --version >/dev/null 2>&1; then
+  echo "✘ composer پیدا نشد یا اجرا نشد${COMPOSER:+ ($COMPOSER)}. سایت تغییری نکرد."
+  echo "  نصب در پوشه خانه:  cd ~ && php -d allow_url_fopen=On -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\" && php -d allow_url_fopen=On composer-setup.php && rm composer-setup.php"
+  echo "  یا مسیرش را بدهید:  COMPOSER=\"php \$HOME/composer.phar\" bash scripts/deploy.sh"
+  exit 1
+fi
+echo "php: $($PHP -r 'echo PHP_VERSION;')  ·  composer: $COMPOSER"
 
 went_down=0
 on_error() {

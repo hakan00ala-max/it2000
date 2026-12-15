@@ -53,6 +53,7 @@ php artisan test --filter=ThemeToggleTest
    cd ~/it2000
    bash scripts/deploy.sh      # اگر php مسیر دیگری دارد: PHP=/usr/local/bin/ea-php83 bash scripts/deploy.sh
    ```
+   composer خودکار پیدا می‌شود (`composer` یا `~/composer.phar`، با `allow_url_fopen=On`). اگر پیدا نشود، اسکریپت قبل از دست زدن به سایت متوقف می‌شود.
    اسکریپت به ترتیب: `artisan down` ← `git pull --ff-only origin main` ← `composer install --no-dev` ← پشتیبان دیتابیس ← `migrate --force` ← `storage:link` ← `optimize:clear` و `optimize` ← `artisan up` ← `it2000:check-production`.
 3. پاک کردن کش به‌صورت دستی (مثلاً بعد از تغییر `.env`):
    ```bash
