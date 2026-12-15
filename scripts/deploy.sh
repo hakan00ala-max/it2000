@@ -88,7 +88,11 @@ say "۲. گرفتن آخرین نسخه از GitHub (شاخه $BRANCH)"
 git pull --ff-only origin "$BRANCH"
 
 say "۳. نصب کتابخانه‌ها"
-$COMPOSER_BIN install --no-dev --optimize-autoloader --no-interaction --no-progress
+# --no-scripts: composer runs its scripts through proc_open, which shared hosts often disable
+# ("The Process class relies on proc_open"). The one script the site needs (package:discover)
+# runs right after through artisan, which does not need proc_open.
+$COMPOSER_BIN install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts
+$PHP artisan package:discover --ansi
 
 say "۴. نسخه پشتیبان دیتابیس قبل از تغییر"
 bash scripts/backup.sh db

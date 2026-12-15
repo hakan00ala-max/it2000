@@ -315,6 +315,8 @@ PHP=/usr/local/bin/ea-php83 bash scripts/deploy.sh
 ```bash
 COMPOSER_BIN="php $HOME/bin/composer.phar" bash scripts/deploy.sh
 ```
+> روی هاست‌هایی که `proc_open` خاموش است، اسکریپت‌های خود composer اجرا نمی‌شوند («The Process class relies on proc_open»). برای همین `deploy.sh` دستور `composer install` را با `--no-scripts` اجرا می‌کند و تنها کار لازمِ آن‌ها (`package:discover`) را جداگانه با `php artisan` انجام می‌دهد.
+
 > نام متغیر **`COMPOSER_BIN`** است، نه `COMPOSER`. خود Composer متغیر `COMPOSER` را نام فایل `composer.json` می‌داند و با آن خطای «Composer could not find the config file» می‌دهد. اسکریپت شکل قدیمی را هم می‌پذیرد و قبل از اجرای composer پاکش می‌کند.
 
 > هرگز فایل‌ها را مستقیم روی سرور ویرایش نکنید. تغییر همیشه از GitHub بیاید، وگرنه دفعه بعد `git pull` خطا می‌دهد.
