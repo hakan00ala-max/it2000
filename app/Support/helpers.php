@@ -135,3 +135,36 @@ if (! function_exists('map_embed_url')) {
         return null;
     }
 }
+
+if (! function_exists('map_link_coords')) {
+    /**
+     * "lat, lng" read from routing links staff pasted (Balad ?latitude=..&longitude=.., Google/Neshan .../@35.7,51.4,16z, ?q=35.7,51.4).
+     * Short links (maps.app.goo.gl, nshn.ir) carry no coordinates. Returns the first one found, or null.
+     */
+    function map_link_coords(array $links): ?string
+    {
+        foreach ($links as $url) {
+            $url = trim((string) $url);
+            if (! preg_match('~^https?://~i', $url)) {
+                continue;
+            }
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+            $pairs = [[$q['latitude'] ?? $q['lat'] ?? null, $q['longitude'] ?? $q['lng'] ?? $q['lon'] ?? null]];
+            foreach (['q', 'query', 'll', 'center'] as $k) {
+                if (is_string($q[$k] ?? null) && preg_match('/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/', $q[$k], $m)) {
+                    $pairs[] = [$m[1], $m[2]];
+                }
+            }
+            if (preg_match('~@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)~', $url, $m)) {
+                $pairs[] = [$m[1], $m[2]];
+            }
+            foreach ($pairs as [$lat, $lng]) {
+                if (is_numeric($lat) && is_numeric($lng) && abs((float) $lat) <= 90 && abs((float) $lng) <= 180 && ((float) $lat != 0.0 || (float) $lng != 0.0)) {
+                    return round((float) $lat, 6).','.round((float) $lng, 6);
+                }
+            }
+        }
+
+        return null;
+    }
+}

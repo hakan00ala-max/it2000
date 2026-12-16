@@ -129,4 +129,23 @@ class ContactLocationsTest extends TestCase
         $this->assertSame('1', Setting::get('map_show'));
         $this->assertSame('0', Setting::get('map2_show'));
     }
+
+    public function test_map_falls_back_to_coordinates_in_the_balad_link(): void
+    {
+        Setting::put('address', 'تهران، خیابان ولیعصر', 'general');
+        Setting::put('address2', 'طبقه همکف تجاری دوم واحد ۷۰۲۱', 'general');
+        Setting::put('map2_google', 'https://maps.app.goo.gl/QvzeRJnFHRaf', 'general');
+        Setting::put('map2_balad', 'https://balad.ir/location?latitude=35.707123&longitude=51.405456&zoom=16.5', 'general');
+
+        $this->get('/contact')->assertOk()->assertSee('id="h-map-2"', false)
+            ->assertSee('src="https://maps.google.com/maps?q='.rawurlencode('35.707123,51.405456').'&amp;z=15', false);
+    }
+
+    public function test_coordinates_are_read_from_common_map_links(): void
+    {
+        $this->assertSame('35.7,51.4', map_link_coords(['https://neshan.org/maps/@35.7,51.4,16z']));
+        $this->assertSame('35.71,51.41', map_link_coords(['https://www.google.com/maps?q=35.71,51.41']));
+        $this->assertNull(map_link_coords(['https://maps.app.goo.gl/abc', 'https://nshn.ir/xyz', null, 'javascript:alert(1)']));
+        $this->assertNull(map_link_coords(['https://balad.ir/location?latitude=999&longitude=51']));
+    }
 }
