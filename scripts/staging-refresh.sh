@@ -67,7 +67,11 @@ echo "سایت اصلی:      $SRC  ←  دیتابیس $S_DB (فقط خواند
 echo "نسخه آزمایشی:   $HERE  ←  دیتابیس $T_DB (کامل جایگزین می‌شود)"
 if [ "${1:-}" != "--yes" ]; then
   read -r -p "ادامه بدهم؟ (yes/no) " answer
-  [ "$answer" = "yes" ] || fail "لغو شد. چیزی تغییر نکرد."
+  # web terminals and Persian keyboards can add spaces, \r or invisible direction marks around the word
+  clean="$(printf '%s' "$answer" | LC_ALL=C tr -cd 'A-Za-z' | tr 'A-Z' 'a-z')"
+  if [ "$clean" != "yes" ] && [ "$clean" != "y" ] && [[ "$answer" != *"بله"* ]]; then
+    fail "لغو شد. چیزی تغییر نکرد. (پاسخ دریافت‌شده: '$answer'؛ برای ادامه yes یا بله بنویسید، یا: bash scripts/staging-refresh.sh --yes)"
+  fi
 fi
 
 mkdir -p backups && chmod 700 backups
