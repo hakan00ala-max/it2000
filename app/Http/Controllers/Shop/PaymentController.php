@@ -27,10 +27,10 @@ class PaymentController extends Controller
         return view('shop.payment_result', ['order' => $order]);
     }
 
-    /** Fake bank page (local environment only). */
+    /** Fake bank page (development machine, tests, and the staging copy when allowed). */
     public function testPage(string $authority)
     {
-        abort_unless(app()->environment('local', 'testing'), 404);
+        abort_unless(\App\Services\Payment\Gateways\TestGateway::allowed(), 404);
 
         return view('shop.payment_test', ['authority' => $authority]);
     }

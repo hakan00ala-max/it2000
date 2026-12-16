@@ -23,6 +23,11 @@ return [
             'test' => 20,
         ],
     ],
+    // Fake bank (App\Services\Payment\Gateways\TestGateway) on the staging copy: works only with APP_ENV=staging.
+    // Has no effect with APP_ENV=production.
+    'payment' => [
+        'test_gateway' => (bool) env('PAYMENT_TEST_GATEWAY', false),
+    ],
     'orders' => [
         // an unpaid order can be paid from "my orders" for this long after it was placed, then it expires
         'pay_within_hours' => (int) env('ORDER_PAY_WITHIN_HOURS', 24),

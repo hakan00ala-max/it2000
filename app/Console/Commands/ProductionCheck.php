@@ -109,6 +109,8 @@ class ProductionCheck extends Command
                 $this->check(filled($g->credentials['merchant_id'] ?? null), 'مرچنت‌کد زرین‌پال وارد شده', 'مرچنت‌کد زرین‌پال خالی است');
                 $this->check(empty($g->credentials['sandbox']), 'زرین‌پال در حالت واقعی است', 'زرین‌پال در حالت Sandbox است؛ پول واقعی گرفته نمی‌شود');
             }
+            $this->check(! config('it2000.payment.test_gateway'), 'PAYMENT_TEST_GATEWAY خاموش است',
+                'PAYMENT_TEST_GATEWAY=true در .env است؛ این فقط برای نسخه آزمایشی است (روی سرور واقعی کار نمی‌کند، ولی پاکش کنید)', fail: false);
             $this->check(! PaymentGateway::where('code', 'test')->where('is_active', true)->exists(),
                 'درگاه آزمایشی خاموش است', 'درگاه آزمایشی در دیتابیس روشن است (روی سرور به مشتری نشان داده نمی‌شود، ولی خاموشش کنید)', fail: false);
         } catch (\Throwable $e) {

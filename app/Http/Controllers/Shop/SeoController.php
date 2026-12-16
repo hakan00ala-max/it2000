@@ -31,6 +31,10 @@ class SeoController extends Controller
 
     public function robots()
     {
+        if (app()->environment('staging')) {
+            return response("User-agent: *\nDisallow: /\n", 200, ['Content-Type' => 'text/plain']);
+        }
+
         return response("User-agent: *\nDisallow: /admin\nDisallow: /account\nDisallow: /cart\nDisallow: /checkout\nSitemap: ".route('sitemap')."\n", 200, ['Content-Type' => 'text/plain']);
     }
 }

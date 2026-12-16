@@ -1,4 +1,4 @@
-{{-- Notice bars for staff: viewing as someone else, and "site is closed for customers". Used by the panel and the storefront. --}}
+{{-- Notice bars: staging copy (everyone), viewing as someone else, and "site is closed for customers" (staff). Used by the panel and the storefront. --}}
 @php
     $impS = \App\Support\Impersonation::staffSession();
     $impC = \App\Support\Impersonation::customerSession();
@@ -26,5 +26,11 @@
 <span class="sys-ic" aria-hidden="true">🛠</span>
 <span class="sys-t"><b>سایت برای مشتریان بسته است</b> و صفحه «در حال به‌روزرسانی» را می‌بینند. {{ $inPanel ? '' : 'شما چون وارد پنل هستید سایت را عادی می‌بینید.' }}</span>
 @if (staff_can('site.maintenance'))<a href="{{ route('admin.maintenance.preview') }}" target="_blank" rel="noopener">صفحه مشتری</a><a href="{{ route('staff.dashboard') }}#maintenance">باز کردن سایت</a>@endif
+</div></div>
+@endif
+@if (app()->environment('staging'))
+<div class="sys-bar imp" role="status"><div class="sys-in">
+<span class="sys-ic" aria-hidden="true">🧪</span>
+<span class="sys-t"><b>نسخه آزمایشی سایت</b> · سفارش‌های اینجا واقعی نیستند و ارسال نمی‌شوند. خرید واقعی فقط در it2000.ir</span>
 </div></div>
 @endif
