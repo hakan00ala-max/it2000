@@ -13,13 +13,20 @@ class ProductComment extends Model
 
     public function product(): BelongsTo { return $this->belongsTo(Product::class); }
 
-    public function approve(StaffUser $staff): void
+    /** Moderation fields are not mass-assignable (the storefront creates comments), so they are set with forceFill. */
+    public function approve(?StaffUser $staff, ?string $reply = null): void
     {
-        $this->update(['status' => 'approved', 'moderated_by' => $staff->id, 'moderated_at' => now()]);
+        $this->moderate('approved', $staff, $reply);
     }
 
-    public function reject(StaffUser $staff): void
+    public function reject(?StaffUser $staff, ?string $reply = null): void
     {
-        $this->update(['status' => 'rejected', 'moderated_by' => $staff->id, 'moderated_at' => now()]);
+        $this->moderate('rejected', $staff, $reply);
+    }
+
+    private function moderate(string $status, ?StaffUser $staff, ?string $reply): void
+    {
+        $reply = $reply !== null ? trim(strip_tags($reply)) : '';
+        $this->forceFill(['status' => $status, 'store_reply' => $reply !== '' ? $reply : null, 'moderated_by' => $staff?->id, 'moderated_at' => now()])->save();
     }
 }

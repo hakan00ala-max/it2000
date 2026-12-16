@@ -26,7 +26,8 @@ class CommentAdminController extends AdminBase
 
             return back()->with('status', 'نظر حذف شد.');
         }
-        $c->update(['status' => $d['action'] === 'approve' ? 'approved' : 'rejected', 'store_reply' => $d['store_reply'] ? strip_tags($d['store_reply']) : null, 'moderated_by' => $this->staffId(), 'moderated_at' => now()]);
+        $staff = auth('staff')->user();
+        $d['action'] === 'approve' ? $c->approve($staff, $d['store_reply'] ?? null) : $c->reject($staff, $d['store_reply'] ?? null);
 
         return back()->with('status', $d['action'] === 'approve' ? 'نظر تایید شد و در سایت نمایش داده می‌شود.' : 'نظر رد شد.');
     }
