@@ -36,7 +36,7 @@
 <button class="btn" type="submit">ارسال</button></form>
 </div>
 @foreach ($locations as $loc)
-@php($mapSrc = $loc['show_map'] ? map_embed_url($loc['map_embed'], $loc['address']) : null)
+@php($mapSrc = $loc['show_map'] ? (map_embed_url($loc['map_embed'], $loc['address']) ?? map_embed_url(map_link_coords([$loc['map_balad'], $loc['map_google'], $loc['map_neshan']]))) : null)
 @if ($mapSrc)
 <section class="map-sec" aria-labelledby="h-map-{{ $loc['n'] }}">
 <div class="map-frame"><iframe src="{{ $mapSrc }}" title="نقشه {{ $loc['title'] ?: 'محدوده فروشگاه '.setting('store_name', 'IT2000') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
