@@ -27,12 +27,17 @@ class CustomerLoginController extends Controller
         $request->validate(['mobile' => 'required|string|max:20']);
 
         try {
-            $this->otp->issue($request->string('mobile')->toString(), $request->ip());
+            $code = $this->otp->issue($request->string('mobile')->toString(), $request->ip());
         } catch (OtpException $e) {
             return back()->withErrors(['mobile' => $e->getMessage()])->onlyInput('mobile');
         }
 
         $request->session()->put('otp_mobile', Mobile::normalize($request->string('mobile')->toString()));
+        if (\App\Services\Sms\SmsSender::showCodeOnPage()) {
+            $request->session()->put('otp_test_code', $code); // staging only: no SMS is sent there
+        } else {
+            $request->session()->forget('otp_test_code');
+        }
 
         return redirect()->route('login.code');
     }
@@ -43,7 +48,10 @@ class CustomerLoginController extends Controller
             return redirect()->route('login');
         }
 
-        return view('auth.customer-code', ['mobile' => $request->session()->get('otp_mobile')]);
+        return view('auth.customer-code', [
+            'mobile' => $request->session()->get('otp_mobile'),
+            'testCode' => \App\Services\Sms\SmsSender::showCodeOnPage() ? $request->session()->get('otp_test_code') : null,
+        ]);
     }
 
     public function verify(Request $request)
@@ -72,7 +80,7 @@ class CustomerLoginController extends Controller
         Auth::guard('web')->login($customer);
         $request->session()->regenerate();
         app(\App\Services\CartService::class)->mergeGuest($guestToken, $customer);
-        $request->session()->forget('otp_mobile');
+        $request->session()->forget(['otp_mobile', 'otp_test_code']);
 
         return redirect()->intended(route('account'));
     }

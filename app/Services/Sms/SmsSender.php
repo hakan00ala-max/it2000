@@ -62,6 +62,15 @@ class SmsSender
         return ! app()->isProduction() && Setting::get('sms_dev_mode', '1') === '1';
     }
 
+    /**
+     * On the staging copy (new.it2000.ir) with SMS dev mode on, the login code is shown on the code page,
+     * so colleagues can test without access to the host's log files. Never on the live site: devMode() is false there.
+     */
+    public static function showCodeOnPage(): bool
+    {
+        return app()->environment('staging') && self::devMode();
+    }
+
     /** Generic SMS (order confirmations, tracking codes, tests). */
     public function sendText(string $mobile, string $text, ?string $templateCode = null): void
     {
