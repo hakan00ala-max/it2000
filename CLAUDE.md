@@ -61,6 +61,7 @@ php artisan test --filter=ThemeToggleTest
    ```
 - اگر Document Root قابل تغییر نیست، `deploy/root.htaccess` با نام `.htaccess` در ریشه پروژه کپی شود.
 - Cron: هر دقیقه `php artisan schedule:run`؛ هر شب `bash scripts/backup.sh`.
+- **نسخه آزمایشی** روی `new.it2000.ir` (پوشه `~/it2000-staging`، `APP_ENV=staging`، درگاه آزمایشی با `PAYMENT_TEST_GATEWAY=true`): `docs/staging-guide.md`.
 - هرگز فایل را مستقیم روی سرور ویرایش نکنید؛ `APP_KEY` را عوض نکنید؛ `APP_DEBUG` روی سرور `false` بماند.
 
 ## قوانین ثابت پروژه

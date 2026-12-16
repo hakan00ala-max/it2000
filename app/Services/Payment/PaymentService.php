@@ -28,7 +28,7 @@ class PaymentService
         return match ($g->code) {
             'zarinpal' => new ZarinpalGateway(),
             // the fake bank must never take orders on the live site, even if its row was copied over
-            'test' => app()->environment('local', 'testing') ? new TestGateway() : new UnsupportedGateway(),
+            'test' => TestGateway::allowed() ? new TestGateway() : new UnsupportedGateway(),
             default => new UnsupportedGateway(),
         };
     }
@@ -36,7 +36,7 @@ class PaymentService
     public function activeGateways()
     {
         return PaymentGateway::where('is_active', true)
-            ->when(! app()->environment('local', 'testing'), fn ($q) => $q->where('code', '!=', 'test'))
+            ->when(! TestGateway::allowed(), fn ($q) => $q->where('code', '!=', 'test'))
             ->orderByDesc('is_default')->orderBy('sort_order')->get();
     }
 

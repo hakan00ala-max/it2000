@@ -8,9 +8,22 @@ use App\Services\Payment\GatewayDriver;
 use App\Services\Payment\VerifyResult;
 use Illuminate\Support\Str;
 
-/** Fake bank for local development only: shows a page with "success", "fail" and "cancel" buttons. */
+/**
+ * Fake bank: shows a page with "success", "fail" and "cancel" buttons. No money moves.
+ * Allowed on a development machine, in tests, and on the staging copy (new.it2000.ir) only when
+ * APP_ENV=staging and PAYMENT_TEST_GATEWAY=true. Never on the live site (APP_ENV=production).
+ */
 class TestGateway implements GatewayDriver
 {
+    public static function allowed(): bool
+    {
+        if (app()->environment('local', 'testing')) {
+            return true;
+        }
+
+        return app()->environment('staging') && (bool) config('it2000.payment.test_gateway');
+    }
+
     public function amount(int $toman): int
     {
         return $toman * 10;
@@ -18,8 +31,8 @@ class TestGateway implements GatewayDriver
 
     public function request(Payment $payment, PaymentGateway $gateway, string $callbackUrl): string
     {
-        if (! app()->environment('local', 'testing')) {
-            throw new \RuntimeException('درگاه آزمایشی فقط روی کامپیوتر توسعه فعال است.');
+        if (! self::allowed()) {
+            throw new \RuntimeException('درگاه آزمایشی فقط روی کامپیوتر توسعه و نسخه آزمایشی سایت فعال است.');
         }
         $authority = 'TEST'.Str::upper(Str::random(14));
         $payment->update(['authority' => $authority]);
@@ -34,7 +47,7 @@ class TestGateway implements GatewayDriver
 
     public function verify(Payment $payment, PaymentGateway $gateway, array $input): VerifyResult
     {
-        if (! app()->environment('local', 'testing')) {
+        if (! self::allowed()) {
             return new VerifyResult(false, null, null, 'env', 'درگاه آزمایشی در این محیط مجاز نیست.');
         }
 

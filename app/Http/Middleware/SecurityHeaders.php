@@ -27,6 +27,9 @@ class SecurityHeaders
         if (! headers_sent()) {
             header_remove('X-Powered-By'); // don't advertise the PHP version
         }
+        if (app()->environment('staging')) {
+            $h->set('X-Robots-Tag', 'noindex, nofollow', false); // the test copy must never show up in search results
+        }
         if ($request->isSecure() && app()->isProduction()) {
             $h->set('Strict-Transport-Security', 'max-age=31536000', false);
         }

@@ -35,9 +35,9 @@ class StoreSeeder extends Seeder
             DB::table('payment_gateways')->updateOrInsert(['code' => $code], ['title' => $title, 'is_active' => false, 'sort_order' => $n + 1, 'created_at' => now(), 'updated_at' => now()]);
         }
 
-        // fake bank for local testing only (never created in production)
-        if (app()->environment('local', 'testing')) {
-            DB::table('payment_gateways')->updateOrInsert(['code' => 'test'], ['title' => 'درگاه آزمایشی (فقط روی کامپیوتر)', 'is_active' => true, 'is_default' => true, 'sort_order' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        // fake bank: development machine, tests and the staging copy with PAYMENT_TEST_GATEWAY=true (never in production)
+        if (\App\Services\Payment\Gateways\TestGateway::allowed()) {
+            DB::table('payment_gateways')->updateOrInsert(['code' => 'test'], ['title' => 'درگاه آزمایشی (بدون پول واقعی)', 'is_active' => true, 'is_default' => true, 'sort_order' => 0, 'created_at' => now(), 'updated_at' => now()]);
         }
 
         // storefront menu (each item can be hidden from the admin panel)
