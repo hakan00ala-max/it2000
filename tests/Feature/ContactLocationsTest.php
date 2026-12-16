@@ -92,4 +92,41 @@ class ContactLocationsTest extends TestCase
 
         $this->actingAsStaff($admin)->post('/admin/settings/general', ['map2_balad' => 'javascript:alert(1)'])->assertSessionHasErrors('map2_balad');
     }
+
+    public function test_second_map_can_be_hidden_from_settings(): void
+    {
+        Setting::put('address', 'تهران، خیابان ولیعصر', 'general');
+        Setting::put('address2', 'کرج، جاده مخصوص', 'general');
+        $this->get('/contact')->assertOk()->assertSee('id="h-map-2"', false);
+
+        Setting::put('map2_show', '0', 'general');
+        $this->get('/contact')->assertOk()->assertSee('id="h-map-1"', false)->assertDontSee('id="h-map-2"', false)
+            ->assertSee('id="loc-2"', false); // the address card itself stays
+    }
+
+    public function test_address_without_city_or_street_gets_no_world_map(): void
+    {
+        Setting::put('address', 'تهران، خیابان ولیعصر', 'general');
+        Setting::put('address2', 'طبقه همکف تجاری دوم واحد ۷۰۲۱', 'general');
+
+        $this->get('/contact')->assertOk()->assertSee('id="loc-2"', false)->assertDontSee('id="h-map-2"', false);
+        $this->assertNull(map_embed_url(null, 'طبقه همکف، واحد ۲'));
+        $this->assertSame('https://maps.google.com/maps?q='.rawurlencode('تهران، ولیعصر').'&z=15&hl=fa&output=embed', map_embed_url(null, 'تهران، ولیعصر، طبقه ۲'));
+    }
+
+    public function test_admin_can_turn_off_the_second_map(): void
+    {
+        config(['it2000.staff.two_factor_required' => false]);
+        $this->seed(RolePermissionSeeder::class);
+        $admin = StaffUser::create(['name' => 'admin', 'mobile' => '09120000001', 'password' => 'Str0ng-Passw0rd-x',
+            'role_id' => Role::where('code', 'admin')->value('id'), 'status' => 'active', 'must_change_password' => false]);
+
+        // both maps are on by default
+        $this->actingAsStaff($admin)->get('/admin/settings')->assertOk()
+            ->assertSee('name="map2_show" value="1" id="c_map2_show" checked', false);
+
+        $this->actingAsStaff($admin)->post('/admin/settings/general', ['map_show' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame('1', Setting::get('map_show'));
+        $this->assertSame('0', Setting::get('map2_show'));
+    }
 }
