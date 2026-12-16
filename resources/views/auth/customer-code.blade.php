@@ -3,6 +3,9 @@
 @section('content')
 <h1>کد تایید را وارد کنید</h1>
 <p class="note">کد ۶ رقمی به شماره <code>{{ $mobile }}</code> ارسال شد. کد ۲ دقیقه اعتبار دارد.</p>
+@if (! empty($testCode))
+<div class="test-code" role="status">نسخه آزمایشی: پیامک فرستاده نمی‌شود. کد ورود: <b class="ltr">{{ $testCode }}</b></div>
+@endif
 <form method="POST" action="{{ route('login.verify') }}" style="display:flex;flex-direction:column;gap:12px">
 @csrf
 <label for="code">کد تایید</label>
