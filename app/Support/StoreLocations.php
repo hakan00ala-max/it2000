@@ -21,10 +21,13 @@ class StoreLocations
         'map_embed' => ['map_embed', 'map2_embed'],
     ];
 
+    /** checkbox keys: show this location's map on the contact page (unset = shown) */
+    public const SHOW_MAP = ['map_show', 'map2_show'];
+
     /**
      * Locations to show. The first is always there (it carries the main phone); the second only once it has an address or phone.
      *
-     * @return list<array{n:int,title:?string,address:?string,phone:?string,hours:?string,map_google:?string,map_neshan:?string,map_balad:?string,map_embed:?string}>
+     * @return list<array{n:int,title:?string,address:?string,phone:?string,hours:?string,map_google:?string,map_neshan:?string,map_balad:?string,map_embed:?string,show_map:bool}>
      */
     public static function all(): array
     {
@@ -35,6 +38,7 @@ class StoreLocations
                 $v = trim((string) setting($keys[$i]));
                 $loc[$field] = $v === '' ? null : $v;
             }
+            $loc['show_map'] = setting(self::SHOW_MAP[$i], '1') !== '0';
             if ($i === 0) {
                 $loc['phone'] ??= '021-41603';
             } elseif (! $loc['address'] && ! $loc['phone']) {

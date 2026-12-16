@@ -100,8 +100,19 @@ if (! function_exists('map_embed_url')) {
     function map_embed_url(?string $value, ?string $fallback = null): ?string
     {
         // the street address is only used for the approximate area: drop floor/unit parts the geocoder can't use
+        // (an address that starts with them, e.g. «طبقه همکف، واحد ۲», has nothing to locate: no map rather than a world map)
         if ($fallback !== null) {
-            $fallback = trim(preg_split('/[،,]\s*(طبقه|واحد|پلاک|زنگ)/u', $fallback)[0]);
+            $keep = [];
+            foreach (preg_split('/[،,]/u', $fallback) as $part) {
+                $part = trim($part);
+                if (preg_match('/^(طبقه|واحد|پلاک|زنگ)/u', $part)) {
+                    break;
+                }
+                if ($part !== '') {
+                    $keep[] = $part;
+                }
+            }
+            $fallback = implode('، ', $keep);
         }
         foreach ([$value, $fallback] as $v) {
             $v = trim((string) $v);

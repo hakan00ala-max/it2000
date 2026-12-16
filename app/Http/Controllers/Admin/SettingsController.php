@@ -18,7 +18,7 @@ class SettingsController extends AdminBase
     /** section => [text keys, checkbox keys, file keys, secret keys] */
     private const SECTIONS = [
         'general' => ['text' => ['store_name', 'company', 'phone', 'whatsapp', 'address_title', 'address', 'working_hours', 'map_google', 'map_neshan', 'map_balad', 'map_embed',
-            'address2_title', 'address2', 'phone2', 'working_hours2', 'map2_google', 'map2_neshan', 'map2_balad', 'map2_embed'], 'check' => [], 'file' => [], 'secret' => []],
+            'address2_title', 'address2', 'phone2', 'working_hours2', 'map2_google', 'map2_neshan', 'map2_balad', 'map2_embed'], 'check' => ['map_show', 'map2_show'], 'file' => [], 'secret' => []],
         'blog' => ['text' => ['blog_cta_title', 'blog_cta_text', 'blog_cta_button', 'blog_cta_link'], 'check' => ['blog_cta_enabled'], 'file' => [], 'secret' => []],
         'branding' => ['text' => [], 'check' => ['logo_in_header', 'logo_in_footer', 'logo_in_invoice'], 'file' => ['logo', 'logo_light', 'favicon'], 'secret' => []],
         'trust' => ['text' => [], 'check' => [], 'file' => [], 'secret' => []], // eNamad seal: handled in saveTrust()
