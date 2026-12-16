@@ -23,7 +23,7 @@
 | `app/Http/Middleware` | `EnsureStaff`، `StaffCan`، `CheckMaintenance`، `GuardImpersonation`، `TrackPageView`، `SecurityHeaders` |
 | `app/Services` | سبد، سفارش، تخفیف، OTP، پیامک، پرداخت (`Payment/Gateways/*`)، آمار داشبورد |
 | `app/Support` | ابزارها: `Jalali` (تاریخ شمسی)، `Money` (تومان/ریال)، `Telegram`، `Totp`، `Maintenance`، `Impersonation`، `IpLookup`، `helpers.php` |
-| `app/Console/Commands` | `it2000:check-production`، `it2000:import-article`، `it2000:ip-lookup` |
+| `app/Console/Commands` | `it2000:check-production`، `it2000:import-article`، `it2000:ip-lookup`، `it2000:staging-sanitize` |
 | `config/it2000.php` | تنظیمات OTP، کارکنان، IP lookup |
 | `resources/views/{shop,admin,account,auth}` | قالب‌ها؛ `shop/layout` و `admin/layout` اصلی‌اند |
 | `public/css/tokens.css` | رنگ‌ها و متغیرهای طراحی (روشن و تیره) — منبع همه رنگ‌ها |
@@ -31,7 +31,7 @@
 | `database/migrations`، `seeders` | جدول‌ها؛ `DatabaseSeeder` نقش‌ها، درگاه‌ها و مدیر اول را می‌سازد |
 | `database/content/articles` | مقاله‌های مارک‌داون مجله |
 | `deploy/` | نمونه `.env` سرور، `root.htaccess` برای cPanel، کانفیگ nginx |
-| `scripts/` | `deploy.sh`، `backup.sh`، `check-secrets.sh` |
+| `scripts/` | `deploy.sh`، `backup.sh`، `check-secrets.sh`، `staging-refresh.sh` |
 | `docs/` | راهنمای انتشار، دیتابیس، سیستم طراحی، امنیت |
 
 ## اجرا و تست
@@ -61,7 +61,7 @@ php artisan test --filter=ThemeToggleTest
    ```
 - اگر Document Root قابل تغییر نیست، `deploy/root.htaccess` با نام `.htaccess` در ریشه پروژه کپی شود.
 - Cron: هر دقیقه `php artisan schedule:run`؛ هر شب `bash scripts/backup.sh`.
-- **نسخه آزمایشی** روی `new.it2000.ir` (پوشه `~/new-it2000`، `APP_ENV=staging`، درگاه آزمایشی با `PAYMENT_TEST_GATEWAY=true`): `docs/staging-guide.md`.
+- **نسخه آزمایشی** روی `new.it2000.ir` (پوشه `~/new-it2000`، `APP_ENV=staging`، درگاه آزمایشی با `PAYMENT_TEST_GATEWAY=true`): `docs/staging-guide.md`. کپی محتوای سایت اصلی به آن: `bash scripts/staging-refresh.sh` (پاک‌سازی با `it2000:staging-sanitize`).
 - هرگز فایل را مستقیم روی سرور ویرایش نکنید؛ `APP_KEY` را عوض نکنید؛ `APP_DEBUG` روی سرور `false` بماند.
 
 ## قوانین ثابت پروژه
